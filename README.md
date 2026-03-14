@@ -92,8 +92,8 @@ flowchart LR
       U[User / App]
     end
 
-    subgraph API[Model API (FastAPI)]
-      HEALTH[/health]
+    subgraph API[Model API FastAPI]
+      HEALTH[health]
       PRED[/POST /predict/]
       FEEDBACK[/POST /feedback/]
       METRICS[/GET /metrics/]
@@ -102,7 +102,7 @@ flowchart LR
       KEYS[/keys/]
     end
 
-    subgraph MON[Monitoring Job (Evidently)]
+    subgraph MON[Monitoring Job Evidently]
       EVD[Evidently Reports]
       FEATURE[Feature Drift]
       JSON[JSON Reports]
