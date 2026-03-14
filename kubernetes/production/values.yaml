@@ -1,0 +1,170 @@
+# Kubernetes Production Configuration
+# Use with: helm install ml-monitoring ./kubernetes/production/values.yaml
+
+# Namespace
+namespace: ml-monitoring
+
+# Model API Configuration
+modelApi:
+  replicaCount: 2
+  image:
+    repository: ghcr.io/your-org/drift-model-api
+    tag: latest
+    pullPolicy: IfNotPresent
+  
+  service:
+    type: ClusterIP
+    port: 8000
+    metricsPort: 9090
+  
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+  
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  
+  healthCheck:
+    livenessPath: /health
+    readinessPath: /health/ready
+    initialDelaySeconds: 30
+    periodSeconds: 10
+  
+  security:
+    runAsNonRoot: true
+    runAsUser: 1000
+    readOnlyRootFilesystem: true
+    allowPrivilegeEscalation: false
+
+# Frontend Configuration
+frontend:
+  replicaCount: 2
+  image:
+    repository: ghcr.io/your-org/drift-frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+  
+  service:
+    type: ClusterIP
+    port: 3000
+  
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+# Monitoring Configuration
+monitoring:
+  replicaCount: 1
+  image:
+    repository: ghcr.io/your-org/drift-monitoring
+    tag: latest
+    pullPolicy: IfNotPresent
+  
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  
+  schedule: "*/5 * * * *"  # Every 5 minutes
+
+# PostgreSQL
+postgresql:
+  enabled: true
+  image:
+    repository: postgres
+    tag: 15-alpine
+  persistence:
+    enabled: true
+    size: 10Gi
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+  auth:
+    username: mlmonitoring
+    database: mlmonitoring
+
+# Redis
+redis:
+  enabled: true
+  image:
+    repository: redis
+    tag: 7-alpine
+  persistence:
+    enabled: true
+    size: 2Gi
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  auth:
+    enabled: true
+
+# Prometheus
+prometheus:
+  enabled: true
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 2Gi
+
+# Grafana
+grafana:
+  enabled: true
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# Ingress
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+  hosts:
+    - host: ml-monitoring.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+          service: frontend
+        - path: /api
+          pathType: Prefix
+          service: model-api
+  tls:
+    - secretName: ml-monitoring-tls
+      hosts:
+        - ml-monitoring.example.com
+
+# Security
+security:
+  podSecurityPolicy:
+    enabled: true
+  networkPolicy:
+    enabled: true
+  rbac:
+    enabled: true
+
+# Monitoring & Alerting
+monitoringConfig:
+  prometheusRule:
+    enabled: true
+  serviceMonitor:
+    enabled: true

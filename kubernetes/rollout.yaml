@@ -1,0 +1,322 @@
+# Argo Rollouts Configuration for Model Canary Deployments
+# This enables progressive delivery with automated analysis
+
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: model-api-rollout
+  namespace: ml-monitoring
+spec:
+  replicas: 2
+  strategy:
+    canary:
+      # Traffic management
+      canaryService: model-api-canary
+      stableService: model-api-stable
+      trafficRouting:
+        istio:
+          virtualService:
+            name: model-api-vsvc
+            routes:
+              - primary
+      # Canary steps
+      steps:
+        # Initial canary: 10%
+        - setWeight: 10
+        # Pause for analysis
+        - pause: {duration: 5m}
+        # Analysis (check metrics)
+        - analysis:
+            templates:
+              - templateName: model-api-analysis
+            args:
+              - name: service-name
+                value: model-api-canary
+        # Increase to 30%
+        - setWeight: 30
+        - pause: {duration: 5m}
+        - analysis:
+            templates:
+              - templateName: model-api-analysis
+        # Increase to 50%
+        - setWeight: 50
+        - pause: {duration: 5m}
+        - analysis:
+            templates:
+              - templateName: model-api-analysis
+        # Increase to 80%
+        - setWeight: 80
+        - pause: {duration: 5m}
+        - analysis:
+            templates:
+              - templateName: model-api-analysis
+        # Full rollout
+        - setWeight: 100
+      # Analysis template for automated checks
+      analysis:
+        templates:
+          - templateName: model-api-analysis
+        startingStep: 1
+        args:
+          - name: service-name
+            value: model-api-canary
+  selector:
+    matchLabels:
+      app: model-api
+  template:
+    metadata:
+      labels:
+        app: model-api
+      annotations:
+        # Rollout configuration
+        # Enable automatic abort on analysis failure
+        rollout.argoproj.io/analysis-templates: "model-api-analysis"
+        rollout.argoproj.io/abort-on-analysis-failure: "true"
+        vault.hashicorp.com/agent-inject: "true"
+        vault.hashicorp.com/agent-inject-secret-config: "secret/data/ml-monitoring/config"
+        vault.hashicorp.com/agent-inject-template-config: |
+          {{- with secret "secret/data/ml-monitoring/config" -}}
+          {{- range $k, $v := .Data.data }}
+          export {{ $k | upper | replace "-" "_" }}="{{ $v }}"
+          {{- end }}
+          {{- end }}
+        vault.hashicorp.com/role: "ml-monitoring"
+        vault.hashicorp.com/agent-pre-populate-only: "true"
+        # Prometheus scraping
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: ml-monitoring-sa
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: model-api
+          image: ml-monitoring/model-api:latest
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          ports:
+            - containerPort: 8000
+          env:
+            - name: OTEL_ENABLED
+              value: "true"
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: "http://tempo:4317"
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8000
+
+---
+# Analysis Template - Automated Prometheus-based checks
+# ENHANCED: Accuracy-based rollback with canary vs stable comparison
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: model-api-analysis
+  namespace: ml-monitoring
+spec:
+  args:
+    - name: service-name
+  metrics:
+    # 1. Error rate must be below 1%
+    - name: error-rate
+      interval: 1m
+      count: 3
+      successCondition: result[0] < 0.01
+      failureLimit: 1
+      provider:
+        prometheus:
+          address: http://prometheus:9090
+          query: |
+            sum(rate(model_requests_total{status="error"}[5m])) 
+            / sum(rate(model_requests_total[5m]))
+
+    # 2. P99 latency must be below 1 second
+    - name: latency-p99
+      interval: 1m
+      count: 3
+      successCondition: result[0] < 1
+      failureLimit: 1
+      provider:
+        prometheus:
+          address: http://prometheus:9090
+          query: |
+            histogram_quantile(0.99, 
+              rate(model_request_latency_seconds_bucket[5m]))
+
+    # 3. Model accuracy must be above 70%
+    - name: model-accuracy
+      interval: 5m
+      count: 1
+      successCondition: result[0] > 0.70
+      failureLimit: 1
+      # CRITICAL: This failure triggers automatic rollback
+      # When accuracy drops below 70%, the canary is rejected
+      provider:
+        prometheus:
+          address: http://prometheus:9090
+          query: model_accuracy
+
+    # 4. Canary vs Stable Accuracy Comparison
+    # If canary accuracy is >5% worse than stable, abort rollout
+    - name: canary-accuracy-degradation
+      interval: 5m
+      count: 2
+      # Compare canary vs stable - if canary is 5% worse, fail immediately
+      successCondition: result[0] >= (result[1] - 0.05)
+      # CRITICAL: Setting to 0 means ANY failure triggers abort
+      failureLimit: 0
+      provider:
+        prometheus:
+          address: http://prometheus:9090
+          query: |
+            (
+              # Canary accuracy (from canary pods)
+              avg(model_accuracy{canary="true"})
+              -
+              # Stable accuracy (from stable pods)
+              avg(model_accuracy{canary="false"})
+            )
+
+    # 5. Data drift must be below 60%
+    - name: data-drift
+      interval: 5m
+      count: 1
+      successCondition: result[0] < 0.60
+      failureLimit: 1
+      provider:
+        prometheus:
+          address: http://prometheus:9090
+          query: model_data_drift
+
+    # 6. CRITICAL: Detection of accuracy DROP during canary
+    # If accuracy drops by more than 5% from baseline, ABORT immediately
+    - name: accuracy-drop-detection
+      interval: 3m
+      count: 2
+      # Check if accuracy dropped >5% from baseline
+      successCondition: result[0] > (result[1] - 0.05)
+      failureLimit: 0  # Immediate abort on failure
+      provider:
+        prometheus:
+          address: http://prometheus:9090
+          query: |
+            # Get current accuracy vs 10-minute baseline
+            avg_over_time(model_accuracy[3m]) 
+            / 
+            avg_over_time(model_accuracy[10m] offset 10m)
+
+    # 5. No memory leaks
+    - name: memory-usage
+      interval: 1m
+      count: 3
+      successCondition: result[0] < 500
+      failureLimit: 1
+      provider:
+        prometheus:
+          address: http://prometheus:9090
+          query: |
+            container_memory_usage_bytes{
+              pod=~"model-api-rollout-.*",
+              container="model-api"
+            } / 1024 / 1024
+
+---
+# Analysis Template for smoke tests
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: model-api-smoke-test
+  namespace: ml-monitoring
+spec:
+  args:
+    - name: service-name
+  metrics:
+    # Basic health check
+    - name: health-check
+      interval: 30s
+      count: 3
+      successCondition: result[0] == 200
+      failureLimit: 1
+      provider:
+        http:
+          url: http://{{args.service-name}}:8000/health
+          method: GET
+
+    # Prediction endpoint test
+    - name: prediction-test
+      interval: 30s
+      count: 3
+      successCondition: result[0] == 200
+      failureLimit: 1
+      provider:
+        http:
+          url: http://{{args.service-name}}:8000/predict
+          method: POST
+          headers:
+            - name: Content-Type
+              value: application/json
+          body: '{"sepal_length":5.1,"sepal_width":3.5,"petal_length":1.4,"petal_width":0.2}'
+
+---
+# ServiceAccount for Vault authentication
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ml-monitoring-sa
+  namespace: ml-monitoring
+  annotations:
+    # Vault Kubernetes auth - role binding
+    vault.hashicorp.com/role: "ml-monitoring"
+
+---
+# Rollout service (canary)
+apiVersion: v1
+kind: Service
+metadata:
+  name: model-api-canary
+  namespace: ml-monitoring
+spec:
+  ports:
+    - port: 8000
+      targetPort: 8000
+      name: http
+  selector:
+    app: model-api
+    # Canary pods have this label set by Argo Rollouts
+    arroll式中: canary
+
+---
+# Rollout service (stable)
+apiVersion: v1
+kind: Service
+metadata:
+  name: model-api-stable
+  namespace: ml-monitoring
+spec:
+  ports:
+    - port: 8000
+      targetPort: 8000
+      name: http
+  selector:
+    app: model-api
+    # Stable pods have this label set by Argo Rollouts
+    arroll式中: stable

@@ -1,0 +1,905 @@
+"""
+Enhanced ML Monitoring Job with:
+- Automated Retraining
+- Model Registry Integration (MLflow)
+- A/B Testing Support
+- Custom Metrics
+- Multiple Alert Channels
+"""
+
+# New monitoring service that exposes /metrics for Prometheus scraping
+# This replaces the old push-to-gateway approach
+
+import os
+import time
+import json
+import logging
+import smtplib
+import yaml
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+from datetime import datetime
+from typing import Dict, Any, Optional, List, Callable
+from enum import Enum
+from http.server import HTTPServer, BaseHTTPRequestHandler
+import threading
+
+import pandas as pd
+import numpy as np
+import requests
+
+from evidently.report import Report
+from evidently.metrics import (
+    ColumnDriftMetric,
+    DatasetDriftMetric,
+    DatasetMissingValuesMetric,
+    ClassificationQualityMetric,
+    PredictionDriftMetric,
+    ConflictPredictionMetric,
+    ConflictTargetMetric,
+)
+from evidently.metric_preset import DataDriftPreset, DataQualityPreset, ClassificationPreset
+from prometheus_client import CollectorRegistry, Gauge, Histogram, generate_latest, REGISTRY
+
+# Try to import MLflow
+try:
+    import mlflow
+    from mlflow.tracking import MlflowClient
+    MLFLOW_AVAILABLE = True
+except ImportError:
+    MLFLOW_AVAILABLE = False
+
+# Try to import Weights & Biases
+try:
+    import wandb
+    WANDB_AVAILABLE = True
+except ImportError:
+    WANDB_AVAILABLE = False
+
+# ========================
+# Configuration
+# ========================
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+# Environment variables
+SLACK_WEBHOOK_URL = os.getenv('SLACK_WEBHOOK_URL')
+EMAIL_SMTP_HOST = os.getenv('EMAIL_SMTP_HOST', '')
+EMAIL_SMTP_PORT = int(os.getenv('EMAIL_SMTP_PORT', '587'))
+EMAIL_FROM = os.getenv('EMAIL_FROM', '')
+EMAIL_TO = os.getenv('EMAIL_TO', '')
+EMAIL_USERNAME = os.getenv('EMAIL_USERNAME', '')
+EMAIL_PASSWORD = os.getenv('EMAIL_PASSWORD', '')
+
+PAGERDUTY_KEY = os.getenv('PAGERDUTY_KEY', '')
+TEAMS_WEBHOOK_URL = os.getenv('TEAMS_WEBHOOK_URL', '')
+CUSTOM_WEBHOOK_URL = os.getenv('CUSTOM_WEBHOOK_URL', '')
+
+MLFLOW_TRACKING_URI = os.getenv('MLFLOW_TRACKING_URI', 'http://localhost:5000')
+WANDB_API_KEY = os.getenv('WANDB_API_KEY', '')
+WANDB_PROJECT = os.getenv('WANDB_PROJECT', 'ml-monitoring')
+
+PROM_PUSHGATEWAY_URL = os.getenv('PROM_PUSHGATEWAY_URL', 'http://pushgateway:9091')
+REFERENCE_DATA = os.getenv('REFERENCE_DATA', '/data/reference.csv')
+PREDICTIONS_LOG = os.getenv('PREDICTIONS_LOG', '/data/predictions.csv')
+MODEL_PATH = os.getenv('MODEL_PATH', '/app/data/model.joblib')
+REPORT_DIR = os.getenv('REPORT_DIR', '/reports')
+
+DRIFT_THRESHOLD = float(os.getenv('DRIFT_THRESHOLD', '0.3'))
+ACCURACY_THRESHOLD = float(os.getenv('ACCURACY_THRESHOLD', '0.7'))
+
+# Auto-retraining settings
+AUTO_RETRAIN_ENABLED = os.getenv('AUTO_RETRAIN_ENABLED', 'false').lower() == 'true'
+RETRAIN_ACCURACY_THRESHOLD = float(os.getenv('RETRAIN_ACCURACY_THRESHOLD', '0.6'))
+RETRAIN_DRIFT_THRESHOLD = float(os.getenv('RETRAIN_DRIFT_THRESHOLD', '0.5'))
+
+# Custom metrics configuration file
+CUSTOM_METRICS_CONFIG = os.getenv('CUSTOM_METRICS_CONFIG', '/app/config/custom_metrics.yaml')
+
+os.makedirs(REPORT_DIR, exist_ok=True)
+
+# Feature names for individual drift tracking
+FEATURE_NAMES = ['sepal_length', 'sepal_width', 'petal_length', 'petal_width']
+
+
+# ========================
+# Enums & Models
+# ========================
+class AlertChannel(Enum):
+    SLACK = "slack"
+    EMAIL = "email"
+    PAGERDUTY = "pagerduty"
+    TEAMS = "teams"
+    WEBHOOK = "webhook"
+
+
+class ModelRegistry(Enum):
+    MLFLOW = "mlflow"
+    WANDB = "wandb"
+    NONE = "none"
+
+
+# ========================
+# Custom Metrics System
+# ========================
+class CustomMetricsManager:
+    """Manage custom metrics from configuration"""
+    
+    def __init__(self, config_path: str = None):
+        self.config_path = config_path or CUSTOM_METRICS_CONFIG
+        self.metrics = {}
+        self.load_metrics()
+    
+    def load_metrics(self):
+        """Load custom metrics from YAML config"""
+        if os.path.exists(self.config_path):
+            try:
+                with open(self.config_path, 'r') as f:
+                    config = yaml.safe_load(f)
+                    self.metrics = config.get('metrics', {})
+                    logger.info(f"Loaded {len(self.metrics)} custom metrics")
+            except Exception as e:
+                logger.warning(f"Failed to load custom metrics: {e}")
+        else:
+            # Default custom metrics
+            self.metrics = {
+                "custom_drift_mean": {
+                    "query": "avg(model_feature_drift)",
+                    "threshold": 0.25,
+                    "direction": "above"
+                },
+                "data_quality_score": {
+                    "query": "1 - model_missing_values_ratio",
+                    "threshold": 0.95,
+                    "direction": "above"
+                }
+            }
+    
+    def evaluate(self, metrics: dict) -> dict:
+        """Evaluate custom metrics against thresholds"""
+        results = {}
+        for name, config in self.metrics.items():
+            try:
+                # Simple evaluation (in production, query Prometheus)
+                threshold = config.get('threshold', 0.5)
+                direction = config.get('direction', 'above')
+                
+                # For now, use a placeholder value
+                value = 0.5
+                
+                if direction == "above":
+                    triggered = value > threshold
+                else:
+                    triggered = value < threshold
+                
+                results[name] = {
+                    "value": value,
+                    "threshold": threshold,
+                    "triggered": triggered
+                }
+            except Exception as e:
+                logger.warning(f"Failed to evaluate metric {name}: {e}")
+        
+        return results
+
+
+# ========================
+# Alert Manager
+# ========================
+class AlertManager:
+    """Multi-channel alert manager"""
+    
+    def __init__(self):
+        self.channels = []
+        if SLACK_WEBHOOK_URL:
+            self.channels.append(AlertChannel.SLACK)
+        if EMAIL_SMTP_HOST and EMAIL_FROM and EMAIL_TO:
+            self.channels.append(AlertChannel.EMAIL)
+        if PAGERDUTY_KEY:
+            self.channels.append(AlertChannel.PAGERDUTY)
+        if TEAMS_WEBHOOK_URL:
+            self.channels.append(AlertChannel.TEAMS)
+        if CUSTOM_WEBHOOK_URL:
+            self.channels.append(AlertChannel.WEBHOOK)
+        
+        logger.info(f"Alert channels enabled: {[c.value for c in self.channels]}")
+    
+    def send_alert(self, title: str, message: str, severity: str = "warning"):
+        """Send alert to all configured channels"""
+        for channel in self.channels:
+            try:
+                if channel == AlertChannel.SLACK:
+                    self._send_slack(title, message, severity)
+                elif channel == AlertChannel.EMAIL:
+                    self._send_email(title, message)
+                elif channel == AlertChannel.PAGERDUTY:
+                    self._send_pagerduty(title, message, severity)
+                elif channel == AlertChannel.TEAMS:
+                    self._send_teams(title, message, severity)
+                elif channel == AlertChannel.WEBHOOK:
+                    self._send_webhook(title, message, severity)
+            except Exception as e:
+                logger.error(f"Failed to send alert via {channel.value}: {e}")
+    
+    def _send_slack(self, title: str, message: str, severity: str):
+        """Send Slack notification"""
+        emoji = {"info": "ℹ️", "warning": "⚠️", "critical": "🚨"}.get(severity, "ℹ️")
+        
+        payload = {
+            "text": f"{emoji} *{title}*\n{message}",
+            "blocks": [
+                {
+                    "type": "header",
+                    "text": {"type": "plain_text", "text": f"{emoji} {title}"}
+                },
+                {
+                    "type": "section",
+                    "text": {"type": "mrkdwn", "text": message}
+                }
+            ]
+        }
+        requests.post(SLACK_WEBHOOK_URL, json=payload, timeout=10)
+    
+    def _send_email(self, title: str, message: str):
+        """Send Email notification"""
+        msg = MIMEMultipart()
+        msg['From'] = EMAIL_FROM
+        msg['To'] = EMAIL_TO
+        msg['Subject'] = f"[ML Monitoring] {title}"
+        
+        body = f"""
+        <html>
+        <body>
+            <h2>{title}</h2>
+            <p>{message}</p>
+            <p>Timestamp: {datetime.now().isoformat()}</p>
+        </body>
+        </html>
+        """
+        msg.attach(MIMEText(body, 'html'))
+        
+        with smtplib.SMTP(EMAIL_SMTP_HOST, EMAIL_SMTP_PORT) as server:
+            server.starttls()
+            server.login(EMAIL_USERNAME, EMAIL_PASSWORD)
+            server.send_message(msg)
+    
+    def _send_pagerduty(self, title: str, message: str, severity: str):
+        """Send PagerDuty incident"""
+        pd_severity = {"info": "info", "warning": "warning", "critical": "critical"}.get(severity, "warning")
+        
+        payload = {
+            "routing_key": PAGERDUTY_KEY,
+            "event_action": "trigger",
+            "payload": {
+                "summary": title,
+                "severity": pd_severity,
+                "source": "ml-monitoring",
+                "custom_details": {"message": message}
+            }
+        }
+        requests.post(
+            "https://events.pagerduty.com/v2/enqueue",
+            json=payload,
+            timeout=10
+        )
+    
+    def _send_teams(self, title: str, message: str, severity: str):
+        """Send Microsoft Teams notification"""
+        color = {"info": "0078D7", "warning": "FF8C00", "critical": "E81123"}.get(severity, "0078D7")
+        
+        payload = {
+            "@type": "MessageCard",
+            "@context": "http://schema.org/extensions",
+            "themeColor": color,
+            "summary": title,
+            "sections": [{
+                "activityTitle": title,
+                "facts": [
+                    {"name": "Message", "value": message},
+                    {"name": "Timestamp", "value": datetime.now().isoformat()}
+                ]
+            }]
+        }
+        requests.post(TEAMS_WEBHOOK_URL, json=payload, timeout=10)
+    
+    def _send_webhook(self, title: str, message: str, severity: str):
+        """Send to custom webhook"""
+        payload = {
+            "title": title,
+            "message": message,
+            "severity": severity,
+            "timestamp": datetime.now().isoformat(),
+            "source": "ml-monitoring"
+        }
+        requests.post(CUSTOM_WEBHOOK_URL, json=payload, timeout=10)
+
+
+# ========================
+# Model Registry Manager
+# ========================
+class ModelRegistryManager:
+    """Manage models with MLflow or Weights & Biases"""
+    
+    def __init__(self, registry_type: str = "mlflow"):
+        self.registry_type = registry_type
+        
+        if registry_type == "mlflow" and MLFLOW_AVAILABLE:
+            mlflow.set_tracking_uri(MLFLOW_TRACKING_URI)
+            self.client = MlflowClient()
+            logger.info(f"MLflow tracking URI: {MLFLOW_TRACKING_URI}")
+        elif registry_type == "wandb" and WANDB_AVAILABLE:
+            wandb.init(project=WANDB_PROJECT, api_key=WANDB_API_KEY)
+            logger.info(f"WandB project: {WANDB_PROJECT}")
+        else:
+            logger.warning(f"Model registry {registry_type} not available")
+    
+    def log_model(self, model, metrics: dict, params: dict = None):
+        """Log model to registry"""
+        if self.registry_type == "mlflow" and MLFLOW_AVAILABLE:
+            with mlflow.start_run():
+                mlflow.log_metrics(metrics)
+                if params:
+                    mlflow.log_params(params)
+                mlflow.sklearn.log_model(model, "model")
+                logger.info("Model logged to MLflow")
+        
+        elif self.registry_type == "wandb" and WANDB_AVAILABLE:
+            wandb.log({**metrics, **(params or {})})
+            wandb.sklearn.log_model(model, "model")
+            logger.info("Model logged to WandB")
+    
+    def get_best_model(self, metric: str = "accuracy") -> Optional[str]:
+        """Get best model version from registry"""
+        if self.registry_type == "mlflow" and MLFLOW_AVAILABLE:
+            try:
+                # Get best run
+                df = mlflow.search_runs(order_by=[f"metrics.{metric} DESC"], max_results=1)
+                if not df.empty:
+                    return df.iloc[0].run_id
+            except Exception as e:
+                logger.warning(f"Failed to get best model: {e}")
+        return None
+
+
+# ========================
+# A/B Testing Manager
+# ========================
+class ABTestManager:
+    """Manage A/B testing for models"""
+    
+    def __init__(self):
+        self.experiments = {}
+        self.load_experiments()
+    
+    def load_experiments(self):
+        """Load A/B test configurations"""
+        # Default A/B test configuration
+        self.experiments = {
+            "default": {
+                "model_a": "current",
+                "model_b": "candidate",
+                "traffic_split": 0.5,
+                "metrics": ["accuracy", "precision", "recall"],
+                "status": "active"
+            }
+        }
+    
+    def record_prediction(self, experiment: str, model_version: str, prediction: Any, actual: Any = None):
+        """Record a prediction for A/B test"""
+        if experiment not in self.experiments:
+            return
+        
+        exp = self.experiments[experiment]
+        key = f"{model_version}_predictions"
+        
+        if key not in exp:
+            exp[key] = []
+        
+        exp[key].append({
+            "prediction": prediction,
+            "actual": actual,
+            "timestamp": datetime.now().isoformat()
+        })
+    
+    def evaluate_experiment(self, experiment: str) -> dict:
+        """Evaluate A/B test results"""
+        if experiment not in self.experiments:
+            return {}
+        
+        exp = self.experiments[experiment]
+        results = {}
+        
+        for model in ["a", "b"]:
+            key = f"model_{model}_predictions"
+            if key in exp and exp[key]:
+                predictions = [p["prediction"] for p in exp[key] if p["prediction"] is not None]
+                actuals = [p["actual"] for p in exp[key] if p["actual"] is not None]
+                
+                if predictions:
+                    results[f"model_{model}"] = {
+                        "n_predictions": len(predictions),
+                        "n_feedback": len(actuals)
+                    }
+                    
+                    if actuals and len(actuals) > 10:
+                        from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+                        
+                        results[f"model_{model}"].update({
+                            "accuracy": accuracy_score(actuals, predictions[:len(actuals)]),
+                            "precision": precision_score(actuals, predictions[:len(actuals)], average='weighted'),
+                            "recall": recall_score(actuals, predictions[:len(actuals)], average='weighted'),
+                            "f1": f1_score(actuals, predictions[:len(actuals)], average='weighted')
+                        })
+        
+        return results
+
+
+# ========================
+# Auto-Retraining Manager
+# ========================
+class AutoRetrainManager:
+    """Manage automatic model retraining"""
+    
+    def __init__(self):
+        self.last_retrain_time = None
+        self.retrain_cooldown = int(os.getenv('RETRAIN_COOLDOWN_HOURS', '24')) * 3600
+    
+    def should_retrain(self, metrics: dict) -> bool:
+        """Check if model should be retrained"""
+        if not AUTO_RETRAIN_ENABLED:
+            return False
+        
+        # Check cooldown
+        if self.last_retrain_time:
+            if time.time() - self.last_retrain_time < self.retrain_cooldown:
+                logger.info("Retrain cooldown active")
+                return False
+        
+        # Check thresholds
+        drift = metrics.get('model_data_drift', 0.0)
+        accuracy = metrics.get('model_accuracy', 1.0)
+        
+        if drift > RETRAIN_DRIFT_THRESHOLD:
+            logger.warning(f"High drift detected: {drift}, triggering retrain")
+            return True
+        
+        if accuracy and accuracy < RETRAIN_ACCURACY_THRESHOLD:
+            logger.warning(f"Low accuracy detected: {accuracy}, triggering retrain")
+            return True
+        
+        return False
+    
+    def retrain_model(self) -> bool:
+        """Perform model retraining"""
+        logger.info("Starting model retraining...")
+        
+        try:
+            from sklearn.datasets import load_iris
+            from sklearn.linear_model import LogisticRegression
+            from sklearn.preprocessing import StandardScaler
+            from sklearn.pipeline import Pipeline
+            from joblib import dump
+            
+            # Load data
+            iris = load_iris()
+            X, y = iris.data, iris.target
+            
+            # Train new model
+            pipe = Pipeline([
+                ('scaler', StandardScaler()),
+                ('clf', LogisticRegression(max_iter=200, random_state=42))
+            ])
+            pipe.fit(X, y)
+            
+            # Save model
+            dump(pipe, MODEL_PATH)
+            
+            self.last_retrain_time = time.time()
+            logger.info("Model retrained successfully")
+            
+            return True
+        except Exception as e:
+            logger.error(f"Model retraining failed: {e}")
+            return False
+
+
+# ========================
+# Main Functions
+# ========================
+
+def load_reference() -> pd.DataFrame:
+    if os.path.exists(REFERENCE_DATA):
+        return pd.read_csv(REFERENCE_DATA)
+    cols = ['sepal_length', 'sepal_width', 'petal_length', 'petal_width', 'prediction', 'actual']
+    return pd.DataFrame(columns=cols)
+
+
+def load_current() -> pd.DataFrame:
+    if os.path.exists(PREDICTIONS_LOG):
+        df = pd.read_csv(PREDICTIONS_LOG)
+        needed = ['sepal_length','sepal_width','petal_length','petal_width','prediction','actual']
+        for c in needed:
+            if c not in df.columns:
+                df[c] = np.nan
+        return df[needed]
+    cols = ['sepal_length','sepal_width','petal_length','petal_width','prediction','actual']
+    return pd.DataFrame(columns=cols)
+
+
+def compute_reports(reference: pd.DataFrame, current: pd.DataFrame):
+    report = Report(metrics=[
+        DataDriftPreset(),
+        PredictionDriftMetric(),
+        DatasetMissingValuesMetric(),
+        ClassificationQualityMetric(),
+    ])
+    column_mapping = {
+        'prediction': 'prediction',
+        'target': 'actual',
+        'numerical_features': ['sepal_length','sepal_width','petal_length','petal_width'],
+    }
+    report.run(reference_data=reference, current_data=current, column_mapping=column_mapping)
+    return report
+
+
+def extract_metrics(report) -> dict:
+    """Extract metrics from Evidently report"""
+    js = report.as_dict()
+    result = {
+        'model_data_drift': 0.0,
+        'model_prediction_drift': 0.0,
+        'model_missing_values_ratio': 0.0,
+        'model_accuracy': np.nan,
+        'model_precision': np.nan,
+        'model_recall': np.nan,
+        'model_f1': np.nan,
+        'feature_drift': {},
+    }
+    
+    try:
+        for m in js['metrics']:
+            if m.get('metric') == 'DataDriftTable':
+                result['model_data_drift'] = float(m['result'].get('share_of_drifted_columns', 0.0))
+                drift_by_column = m['result'].get('drift_by_columns', {})
+                for feature, drift_info in drift_by_column.items():
+                    if isinstance(drift_info, dict):
+                        result['feature_drift'][feature] = float(drift_info.get('drift_score', 0.0))
+            
+            if m.get('metric') == 'DatasetMissingValuesMetric':
+                result['model_missing_values_ratio'] = float(
+                    m['result']['current'].get('share_of_missing_values', 0.0)
+                )
+            
+            if m.get('metric') == 'ClassificationQualityMetric':
+                current = m['result']['current']
+                acc = current.get('accuracy')
+                if acc is not None:
+                    result['model_accuracy'] = float(acc)
+                result['model_precision'] = float(current.get('precision', 0))
+                result['model_recall'] = float(current.get('recall', 0))
+                result['model_f1'] = float(current.get('f1', 0))
+            
+            if m.get('metric') == 'PredictionDriftMetric':
+                drift_score = m['result'].get('drift_score')
+                if drift_score is not None:
+                    result['model_prediction_drift'] = float(drift_score)
+    except Exception as e:
+        logger.error(f'Metric extraction error: {e}')
+    
+    return result
+
+
+# Prometheus metrics for scraping (replaces Pushgateway)
+# These are module-level so they can be updated and scraped
+REGISTRY = CollectorRegistry()
+
+MODEL_DATA_DRIFT = Gauge('model_data_drift', 'Overall data drift share', [], registry=REGISTRY)
+MODEL_PREDICTION_DRIFT = Gauge('model_prediction_drift', 'Prediction drift score', [], registry=REGISTRY)
+MODEL_MISSING_VALUES = Gauge('model_missing_values_ratio', 'Missing values ratio', [], registry=REGISTRY)
+MODEL_ACCURACY = Gauge('model_accuracy', 'Current accuracy', [], registry=REGISTRY)
+MODEL_PRECISION = Gauge('model_precision', 'Model precision', [], registry=REGISTRY)
+MODEL_RECALL = Gauge('model_recall', 'Model recall', [], registry=REGISTRY)
+MODEL_F1 = Gauge('model_f1', 'Model F1 score', [], registry=REGISTRY)
+
+# Feature-level drift metrics
+FEATURE_DRIFT_GAUGES = {}
+for feature in FEATURE_NAMES:
+    g = Gauge(f'model_feature_drift', f'Drift for {feature}', ['feature'], registry=REGISTRY)
+    FEATURE_DRIFT_GAUGES[feature] = g
+
+# Monitoring job metrics
+MONITORING_LAST_RUN = Gauge('monitoring_last_run_timestamp', 'Timestamp of last monitoring run', [], registry=REGISTRY)
+MONITORING_RUN_DURATION = Histogram('monitoring_run_duration_seconds', 'Duration of monitoring run', buckets=[1, 5, 10, 30, 60, 300], registry=REGISTRY)
+MONITOR_REFERENCE_DATA = Gauge('monitoring_reference_rows', 'Number of rows in reference data', [], registry=REGISTRY)
+MONITOR_CURRENT_DATA = Gauge('monitoring_current_rows', 'Number of rows in current data', [], registry=REGISTRY)
+
+
+class MetricsHandler(BaseHTTPRequestHandler):
+    """HTTP handler for /metrics endpoint"""
+    def do_GET(self):
+        if self.path == '/metrics' or self.path == '/metrics/':
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/plain; version=0.0.4')
+            self.end_headers()
+            try:
+                # Generate metrics from the default REGISTRY
+                metrics_output = generate_latest(REGISTRY)
+                self.wfile.write(metrics_output)
+            except Exception as e:
+                logger.error(f"Error generating metrics: {e}")
+                self.send_response(500)
+                self.end_headers()
+        elif self.path == '/health' or self.path == '/health/':
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.end_headers()
+            self.wfile.write(b'{"status": "healthy"}')
+        else:
+            self.send_response(404)
+            self.end_headers()
+    
+    def log_message(self, format, *args):
+        # Suppress HTTP logs
+        pass
+
+
+def start_metrics_server(port: int = 8001):
+    """Start HTTP server for Prometheus metrics scraping"""
+    server = HTTPServer(('', port), MetricsHandler)
+    logger.info(f"Starting metrics server on port {port}")
+    # Run in background thread
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server
+
+
+def push_metrics(metrics: dict):
+    """Update Prometheus metrics (for scraping) instead of pushing to Pushgateway"""
+    global MODEL_DATA_DRIFT, MODEL_PREDICTION_DRIFT, MODEL_MISSING_VALUES
+    global MODEL_ACCURACY, MODEL_PRECISION, MODEL_RECALL, MODEL_F1
+    
+    # Update gauge metrics
+    MODEL_DATA_DRIFT.set(metrics.get('model_data_drift', 0.0))
+    MODEL_PREDICTION_DRIFT.set(metrics.get('model_prediction_drift', 0.0))
+    
+    mv = metrics.get('model_missing_values_ratio')
+    MODEL_MISSING_VALUES.set(0.0 if mv is None or np.isnan(mv) else mv)
+    
+    acc = metrics.get('model_accuracy')
+    if acc is not None and not np.isnan(acc):
+        MODEL_ACCURACY.set(acc)
+    
+    precision = metrics.get('model_precision')
+    if precision is not None and not np.isnan(precision):
+        MODEL_PRECISION.set(precision)
+    
+    recall = metrics.get('model_recall')
+    if recall is not None and not np.isnan(recall):
+        MODEL_RECALL.set(recall)
+    
+    f1 = metrics.get('model_f1')
+    if f1 is not None and not np.isnan(f1):
+        MODEL_F1.set(f1)
+    
+    # Update feature-level drift metrics
+    feature_drift = metrics.get('feature_drift', {})
+    for feature, drift_score in feature_drift.items():
+        if feature in FEATURE_DRIFT_GAUGES:
+            FEATURE_DRIFT_GAUGES[feature].labels(feature=feature).set(drift_score)
+    
+    # Update monitoring job metrics
+    MONITORING_LAST_RUN.set(time.time())
+    
+    logger.info("Metrics updated for Prometheus scraping")
+
+
+def save_reports(report):
+    """Save HTML and JSON reports"""
+    html_path = os.path.join(REPORT_DIR, 'last_report.html')
+    report.save_html(html_path)
+    
+    json_path = os.path.join(REPORT_DIR, 'last_report.json')
+    try:
+        report.save_json(json_path)
+    except Exception as e:
+        logger.warning(f"Failed to save JSON report: {e}")
+    
+    return html_path
+
+
+# Initialize managers
+alert_manager = AlertManager()
+custom_metrics = CustomMetricsManager()
+ab_test_manager = ABTestManager()
+auto_retrain = AutoRetrainManager()
+model_registry = ModelRegistryManager("mlflow")
+
+# Import drift detectors
+try:
+    from drift_detector import MultiTestDriftDetector, EvidentlyMultiTestWrapper
+    MULTI_TEST_DETECTOR = MultiTestDriftDetector()
+    MULTI_TEST_WRAPPER = EvidentlyMultiTestWrapper(MULTI_TEST_DETECTOR)
+    MULTI_TEST_AVAILABLE = True
+except ImportError:
+    MULTI_TEST_AVAILABLE = False
+    logger.warning("Multi-test drift detector not available")
+
+# Online drift detector for streaming
+try:
+    from online_drift_detector import MultiDetectorDriftMonitor
+    ONLINE_DRIFT_MONITOR = MultiDetectorDriftMonitor()
+    ONLINE_DRIFT_AVAILABLE = True
+except ImportError:
+    ONLINE_DRIFT_AVAILABLE = False
+    logger.warning("Online drift detector not available")
+
+# Add Prometheus metrics for multi-test drift
+if MULTI_TEST_AVAILABLE:
+    MULTI_TEST_DATASET_DRIFT = Gauge('model_multi_test_drift_score', 'Multi-test dataset drift score', [], registry=REGISTRY)
+    MULTI_TEST_DRIFTED_FEATURES = Gauge('model_multi_test_drifted_features', 'Number of features with drift', [], registry=REGISTRY)
+
+# Online drift metrics
+if ONLINE_DRIFT_AVAILABLE:
+    ONLINE_DRIFT_STATUS = Gauge('model_online_drift_status', 'Online drift detection status (0=stable, 1=warning, 2=drift)', ['detector'], registry=REGISTRY)
+
+
+def run_once():
+    """Run monitoring analysis once with all enhancements"""
+    logger.info("Starting enhanced monitoring analysis...")
+    
+    # Start metrics server in background (if not already running)
+    metrics_port = int(os.getenv('METRICS_PORT', '8001'))
+    start_metrics_server(metrics_port)
+    
+    ref = load_reference()
+    cur = load_current()
+    
+    if ref.empty:
+        logger.warning("Reference data is empty, using current data as reference")
+    if cur.empty:
+        logger.warning("Current (prediction) data is empty, no analysis possible")
+        return
+    
+    logger.info(f"Reference: {len(ref)} rows, Current: {len(cur)} rows")
+    
+    # Update data row count metrics
+    MONITOR_REFERENCE_DATA.set(len(ref))
+    MONITOR_CURRENT_DATA.set(len(cur))
+    
+    # Compute Evidently reports
+    with MONITOR_RUN_DURATION.time():
+        report = compute_reports(ref, cur)
+    
+    metrics = extract_metrics(report)
+    
+    # =============================================
+    # Multi-test drift detection (Priority 2)
+    # =============================================
+    if MULTI_TEST_AVAILABLE:
+        logger.info("Running multi-test drift detection...")
+        try:
+            # Get column mapping
+            column_mapping = {
+                'numerical_features': ['sepal_length', 'sepal_width', 'petal_length', 'petal_width'],
+            }
+            
+            # Run multi-test analysis
+            multi_test_result = MULTI_TEST_DETECTOR.analyze_dataset(cur, ref)
+            
+            # Add to metrics
+            metrics['model_multi_test_drift'] = multi_test_result.dataset_drift_score
+            metrics['multi_test_drifted_features'] = multi_test_result.drifted_features
+            metrics['multi_test_total_features'] = multi_test_result.total_features
+            
+            # Update Prometheus metrics
+            MULTI_TEST_DATASET_DRIFT.set(multi_test_result.dataset_drift_score)
+            MULTI_TEST_DRIFTED_FEATURES.set(multi_test_result.drifted_features)
+            
+            # Log results
+            logger.info(f"Multi-test drift: {multi_test_result.dataset_drift_score:.2f}% "
+                       f"({multi_test_result.drifted_features}/{multi_test_result.total_features} features)")
+            
+            # Check for drift per feature
+            for feature_name, feature_result in multi_test_result.feature_results.items():
+                if feature_result.drifted:
+                    logger.warning(f"Drift detected in feature '{feature_name}': "
+                                 f"score={feature_result.overall_score:.2f}, "
+                                 f"tests={[t.test_name for t in feature_result.test_results if t.drifted]}")
+                    
+        except Exception as e:
+            logger.error(f"Multi-test drift detection failed: {e}")
+    
+    # =============================================
+    # Online drift detection (Priority 2)
+    # =============================================
+    if ONLINE_DRIFT_AVAILABLE and 'prediction' in cur.columns:
+        logger.info("Running online drift detection...")
+        try:
+            # Use predictions as input to online drift detector
+            predictions = cur['prediction'].dropna().values[:100]  # Use recent predictions
+            
+            if len(predictions) > 10:
+                # Add predictions to monitors
+                ONLINE_DRIFT_MONITOR.add_probabilities(predictions.tolist())
+                
+                # Get status
+                status = ONLINE_DRIFT_MONITOR.get_status_summary()
+                consensus = ONLINE_DRIFT_MONITOR.get_consensus_status()
+                
+                # Map status to numeric
+                status_map = {'stable': 0, 'warning': 1, 'drift': 2}
+                
+                for detector_name, detector_status in status.items():
+                    s = 2 if detector_status['has_drift'] else (1 if detector_status['has_warning'] else 0)
+                    ONLINE_DRIFT_STATUS.labels(detector=detector_name).set(s)
+                
+                metrics['online_drift_consensus'] = status_map.get(consensus, 0)
+                
+                logger.info(f"Online drift status: {consensus} - {status}")
+                
+                # Check if drift detected
+                if ONLINE_DRIFT_MONITOR.any_drift_detected():
+                    logger.warning("Online drift detected! Consider model retraining.")
+                    
+        except Exception as e:
+            logger.error(f"Online drift detection failed: {e}")
+    
+    # Save reports
+    html_path = save_reports(report)
+    logger.info(f"Reports saved: {html_path}")
+    
+    # Update Prometheus metrics (for scraping)
+    push_metrics(metrics)
+    logger.info(f"Metrics updated: {metrics}")
+    
+    # Evaluate custom metrics
+    custom_results = custom_metrics.evaluate(metrics)
+    logger.info(f"Custom metrics: {custom_results}")
+    
+    # Check for alerts
+    alerts = []
+    drift = metrics.get('model_data_drift', 0.0)
+    acc = metrics.get('model_accuracy')
+    pred_drift = metrics.get('model_prediction_drift', 0.0)
+    
+    if drift is not None and drift > DRIFT_THRESHOLD:
+        alerts.append(f"Data drift high: {drift:.2f} (> {DRIFT_THRESHOLD})")
+    
+    if acc is not None and not np.isnan(acc) and acc < ACCURACY_THRESHOLD:
+        alerts.append(f"Accuracy low: {acc:.2f} (< {ACCURACY_THRESHOLD})")
+    
+    if pred_drift is not None and pred_drift > DRIFT_THRESHOLD:
+        alerts.append(f"Prediction drift high: {pred_drift:.2f}")
+    
+    # Check custom metrics alerts
+    for name, result in custom_results.items():
+        if result.get('triggered'):
+            alerts.append(f"Custom metric '{name}' threshold exceeded")
+    
+    # Send alerts
+    if alerts:
+        severity = "critical" if drift > 0.6 else "warning"
+        alert_manager.send_alert(
+            "ML Monitoring Alert",
+            "\n".join(alerts),
+            severity
+        )
+    
+    # Auto-retrain check
+    if auto_retrain.should_retrain(metrics):
+        logger.info("Triggering automatic model retraining...")
+        if auto_retrain.retrain_model():
+            alert_manager.send_alert(
+                "Model Retrained",
+                f"Model automatically retrained due to drift={drift:.2f}, accuracy={acc}",
+                "info"
+            )
+    
+    return metrics
+
+
+if __name__ == '__main__':
+    run_once()

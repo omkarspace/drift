@@ -1,0 +1,249 @@
+groups:
+  - name: ml_monitoring_rules
+    # ============================================
+    # RECORDING RULES - Pre-aggregate for performance
+    # Reduces cardinality and query latency
+    # ============================================
+    rules:
+      # Aggregate model metrics by model name only (not per-user)
+      - record: agg:model_requests_total:rate5m
+        expr: sum by (model_name) (rate(model_requests_total[5m]))
+      
+      - record: agg:model_accuracy:avg1h
+        expr: avg by (model_name) (model_accuracy[1h])
+      
+      - record: agg:model_data_drift:max1h
+        expr: max by (model_name) (model_data_drift[1h])
+
+      # Global aggregates (no per-model label)
+      - record: global:model_requests_total:rate5m
+        expr: sum(rate(model_requests_total[5m]))
+      
+      - record: global:model_accuracy:avg1h
+        expr: avg(model_accuracy[1h])
+
+      # ============================================
+      # CARDINALITY ALERTS - Detect metric explosion
+      # ============================================
+      
+      - alert: HighCardinalityMetric
+        expr: prometheus_tsdb_symbol_table_size_bytes > 1e9
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High cardinality detected - may cause OOM"
+          description: "Symbol table size is {{ $value | humanizeSize }}. Review high-cardinality labels."
+
+      - alert: TargetScrapeDurationSlow
+        expr: rate(prometheus_target_scrapes_exceeded_sample_limit_total[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Target scrape exceeding sample limit"
+          description: "{{ $value | humanizePercentage }} of scrapes exceed sample limit"
+
+      # ============================================
+      # SLO BURN-RATE ALERTS (Multi-Window)
+      # Based on Google SRE best practices
+      # ============================================
+      
+      # Fast burn rate: >10% error budget burned in 1 hour
+      # Critical: Immediate attention required
+      - alert: MLModelSLOErrorBudgetBurnFast
+        expr: |
+          (
+            sum(rate(model_requests_total{status="error"}[1h])) 
+            / sum(rate(model_requests_total[1h]))
+          ) > (0.1 / 100)
+        for: 2m
+        labels:
+          severity: critical
+          slo: "true"
+        annotations:
+          summary: "Fast error budget burning - Critical"
+          description: "Error budget is burning at >10%/hour. Error rate: {{ $value | humanizePercentage }}"
+
+      # Slow burn rate: >1% error budget burned in 24 hours
+      # Warning: Monitor but not critical
+      - alert: MLModelSLOErrorBudgetBurnSlow
+        expr: |
+          (
+            sum(rate(model_requests_total{status="error"}[24h])) 
+            / sum(rate(model_requests_total[24h]))
+          ) > (0.1 / 100)
+        for: 1h
+        labels:
+          severity: warning
+          slo: "true"
+        annotations:
+          summary: "Slow error budget burning - Warning"
+          description: "Error budget is burning at >1%/day. Error rate: {{ $value | humanizePercentage }}"
+
+      # Latency SLO: p99 latency > 1s
+      - alert: MLModelSLOLatencyP99
+        expr: histogram_quantile(0.99, rate(model_request_latency_seconds_bucket[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+          slo: "true"
+        annotations:
+          summary: "SLOviolation: p99 latency"
+          description: "p99 latency is {{ $value | humanizeDuration }} (> 1s)"
+
+      # ============================================
+      # LEGACY THRESHOLD ALERTS (Gradual Migration)
+      # ============================================
+
+      # Data Drift Alerts
+      - alert: HighDataDrift
+        expr: model_data_drift > 0.3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High data drift detected"
+          description: "Data drift share is {{ $value }} (> 0.3). Review feature distributions."
+
+      - alert: CriticalDataDrift
+        expr: model_data_drift > 0.6
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical data drift detected"
+          description: "Data drift share is {{ $value }} (> 0.6). Immediate action required."
+
+      # Prediction Drift Alerts
+      - alert: HighPredictionDrift
+        expr: model_prediction_drift > 0.3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High prediction drift detected"
+          description: "Prediction drift score is {{ $value }} (> 0.3). Model predictions differ from reference."
+
+      # Accuracy Alerts
+      - alert: LowModelAccuracy
+        expr: model_accuracy < 0.7
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Model accuracy has dropped"
+          description: "Accuracy is {{ $value }} (< 0.7). Model retraining may be needed."
+
+      - alert: DegradedModelAccuracy
+        expr: model_accuracy < 0.85
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Model accuracy degraded"
+          description: "Accuracy is {{ $value }} (< 0.85). Monitor closely."
+
+      # Precision/Recall/F1 Alerts
+      - alert: LowModelPrecision
+        expr: model_precision < 0.6
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Model precision is low"
+          description: "Precision is {{ $value }} (< 0.6). Too many false positives."
+
+      - alert: LowModelRecall
+        expr: model_recall < 0.6
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Model recall is low"
+          description: "Recall is {{ $value }} (< 0.6). Too many false negatives."
+
+      - alert: LowModelF1
+        expr: model_f1 < 0.6
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Model F1 score is low"
+          description: "F1 score is {{ $value }} (< 0.6). Overall model performance degraded."
+
+      # Data Quality Alerts
+      - alert: HighMissingValues
+        expr: model_missing_values_ratio > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High missing values ratio"
+          description: "Missing values ratio is {{ $value }} (> 0.05). Check data quality."
+
+      # Feature Drift Alerts
+      - alert: HighFeatureDrift
+        expr: model_feature_drift > 0.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High drift detected in feature"
+          description: "Feature drift for {{ $labels.feature }} is {{ $value }} (> 0.5)."
+
+      # API Performance Alerts (Updated with proper histogram_quantile)
+      - alert: HighLatencyP50
+        expr: histogram_quantile(0.50, rate(model_request_latency_seconds_bucket[5m])) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High API latency (p50)"
+          description: "p50 latency is {{ $value }}s (> 0.1s)."
+
+      - alert: HighLatencyP95
+        expr: histogram_quantile(0.95, rate(model_request_latency_seconds_bucket[5m])) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High API latency (p95)"
+          description: "p95 latency is {{ $value }}s (> 0.5s)."
+
+      - alert: HighLatencyP99
+        expr: histogram_quantile(0.99, rate(model_request_latency_seconds_bucket[5m])) > 1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical API latency (p99)"
+          description: "p99 latency is {{ $value }}s (> 1s). Check for performance issues."
+
+      - alert: HighErrorRate
+        expr: rate(model_requests_total[5m]) == 0
+        for: 5m
+        labels:
+          severity: info
+        annotations:
+          summary: "No recent requests"
+          description: "No prediction requests in the last 5 minutes."
+
+      # Monitoring Job Health
+      - alert: MonitoringJobDown
+        expr: time() - monitoring_last_run_timestamp > 3600
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Monitoring job hasn't run in over an hour"
+          description: "Last run was {{ $value | humanizeDuration }} ago. Check monitoring service."
+
+      - alert: MonitoringJobDurationHigh
+        expr: monitoring_run_duration_seconds > 60
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Monitoring job taking too long"
+          description: "Last run took {{ $value }}s (> 60s). Consider optimization."

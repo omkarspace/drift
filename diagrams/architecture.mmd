@@ -1,0 +1,13 @@
+
+---
+title: Drift Architecture
+---
+flowchart LR
+  U[Client / User] -->|/predict| API[FastAPI Model API]
+  API -->|/metrics| PROM[Prometheus]
+  API -->|append| LOG[predictions.csv]
+  MON[Evidently Job] -->|push| PGW[Pushgateway]
+  PGW --> PROM
+  PROM --> AM[Alertmanager]
+  PROM --> GRAF[Grafana]
+  MON -->|optional webhook| SLACK[Slack]

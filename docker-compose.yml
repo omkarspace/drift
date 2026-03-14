@@ -1,0 +1,103 @@
+
+version: '3.9'
+
+services:
+  model_api:
+    build: ./model_api
+    container_name: model_api
+    ports:
+      - "8000:8000"
+    environment:
+      - PROMETHEUS_MULTIPROC_DIR=/tmp
+      # OpenTelemetry configuration - ENABLED BY DEFAULT
+      - OTEL_ENABLED=true
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://tempo:4317
+      - OTEL_SERVICE_NAME=ml-model-api
+    volumes:
+      - ./data:/app/data
+      - ./model_api/app/logs:/app/app/logs
+    depends_on:
+      - prometheus
+
+  monitoring_job:
+    build: ./monitoring
+    container_name: monitoring_job
+    env_file:
+      - .env
+    environment:
+      # Removed: PROM_PUSHGATEWAY_URL (now using Prometheus scraping)
+      - METRICS_PORT=8001
+      - REFERENCE_DATA=/data/reference.csv
+      - PREDICTIONS_LOG=/data/predictions.csv
+      - REPORT_DIR=/reports
+      - MONITOR_LOOP_SECS=${MONITOR_LOOP_SECS:-300}
+      - DRIFT_THRESHOLD=${DRIFT_THRESHOLD:-0.3}
+      - ACCURACY_THRESHOLD=${ACCURACY_THRESHOLD:-0.7}
+    ports:
+      - "8001:8001"  # Expose metrics endpoint for Prometheus scraping
+    volumes:
+      - ./data:/data
+      - ./monitoring/reports:/reports
+    depends_on:
+      - prometheus
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rules.yml:/etc/prometheus/rules.yml:ro
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.enable-lifecycle
+    ports:
+      - "9090:9090"
+
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: alertmanager
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+    ports:
+      - "9093:9093"
+
+  # NEW: Grafana Tempo for distributed tracing
+  tempo:
+    image: grafana/tempo:latest
+    container_name: tempo
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./tempo/tempo.yaml:/etc/tempo.yaml:ro
+      - ./tempo:/var/tempo
+    ports:
+      - "4317:4317"  # OTLP receiver
+      - "4318:4318"  # OTLP receiver (HTTP)
+      - "16686:16686"  # Jaeger UI
+    depends_on:
+      - model_api
+
+  # Removed: pushgateway (now using Prometheus scraping)
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_PROMETHEUS_URL=http://prometheus:9090
+    depends_on:
+      - prometheus
+
+  # grafana:
+  #   image: grafana/grafana:latest
+  #   container_name: grafana
+  #   ports:
+  #     - "3000:3000"
+  #   volumes:
+  #     - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources
+  #     - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards
+  #     - ./grafana/dashboards:/var/lib/grafana/dashboards
+  #   depends_on:
+  #     - prometheus

@@ -1,0 +1,160 @@
+# Alertmanager Configuration
+# Production-ready with multiple receivers and routing
+
+global:
+  resolve_timeout: 5m
+  smtp_smarthost: '${SMTP_HOST}:${SMTP_PORT}'
+  smtp_from: 'alerts@yourcompany.com'
+  smtp_auth_username: '${SMTP_USERNAME}'
+  smtp_auth_password: '${SMTP_PASSWORD}'
+
+# Define routing tree
+route:
+  # Group alerts by alertname and model
+  group_by: ['alertname', 'model']
+  
+  # Wait 10s before sending first notification
+  group_wait: 10s
+  
+  # Send new notifications every 1m
+  group_interval: 1m
+  
+  # Repeat notifications every 30m
+  repeat_interval: 30m
+  
+  # Default receiver
+  receiver: 'default-receiver'
+  
+  # Route critical alerts immediately
+  routes:
+    # Critical alerts - immediate notification
+    - match:
+        severity: critical
+      receiver: 'critical-receiver'
+      group_wait: 0s
+      repeat_interval: 15m
+    
+    # Warning alerts - normal routing
+    - match:
+        severity: warning
+      receiver: 'warning-receiver'
+    
+    # Data drift alerts
+    - match:
+        alertname: HighDataDrift
+      receiver: 'drift-receiver'
+    
+    # Model performance alerts
+    - match:
+        alertname: LowModelAccuracy
+      receiver: 'performance-receiver'
+
+# Inhibit rules - suppress lower priority alerts when critical is firing
+inhibit_rules:
+  # Don't warn about drift if critical drift is already firing
+  - source_match:
+      alertname: CriticalDataDrift
+    target_match:
+      alertname: HighDataDrift
+    equal: ['model']
+  
+  # Don't warn about accuracy if critical accuracy is already firing
+  - source_match:
+      alertname: CriticalLowAccuracy
+    target_match:
+      alertname: LowModelAccuracy
+    equal: ['model']
+
+# Receivers
+receivers:
+  # Default receiver (catch-all)
+  - name: 'default-receiver'
+    email_configs:
+      - to: 'ml-team@yourcompany.com'
+        send_resolved: true
+        headers:
+          subject: 'ML Monitoring Alert: {{ .GroupLabels.alertname }}'
+
+  # Critical alerts - paginate immediately
+  - name: 'critical-receiver'
+    slack_configs:
+      - api_url: '${SLACK_WEBHOOK_URL}'
+        channel: '#ml-critical'
+        send_resolved: true
+        title: '🚨 CRITICAL: {{ .GroupLabels.alertname }}'
+        text: |
+          *Alert*: {{ .GroupLabels.alertname }}
+          *Model*: {{ .GroupLabels.model }}
+          *Severity*: {{ .GroupLabels.severity }}
+          *Description*: {{ .CommonAnnotations.description }}
+          *Value*: {{ .CommonAnnotations.value }}
+          *Started*: {{ .StartsAt }}
+        color: '{{ if eq .Status "firing" }}danger{{ else }}good{{ end }}'
+    pagerduty_configs:
+      - service_key: '${PAGERDUTY_SERVICE_KEY}'
+        severity: critical
+        details:
+          alertname: '{{ .GroupLabels.alertname }}'
+          model: '{{ .GroupLabels.model }}'
+          description: '{{ .CommonAnnotations.description }}'
+    email_configs:
+      - to: 'ml-oncall@yourcompany.com'
+        send_resolved: true
+        headers:
+          subject: '🚨 CRITICAL: {{ .GroupLabels.alertname }} - ML Model Monitoring'
+          from: 'ml-alerts@yourcompany.com'
+
+  # Warning alerts - Slack + Email
+  - name: 'warning-receiver'
+    slack_configs:
+      - api_url: '${SLACK_WEBHOOK_URL}'
+        channel: '#ml-warnings'
+        send_resolved: true
+        title: '⚠️ Warning: {{ .GroupLabels.alertname }}'
+        text: |
+          *Alert*: {{ .GroupLabels.alertname }}
+          *Model*: {{ .GroupLabels.model }}
+          *Description*: {{ .CommonAnnotations.description }}
+        color: warning
+    email_configs:
+      - to: 'ml-team@yourcompany.com'
+        send_resolved: true
+
+  # Drift-specific receiver
+  - name: 'drift-receiver'
+    slack_configs:
+      - api_url: '${SLACK_WEBHOOK_URL}'
+        channel: '#ml-drift'
+        send_resolved: true
+        title: '📊 Data Drift Detected: {{ .GroupLabels.alertname }}'
+        text: |
+          *Drift Alert*
+          *Model*: {{ .GroupLabels.model }}
+          *Drift Score*: {{ .CommonAnnotations.drift_score }}
+          *Description*: {{ .CommonAnnotations.description }}
+    webhook_configs:
+      - url: '${CUSTOM_WEBHOOK_URL}'
+        send_resolved: true
+
+  # Performance receiver
+  - name: 'performance-receiver'
+    slack_configs:
+      - api_url: '${SLACK_WEBHOOK_URL}'
+        channel: '#ml-performance'
+        send_resolved: true
+        title: '📈 Model Performance Alert: {{ .GroupLabels.alertname }}'
+        text: |
+          *Performance Alert*
+          *Model*: {{ .GroupLabels.model }}
+          *Metric*: {{ .GroupLabels.metric }}
+          *Current Value*: {{ .CommonAnnotations.value }}
+          *Threshold*: {{ .CommonAnnotations.threshold }}
+    email_configs:
+      - to: 'ml-engineers@yourcompany.com'
+        send_resolved: true
+
+  # Microsoft Teams receiver
+  - name: 'teams-receiver'
+    webhook_configs:
+      - url: '${TEAMS_WEBHOOK_URL}'
+        send_resolved: true
