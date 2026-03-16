@@ -13,6 +13,7 @@ interface MetricCardProps {
     critical: number
   }
   inverse?: boolean // If true, lower is better
+  isLive?: boolean // If true, shows pulse animation for live data
 }
 
 export function MetricCard({
@@ -22,6 +23,7 @@ export function MetricCard({
   unit = "%",
   thresholds,
   inverse = false,
+  isLive = false,
 }: MetricCardProps) {
   const getStatusColor = () => {
     if (value === null) return "text-muted-foreground"
@@ -48,14 +50,19 @@ export function MetricCard({
   }
 
   return (
-    <Card>
+    <Card className={isLive ? "relative overflow-hidden" : ""}>
+      {isLive && (
+        <div className="absolute top-0 right-0 w-16 h-16">
+          <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary animate-data-pulse" />
+        </div>
+      )}
       <CardHeader className="pb-2">
         <CardTitle className="text-sm font-medium text-muted-foreground">
           {title}
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className={cn("text-3xl font-bold", getStatusColor())}>
+        <div className={cn("text-3xl font-bold font-mono", getStatusColor())}>
           {formatValue(value)}
         </div>
         {description && (

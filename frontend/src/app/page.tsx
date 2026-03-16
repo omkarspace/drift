@@ -185,34 +185,34 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 overflow-hidden">
+      <section className="relative pt-32 pb-20 overflow-hidden min-h-screen flex items-center justify-center">
         {/* Background gradient */}
         <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-primary/10 rounded-full blur-[120px] -z-10" />
         
         <div className="container mx-auto px-4 relative">
           <div className="max-w-4xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-8">
+            <div className="animate-observatory-reveal delay-100 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-8">
               <Zap className="h-4 w-4" />
               Now with AI-powered anomaly detection
             </div>
             
-            <h1 className="font-display text-5xl md:text-7xl font-bold tracking-tight mb-6 bg-gradient-to-br from-foreground via-foreground to-primary/60 bg-clip-text text-transparent">
+            <h1 className="animate-observatory-reveal delay-200 font-display text-5xl md:text-7xl font-bold tracking-tight mb-6 bg-gradient-to-br from-foreground via-foreground to-primary/60 bg-clip-text text-transparent">
               Monitor Your AI Models<br />with Zero Guesswork
             </h1>
             
-            <p className="text-xl md:text-2xl text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
+            <p className="animate-observatory-reveal delay-300 text-xl md:text-2xl text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
               Supercharge your ML pipelines with <span className="text-foreground font-semibold">real-time drift detection, automated insights, and AI-powered anomaly monitoring</span> — all in one place.
             </p>
             
-            <p className="text-sm text-muted-foreground mb-10">
+            <p className="animate-observatory-reveal delay-400 text-sm text-muted-foreground mb-10">
               Production-grade reliability. Open-source freedom. Enterprise performance.
             </p>
             
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <div className="animate-observatory-reveal delay-500 flex flex-col sm:flex-row gap-4 justify-center items-center">
               <Link
                 href="/dashboard"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 text-lg font-semibold rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all hover:scale-105"
+                className="inline-flex items-center justify-center gap-2 px-8 py-4 text-lg font-semibold rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all hover:scale-105 shadow-glow-primary"
               >
                 Launch Dashboard
                 <ArrowRight className="h-5 w-5" />
@@ -220,14 +220,14 @@ export default function HomePage() {
               <Link
                 href="https://github.com"
                 target="_blank"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 text-lg font-semibold rounded-full border border-input bg-background hover:bg-muted transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-8 py-4 text-lg font-semibold rounded-full border border-input bg-background/50 backdrop-blur-sm hover:bg-muted transition-colors"
               >
                 <Github className="h-5 w-5" />
                 GitHub Repo
               </Link>
             </div>
             
-            <p className="text-sm text-muted-foreground mt-6">
+            <p className="animate-observatory-reveal delay-600 text-sm text-muted-foreground mt-6">
               No credit card required.
             </p>
           </div>
@@ -260,10 +260,11 @@ export default function HomePage() {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map((feature) => (
+            {features.map((feature, index) => (
               <div
                 key={feature.title}
-                className="p-8 rounded-2xl border bg-card/50 hover:bg-card hover:shadow-xl transition-all group"
+                className="animate-observatory-reveal p-8 rounded-2xl border bg-card/50 hover:bg-card hover:shadow-xl hover:shadow-primary/5 transition-all group card-glow"
+                style={{ animationDelay: `${(index + 1) * 100}ms` }}
               >
                 <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-5 group-hover:bg-primary/20 transition-colors">
                   <feature.icon className="h-7 w-7 text-primary" />
@@ -286,10 +287,11 @@ export default function HomePage() {
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {whyChooseUs.map((item) => (
+            {whyChooseUs.map((item, index) => (
               <div
                 key={item.title}
-                className="p-8 rounded-2xl bg-background border hover:border-primary/50 transition-colors"
+                className="animate-observatory-reveal p-8 rounded-2xl bg-background border hover:border-primary/50 transition-all card-glow"
+                style={{ animationDelay: `${(index + 1) * 100}ms` }}
               >
                 <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-5">
                   <item.icon className="h-6 w-6 text-primary" />

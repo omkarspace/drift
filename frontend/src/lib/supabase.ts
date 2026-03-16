@@ -249,3 +249,4 @@ export async function exchangeCodeForSession(code: string): Promise<{ user: User
 }
 
 export default supabase
+export { supabase }

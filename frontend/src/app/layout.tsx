@@ -1,8 +1,28 @@
 import type { Metadata, Viewport } from "next"
+import { Instrument_Sans, Fraunces, JetBrains_Mono } from "next/font/google"
 import "./globals.css"
 import { Navbar } from "@/components/Navbar"
 import { ThemeProvider } from "@/components/ThemeProvider"
 import { AuthProvider } from "@/lib/auth-context"
+import { SupabaseAuthProvider } from "@/lib/supabase-auth-context"
+
+const instrumentSans = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+})
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-serif",
+  display: "swap",
+})
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+})
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -92,7 +112,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className="font-sans antialiased">
+    <html lang="en" suppressHydrationWarning className={`${instrumentSans.variable} ${fraunces.variable} ${jetbrainsMono.variable} font-sans antialiased`}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -100,10 +120,12 @@ export default function RootLayout({
       <body className="min-h-screen bg-background text-foreground font-sans antialiased theme-transition">
         <ThemeProvider>
           <AuthProvider>
-            <Navbar />
-            <main className="flex-1">
-              {children}
-            </main>
+            <SupabaseAuthProvider>
+              <Navbar />
+              <main className="flex-1">
+                {children}
+              </main>
+            </SupabaseAuthProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>

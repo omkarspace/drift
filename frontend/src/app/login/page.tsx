@@ -64,18 +64,34 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 px-4">
-      {/* Background pattern */}
-      <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDM0djJoLTJ2LTJoMnptMC00aDJ2MmgtMnYtMnptLTQgNHYyaC0ydi0yaDJ6bTQtOGgydjJoLTJ2LTJ6bTgtOGgydjJoLTJ2LTJ6Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-40"></div>
+    <div className="min-h-screen flex items-center justify-center relative overflow-hidden">
+      {/* Background - Midnight Observatory theme */}
+      <div 
+        className="absolute inset-0 bg-background"
+        style={{
+          backgroundImage: `
+            radial-gradient(ellipse 80% 50% at 50% -20%, hsl(190 100% 60% / 0.08) 0%, transparent 50%),
+            radial-gradient(ellipse 60% 40% at 80% 100%, hsl(270 70% 65% / 0.06) 0%, transparent 50%)
+          `
+        }}
+      />
+      {/* Grid pattern overlay */}
+      <div className="absolute inset-0 opacity-30" style={{
+        backgroundImage: `
+          linear-gradient(hsl(var(--border) / 0.3) 1px, transparent 1px),
+          linear-gradient(90deg, hsl(var(--border) / 0.3) 1px, transparent 1px)
+        `,
+        backgroundSize: '40px 40px'
+      }} />
       
-      <div className="relative w-full max-w-md">
+      <div className="relative w-full max-w-md px-4">
         {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 shadow-lg shadow-purple-500/30 mb-4">
-            <Brain className="w-8 h-8 text-white" />
+        <div className="text-center mb-8 animate-observatory-reveal">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary/60 shadow-lg shadow-primary/30 mb-4 group-hover:shadow-primary/50 group-hover:scale-105 transition-all">
+            <Brain className="w-8 h-8 text-background" />
           </div>
-          <h1 className="text-3xl font-bold text-white">AI Model Monitor</h1>
-          <p className="text-gray-400 mt-2">
+          <h1 className="text-3xl font-bold font-display text-foreground">Drift</h1>
+          <p className="text-muted-foreground mt-2">
             {showMagicLink 
               ? 'Enter your email for a magic link' 
               : isSignUp 
@@ -86,10 +102,10 @@ export default function LoginPage() {
         </div>
 
         {/* Login Card */}
-        <div className="bg-white/10 backdrop-blur-xl rounded-2xl border border-white/20 shadow-2xl p-8">
+        <div className="animate-observatory-reveal delay-200 bg-card/60 backdrop-blur-xl rounded-2xl border border-border/50 shadow-2xl p-8 card-glow">
           {/* Error Alert */}
           {(localError || error) && (
-            <div className="flex items-center gap-2 p-4 rounded-lg bg-red-500/20 border border-red-500/30 text-red-200 mb-6">
+            <div className="flex items-center gap-2 p-4 rounded-lg bg-destructive/20 border border-destructive/30 text-destructive-foreground mb-6">
               <AlertCircle className="w-5 h-5 flex-shrink-0" />
               <span className="text-sm">{localError || error}</span>
             </div>
@@ -97,7 +113,7 @@ export default function LoginPage() {
 
           {/* Magic Link Sent Confirmation */}
           {magicLinkSent && (
-            <div className="flex items-center gap-2 p-4 rounded-lg bg-green-500/20 border border-green-500/30 text-green-200 mb-6">
+            <div className="flex items-center gap-2 p-4 rounded-lg bg-success/20 border border-success/30 text-success-foreground mb-6">
               <Link className="w-5 h-5 flex-shrink-0" />
               <span className="text-sm">Check your email for the magic link!</span>
             </div>
@@ -111,7 +127,7 @@ export default function LoginPage() {
                   type="button"
                   onClick={() => handleOAuthLogin('google')}
                   disabled={isSubmitting}
-                  className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-white font-medium transition-all disabled:opacity-50"
+                  className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-primary/10 hover:bg-primary/20 border border-primary/30 rounded-lg text-primary font-medium transition-all hover:scale-[1.02] disabled:opacity-50"
                 >
                   <Chrome className="w-5 h-5" />
                   Continue with Google
@@ -120,7 +136,7 @@ export default function LoginPage() {
                   type="button"
                   onClick={() => handleOAuthLogin('github')}
                   disabled={isSubmitting}
-                  className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-white font-medium transition-all disabled:opacity-50"
+                  className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-secondary/10 hover:bg-secondary/20 border border-secondary/30 rounded-lg text-secondary-foreground font-medium transition-all hover:scale-[1.02] disabled:opacity-50"
                 >
                   <Github className="w-5 h-5" />
                   Continue with GitHub
@@ -130,10 +146,10 @@ export default function LoginPage() {
               {/* Divider */}
               <div className="relative my-6">
                 <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-white/20"></div>
+                  <div className="w-full border-t border-border/30"></div>
                 </div>
                 <div className="relative flex justify-center text-sm">
-                  <span className="px-4 bg-transparent text-gray-400">or continue with email</span>
+                  <span className="px-4 bg-transparent text-muted-foreground">or continue with email</span>
                 </div>
               </div>
 
@@ -141,18 +157,18 @@ export default function LoginPage() {
               <form onSubmit={handleSubmit} className="space-y-5">
                 {/* Email */}
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-2">
+                  <label htmlFor="email" className="block text-sm font-medium text-foreground mb-2">
                     Email
                   </label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                     <input
                       id="email"
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
-                      className="w-full pl-11 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                      className="w-full pl-11 pr-4 py-3 bg-card/50 border border-border/60 rounded-lg text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/30 transition-all"
                       placeholder="Enter your email"
                     />
                   </div>
@@ -160,18 +176,18 @@ export default function LoginPage() {
 
                 {/* Password */}
                 <div>
-                  <label htmlFor="password" className="block text-sm font-medium text-gray-300 mb-2">
+                  <label htmlFor="password" className="block text-sm font-medium text-foreground mb-2">
                     Password
                   </label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                     <input
                       id="password"
                       type="password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
-                      className="w-full pl-11 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                      className="w-full pl-11 pr-4 py-3 bg-card/50 border border-border/60 rounded-lg text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/30 transition-all"
                       placeholder={isSignUp ? 'Create a password' : 'Enter your password'}
                     />
                   </div>
@@ -181,7 +197,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting || isLoading}
-                  className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-semibold rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-primary text-primary-foreground font-semibold rounded-lg transition-all duration-200 hover:bg-primary/90 hover:scale-[1.02] shadow-glow-primary disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSubmitting ? (
                     <>
@@ -202,7 +218,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setIsSignUp(!isSignUp)}
-                  className="text-purple-400 hover:text-purple-300 text-sm transition-colors"
+                  className="text-primary hover:text-primary/80 text-sm transition-colors"
                 >
                   {isSignUp 
                     ? 'Already have an account? Sign in' 
@@ -213,7 +229,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowMagicLink(true)}
-                    className="text-gray-400 hover:text-gray-300 text-sm transition-colors"
+                    className="text-muted-foreground hover:text-foreground text-sm transition-colors"
                   >
                     Use magic link instead
                   </button>
@@ -225,18 +241,18 @@ export default function LoginPage() {
             <form onSubmit={handleMagicLink} className="space-y-5">
               {/* Email for Magic Link */}
               <div>
-                <label htmlFor="magic-email" className="block text-sm font-medium text-gray-300 mb-2">
+                <label htmlFor="magic-email" className="block text-sm font-medium text-foreground mb-2">
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                   <input
                     id="magic-email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="w-full pl-11 pr-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                    className="w-full pl-11 pr-4 py-3 bg-card/50 border border-border/60 rounded-lg text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/30 transition-all"
                     placeholder="Enter your email"
                   />
                 </div>
@@ -246,7 +262,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={isSubmitting || isLoading}
-                className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-semibold rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-primary text-primary-foreground font-semibold rounded-lg transition-all duration-200 hover:bg-primary/90 hover:scale-[1.02] shadow-glow-primary disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
                   <>
@@ -269,7 +285,7 @@ export default function LoginPage() {
                     setShowMagicLink(false);
                     setMagicLinkSent(false);
                   }}
-                  className="text-gray-400 hover:text-gray-300 text-sm transition-colors"
+                  className="text-muted-foreground hover:text-foreground text-sm transition-colors"
                 >
                   ← Back to password login
                 </button>
@@ -279,10 +295,10 @@ export default function LoginPage() {
         </div>
 
         {/* Back to Home */}
-        <div className="text-center mt-6">
+        <div className="text-center mt-6 animate-observatory-reveal delay-300">
           <a
             href="/"
-            className="text-gray-400 hover:text-white transition-colors text-sm"
+            className="text-muted-foreground hover:text-foreground transition-colors text-sm"
           >
             ← Back to Home
           </a>

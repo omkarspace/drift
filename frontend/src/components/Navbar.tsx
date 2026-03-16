@@ -39,16 +39,16 @@ export function Navbar() {
 
   return (
     <>
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md supports-[backdrop-filter]:bg-background/60 border-b border-border/40">
+      <nav className="fixed top-0 left-0 right-0 z-50 glass-strong border-b border-border/30 shadow-lg shadow-primary/5">
         <div className="container mx-auto px-4">
           <div className="flex h-16 items-center justify-between">
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center shadow-lg shadow-primary/25 group-hover:shadow-primary/40 transition-shadow">
-                <Brain className="h-5 w-5 text-white" />
+            <Link href="/" className="flex items-center gap-2.5 group animate-observatory-reveal">
+              <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center shadow-lg shadow-primary/25 group-hover:shadow-primary/50 group-hover:scale-105 transition-all duration-300">
+                <Brain className="h-5 w-5 text-background" />
               </div>
               <div>
-                <span className="text-lg font-bold tracking-tight">Drift</span>
+                <span className="text-lg font-bold tracking-tight font-display">Drift</span>
                 <span className="hidden xs:inline text-xs text-muted-foreground ml-2">Open Monitoring for AI</span>
               </div>
             </Link>
@@ -127,11 +127,23 @@ export function Navbar() {
               </div>
               
               <Link
+                href="/login"
+                className={cn(
+                  "inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-full transition-all hover:scale-105",
+                  pathname === "/login"
+                    ? "bg-primary text-primary-foreground shadow-glow-primary"
+                    : "bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/25"
+                )}
+              >
+                Login
+              </Link>
+              
+              <Link
                 href="/dashboard"
                 className={cn(
-                  "inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-full transition-all",
+                  "inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-full transition-all hover:scale-105",
                   pathname === "/dashboard"
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-primary text-primary-foreground shadow-glow-primary"
                     : "bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/25"
                 )}
               >
