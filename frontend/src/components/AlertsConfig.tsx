@@ -141,7 +141,8 @@ export function AlertsConfig({ isOpen, onClose }: AlertsConfigProps) {
           </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-muted rounded-lg transition-colors"
+            aria-label="Close alert configuration"
+            className="p-2 min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-muted rounded-lg transition-colors"
           >
             <X className="h-5 w-5" />
           </button>
@@ -240,7 +241,8 @@ export function AlertsConfig({ isOpen, onClose }: AlertsConfigProps) {
             </p>
             <button
               onClick={onClose}
-              className="px-4 py-2 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors"
+              aria-label="Close alert configuration"
+              className="px-4 py-3 min-h-[44px] bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
             >
               Done
             </button>

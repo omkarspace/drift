@@ -97,11 +97,15 @@ export function MultiModelSelector({
     <div className={cn("relative", className)}>
       <button
         onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+        aria-label={selectedModel ? `Select model: ${selectedModel.name}` : "Select a model"}
         className={cn(
-          "flex items-center gap-3 px-4 py-2.5 min-w-[240px]",
+          "flex items-center gap-3 px-4 py-3 min-h-[44px] min-w-[240px]",
           "bg-card border border-border rounded-lg",
           "hover:bg-muted transition-colors",
-          "focus:outline-none focus:ring-2 focus:ring-primary"
+          "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background",
+          "cursor-pointer"
         )}
       >
         <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -137,16 +141,18 @@ export function MultiModelSelector({
             "overflow-hidden"
           )}>
             {/* Models List */}
-            <div className="py-2 max-h-80 overflow-y-auto">
+            <div className="py-2 max-h-80 overflow-y-auto" role="listbox">
               {models.map((model) => (
                 <button
                   key={model.id}
+                  role="option"
+                  aria-selected={model.id === selectedModelId}
                   onClick={() => {
                     onSelectModel(model.id)
                     setIsOpen(false)
                   }}
                   className={cn(
-                    "w-full flex items-center gap-3 px-4 py-3",
+                    "w-full flex items-center gap-3 px-4 py-3 min-h-[44px]",
                     "hover:bg-muted transition-colors",
                     selectedModelId === model.id 
                       ? "bg-primary/10" 
@@ -178,8 +184,9 @@ export function MultiModelSelector({
             {/* Footer */}
             <div className="border-t py-2 px-2">
               <button
+                aria-label="Add new model"
                 className={cn(
-                  "w-full flex items-center justify-center gap-2 px-3 py-2",
+                  "w-full flex items-center justify-center gap-2 px-3 py-3 min-h-[44px]",
                   "text-sm text-muted-foreground hover:text-foreground",
                   "hover:bg-muted rounded-lg transition-colors"
                 )}

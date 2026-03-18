@@ -15,16 +15,23 @@ const navigation = [
   { name: "Docs", href: "#" },
 ]
 
+const dashboardNavigation = [
+  { name: "Dashboard", href: "/dashboard" },
+  { name: "Models", href: "/models" },
+]
+
 export function Navbar() {
   const pathname = usePathname()
   const router = useRouter()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false)
   const { theme, actualTheme, toggleTheme, setTheme } = useTheme()
   const { user, isAuthenticated, backendHealth, logout } = useAuth()
 
   const isDashboard = pathname === "/dashboard"
   const isLogin = pathname === "/login"
+  const isModelPage = pathname === "/models"
 
   const handleLogout = () => {
     logout()
@@ -40,8 +47,8 @@ export function Navbar() {
   return (
     <>
       <nav className="fixed top-0 left-0 right-0 z-50 glass-strong border-b border-border/30 shadow-lg shadow-primary/5">
-        <div className="container mx-auto px-4">
-          <div className="flex h-16 items-center justify-between">
+        <div className="container mx-auto px-3 sm:px-4">
+          <div className="flex h-14 md:h-16 items-center justify-between">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2.5 group animate-observatory-reveal">
               <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center shadow-lg shadow-primary/25 group-hover:shadow-primary/50 group-hover:scale-105 transition-all duration-300">
@@ -55,7 +62,24 @@ export function Navbar() {
 
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center gap-1">
-              {!isDashboard && (
+              {(isDashboard || isModelPage) ? (
+                <>
+                  {dashboardNavigation.map((item) => (
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      className={cn(
+                        "px-4 py-2 text-sm font-medium rounded-lg transition-colors",
+                        pathname === item.href
+                          ? "bg-primary/10 text-primary"
+                          : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                      )}
+                    >
+                      {item.name}
+                    </Link>
+                  ))}
+                </>
+              ) : (
                 <>
                   {navigation.map((item) => (
                     <Link
@@ -85,8 +109,10 @@ export function Navbar() {
                 <div className="relative">
                   <button
                     onClick={() => setNotificationsOpen(!notificationsOpen)}
-                    className="p-2 text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-muted/50 relative"
-                    aria-label="Notifications"
+                    aria-label={`${notificationsOpen ? 'Close' : 'Open'} notifications`}
+                    aria-expanded={notificationsOpen}
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-muted/50"
+                    aria-haspopup="true"
                   >
                     <Bell className="h-5 w-5" />
                     <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full" />
@@ -95,10 +121,22 @@ export function Navbar() {
               )}
               
               {/* Theme Toggle Dropdown */}
-              <div className="relative group">
+              <div className="relative">
                 <button
                   className="p-2 text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-muted/50 flex items-center gap-2"
                   aria-label="Toggle theme"
+                  aria-expanded={themeMenuOpen}
+                  aria-haspopup="true"
+                  onClick={() => setThemeMenuOpen(!themeMenuOpen)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      setThemeMenuOpen(!themeMenuOpen)
+                    }
+                    if (e.key === 'Escape' && themeMenuOpen) {
+                      setThemeMenuOpen(false)
+                    }
+                  }}
                 >
                   {actualTheme === "dark" ? (
                     <Moon className="h-5 w-5" />
@@ -107,23 +145,32 @@ export function Navbar() {
                   )}
                 </button>
                 {/* Theme Dropdown */}
-                <div className="absolute right-0 top-full mt-2 w-40 bg-card rounded-lg shadow-lg border opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
-                  {themeOptions.map((option) => (
-                    <button
-                      key={option.value}
-                      onClick={() => setTheme(option.value as "light" | "dark" | "system")}
-                      className={cn(
-                        "w-full flex items-center gap-2 px-4 py-2 text-sm first:rounded-t-lg last:rounded-b-lg",
-                        theme === option.value
-                          ? "bg-primary/10 text-primary"
-                          : "text-muted-foreground hover:bg-muted"
-                      )}
-                    >
-                      <option.icon className="h-4 w-4" />
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
+                {themeMenuOpen && (
+                  <div 
+                    className="absolute right-0 top-full mt-2 w-40 bg-card rounded-lg shadow-lg border z-50"
+                    role="menu"
+                  >
+                    {themeOptions.map((option) => (
+                      <button
+                        key={option.value}
+                        onClick={() => {
+                          setTheme(option.value as "light" | "dark" | "system")
+                          setThemeMenuOpen(false)
+                        }}
+                        className={cn(
+                          "w-full flex items-center gap-2 px-4 py-2 text-sm first:rounded-t-lg last:rounded-b-lg",
+                          theme === option.value
+                            ? "bg-primary/10 text-primary"
+                            : "text-muted-foreground hover:bg-muted"
+                        )}
+                        role="menuitem"
+                      >
+                        <option.icon className="h-4 w-4" />
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
               
               <Link
@@ -157,8 +204,10 @@ export function Navbar() {
 
             {/* Mobile Menu Button */}
             <button
-              className="md:hidden p-2"
+              className="md:hidden p-3 rounded-lg touch-manipulation hover:bg-muted/50"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? (
                 <X className="h-6 w-6" />
@@ -170,35 +219,59 @@ export function Navbar() {
 
           {/* Mobile Navigation */}
           {mobileMenuOpen && (
-            <div className="md:hidden py-4 border-t">
-              <div className="flex flex-col gap-2">
-                {navigation.map((item) => (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    className={cn(
-                      "px-4 py-3 text-sm font-medium rounded-lg",
-                      pathname === item.href
-                        ? "bg-muted text-foreground"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                    )}
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    {item.name}
-                  </Link>
-                ))}
+            <div className="md:hidden py-4 border-t animate-in slide-in-from-top-2">
+              <div className="flex flex-col gap-1">
+                {/* Dashboard Navigation */}
+                {(isDashboard || isModelPage) ? (
+                  <>
+                    {dashboardNavigation.map((item) => (
+                      <Link
+                        key={item.name}
+                        href={item.href}
+                        className={cn(
+                          "px-4 py-3.5 text-base font-medium rounded-lg touch-manipulation",
+                          pathname === item.href
+                            ? "bg-primary/10 text-primary"
+                            : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                        )}
+                        onClick={() => setMobileMenuOpen(false)}
+                      >
+                        {item.name}
+                      </Link>
+                    ))}
+                  </>
+                ) : (
+                  <>
+                    {navigation.map((item) => (
+                      <Link
+                        key={item.name}
+                        href={item.href}
+                        className={cn(
+                          "px-4 py-3.5 text-base font-medium rounded-lg touch-manipulation",
+                          pathname === item.href
+                            ? "bg-muted text-foreground"
+                            : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                        )}
+                        onClick={() => setMobileMenuOpen(false)}
+                      >
+                        {item.name}
+                      </Link>
+                    ))}
+                  </>
+                )}
+                
                 <div className="h-px bg-border my-2" />
                 
                 {/* Mobile Theme Toggle */}
-                <div className="px-4 py-2">
-                  <p className="text-xs text-muted-foreground mb-2">Theme</p>
+                <div className="px-4 py-3">
+                  <p className="text-xs font-medium text-muted-foreground mb-2">Theme</p>
                   <div className="flex gap-2">
                     {themeOptions.map((option) => (
                       <button
                         key={option.value}
                         onClick={() => setTheme(option.value as "light" | "dark" | "system")}
                         className={cn(
-                          "flex-1 flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium rounded-lg",
+                          "flex-1 flex items-center justify-center gap-2 px-3 py-3 text-sm font-medium rounded-lg touch-manipulation",
                           theme === option.value
                             ? "bg-primary text-primary-foreground"
                             : "bg-muted text-muted-foreground"
@@ -214,15 +287,26 @@ export function Navbar() {
                 <Link
                   href="https://github.com"
                   target="_blank"
-                  className="px-4 py-3 text-sm font-medium text-muted-foreground hover:text-foreground flex items-center gap-2"
+                  className="px-4 py-3.5 text-base font-medium text-muted-foreground hover:text-foreground flex items-center gap-3 touch-manipulation"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   <Github className="h-5 w-5" />
                   GitHub
                 </Link>
+                
+                <div className="h-px bg-border my-2" />
+                
+                <Link
+                  href="/login"
+                  className="mx-4 py-3.5 text-base font-semibold rounded-lg bg-muted text-center touch-manipulation"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Login
+                </Link>
+                
                 <Link
                   href="/dashboard"
-                  className="px-4 py-3 text-sm font-semibold rounded-full bg-primary text-primary-foreground text-center"
+                  className="mx-4 py-3.5 text-base font-semibold rounded-full bg-primary text-primary-foreground text-center touch-manipulation"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   Launch Dashboard

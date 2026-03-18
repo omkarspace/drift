@@ -1,5 +1,8 @@
 
 .env
+.env.local
+.env.production
+frontend/.env.local
 __pycache__/
 *.pyc
 *.pyo

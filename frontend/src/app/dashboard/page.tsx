@@ -33,6 +33,7 @@ export default function DashboardPage() {
     f1: null as number | null,
     dataQuality: null as number | null,
   })
+  const [metricsLoading, setMetricsLoading] = useState(true)
 
   const [timeRange, setTimeRange] = useState<TimeRange>("1h")
   const [selectedModel, setSelectedModel] = useState("1")
@@ -65,26 +66,31 @@ export default function DashboardPage() {
 
   useEffect(() => {
     async function fetchMetrics() {
-      const [dataDrift, predictionDrift, accuracy, precision, recall, f1, missingValues] = 
-        await Promise.all([
-          getMetricValue(METRICS.dataDrift),
-          getMetricValue(METRICS.predictionDrift),
-          getMetricValue(METRICS.accuracy),
-          getMetricValue(METRICS.precision),
-          getMetricValue(METRICS.recall),
-          getMetricValue(METRICS.f1),
-          getMetricValue(METRICS.missingValues),
-        ])
+      setMetricsLoading(true)
+      try {
+        const [dataDrift, predictionDrift, accuracy, precision, recall, f1, missingValues] = 
+          await Promise.all([
+            getMetricValue(METRICS.dataDrift),
+            getMetricValue(METRICS.predictionDrift),
+            getMetricValue(METRICS.accuracy),
+            getMetricValue(METRICS.precision),
+            getMetricValue(METRICS.recall),
+            getMetricValue(METRICS.f1),
+            getMetricValue(METRICS.missingValues),
+          ])
 
-      setMetrics({
-        dataDrift,
-        predictionDrift,
-        accuracy,
-        precision,
-        recall,
-        f1,
-        dataQuality: missingValues !== null ? 1 - missingValues : null,
-      })
+        setMetrics({
+          dataDrift,
+          predictionDrift,
+          accuracy,
+          precision,
+          recall,
+          f1,
+          dataQuality: missingValues !== null ? 1 - missingValues : null,
+        })
+      } finally {
+        setMetricsLoading(false)
+      }
     }
 
     fetchMetrics()
@@ -185,18 +191,21 @@ export default function DashboardPage() {
               value={metrics.dataDrift}
               description="Overall data drift from reference"
               thresholds={{ warning: 0.3, critical: 0.6 }}
+              isLoading={metricsLoading}
             />
             <MetricCard
               title="Prediction Drift"
               value={metrics.predictionDrift}
               description="Drift in prediction distribution"
               thresholds={{ warning: 0.3, critical: 0.6 }}
+              isLoading={metricsLoading}
             />
             <MetricCard
               title="Model Accuracy"
               value={metrics.accuracy}
               description="Rolling accuracy (requires feedback)"
               thresholds={{ warning: 0.7, critical: 0.85 }}
+              isLoading={metricsLoading}
             />
             <MetricCard
               title="Data Quality"
@@ -204,6 +213,7 @@ export default function DashboardPage() {
               description="Missing values ratio"
               thresholds={{ warning: 0.9, critical: 0.98 }}
               inverse
+              isLoading={metricsLoading}
             />
           </div>
         </section>
@@ -220,18 +230,21 @@ export default function DashboardPage() {
               value={metrics.precision}
               description="Model precision score"
               thresholds={{ warning: 0.6, critical: 0.8 }}
+              isLoading={metricsLoading}
             />
             <MetricCard
               title="Recall"
               value={metrics.recall}
               description="Model recall score"
               thresholds={{ warning: 0.6, critical: 0.8 }}
+              isLoading={metricsLoading}
             />
             <MetricCard
               title="F1 Score"
               value={metrics.f1}
               description="Harmonic mean of precision and recall"
               thresholds={{ warning: 0.6, critical: 0.8 }}
+              isLoading={metricsLoading}
             />
           </div>
         </section>

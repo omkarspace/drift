@@ -4,6 +4,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Performance: Font-display swap for faster initial render */
+@font-face {
+  font-family: 'Instrument Sans';
+  font-display: swap;
+}
+
 @layer base {
   :root {
     /* Midnight Observatory - Dark Theme (Default) */

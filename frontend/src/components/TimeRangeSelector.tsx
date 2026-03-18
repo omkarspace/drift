@@ -34,11 +34,14 @@ export function TimeRangeSelector({ value, onChange, className }: TimeRangeSelec
     <div className={cn("relative", className)}>
       <button
         onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+        aria-label={`Select time range, currently ${selectedRange?.label || "not selected"}`}
         className={cn(
-          "flex items-center gap-2 px-3 py-2 text-sm font-medium",
+          "flex items-center gap-2 px-3 py-3 min-h-[44px] text-sm font-medium",
           "bg-card border border-border rounded-lg",
           "hover:bg-muted transition-colors",
-          "focus:outline-none focus:ring-2 focus:ring-primary"
+          "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background"
         )}
       >
         <Clock className="h-4 w-4 text-muted-foreground" />
@@ -60,16 +63,18 @@ export function TimeRangeSelector({ value, onChange, className }: TimeRangeSelec
             "w-56 bg-card border border-border rounded-lg shadow-lg",
             "overflow-hidden"
           )}>
-            <div className="py-1 max-h-80 overflow-y-auto">
+            <div className="py-1 max-h-80 overflow-y-auto" role="listbox">
               {timeRanges.map((range) => (
                 <button
                   key={range.value}
+                  role="option"
+                  aria-selected={value === range.value}
                   onClick={() => {
                     onChange(range.value)
                     setIsOpen(false)
                   }}
                   className={cn(
-                    "w-full flex items-center justify-between px-4 py-2 text-sm",
+                    "w-full flex items-center justify-between px-4 py-3 min-h-[44px] text-sm",
                     "hover:bg-muted transition-colors",
                     value === range.value 
                       ? "bg-primary/10 text-primary" 

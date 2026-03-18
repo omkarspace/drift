@@ -45,7 +45,8 @@ export default function AuthCallbackPage() {
           <p className="text-muted-foreground mb-4">{error}</p>
           <button
             onClick={() => router.push('/login')}
-            className="text-primary hover:underline"
+            aria-label="Return to login page"
+            className="inline-flex items-center justify-center px-4 py-3 min-h-[44px] text-primary hover:underline focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background rounded"
           >
             Back to Login
           </button>

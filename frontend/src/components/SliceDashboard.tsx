@@ -224,7 +224,8 @@ export function SliceDashboard({ className, timeRange = "24h" }: SliceDashboardP
         <div className="flex items-center gap-2">
           <Filter className="w-4 h-4 text-muted-foreground" />
           <select 
-            className="text-sm border rounded px-2 py-1"
+            aria-label="Fairness threshold"
+            className="text-sm border rounded px-3 py-2 min-h-[44px] bg-background"
             value={fairnessThreshold}
             onChange={(e) => setFairnessThreshold(Number(e.target.value))}
           >

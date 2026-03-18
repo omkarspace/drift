@@ -27,6 +27,8 @@ const jetbrainsMono = JetBrains_Mono({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  maximumScale: 5,
+  userScalable: true,
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
     { media: "(prefers-color-scheme: dark)", color: "#1a1a2e" },
@@ -117,12 +119,19 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
-      <body className="min-h-screen bg-background text-foreground font-sans antialiased theme-transition">
+      <body suppressHydrationWarning className="min-h-screen bg-background text-foreground font-sans antialiased theme-transition">
+        {/* Skip link for accessibility (WCAG 2.4.1) */}
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
+        >
+          Skip to main content
+        </a>
         <ThemeProvider>
           <AuthProvider>
             <SupabaseAuthProvider>
               <Navbar />
-              <main className="flex-1">
+              <main id="main-content" className="flex-1 pt-14 md:pt-16">
                 {children}
               </main>
             </SupabaseAuthProvider>

@@ -83,7 +83,8 @@ export function PredictionTester({ modelFeatures, modelClasses }: PredictionTest
       <button
         onClick={handlePredict}
         disabled={isLoading || !isAuthenticated || !backendHealth}
-        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        aria-label="Run prediction"
+        className="w-full flex items-center justify-center gap-2 px-4 py-4 min-h-[44px] bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
       >
         {isLoading ? (
           <>

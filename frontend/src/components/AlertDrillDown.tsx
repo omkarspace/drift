@@ -265,25 +265,29 @@ export function AlertDrillDown({ className, alertname }: AlertDrillDownProps) {
       {selectedAlert && (
         <div className="border rounded-lg overflow-hidden">
           {/* Tabs */}
-          <div className="flex border-b">
+          <div className="flex border-b" role="tablist">
             <button
               onClick={() => setActiveTab("overview")}
+              role="tab"
+              aria-selected={activeTab === "overview"}
               className={cn(
-                "px-4 py-2 text-sm font-medium",
+                "px-4 py-3 min-h-[44px] text-sm font-medium",
                 activeTab === "overview" 
                   ? "border-b-2 border-primary text-primary" 
-                  : "text-muted-foreground"
+                  : "text-muted-foreground hover:bg-muted"
               )}
             >
               Overview
             </button>
             <button
               onClick={() => setActiveTab("query")}
+              role="tab"
+              aria-selected={activeTab === "query"}
               className={cn(
-                "px-4 py-2 text-sm font-medium flex items-center gap-1",
+                "px-4 py-3 min-h-[44px] text-sm font-medium flex items-center gap-1",
                 activeTab === "query" 
                   ? "border-b-2 border-primary text-primary" 
-                  : "text-muted-foreground"
+                  : "text-muted-foreground hover:bg-muted"
               )}
             >
               <Terminal className="w-3 h-3" />
@@ -291,11 +295,13 @@ export function AlertDrillDown({ className, alertname }: AlertDrillDownProps) {
             </button>
             <button
               onClick={() => setActiveTab("samples")}
+              role="tab"
+              aria-selected={activeTab === "samples"}
               className={cn(
-                "px-4 py-2 text-sm font-medium",
+                "px-4 py-3 min-h-[44px] text-sm font-medium",
                 activeTab === "samples" 
                   ? "border-b-2 border-primary text-primary" 
-                  : "text-muted-foreground"
+                  : "text-muted-foreground hover:bg-muted"
               )}
             >
               Recent Samples

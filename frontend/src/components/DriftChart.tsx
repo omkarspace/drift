@@ -14,6 +14,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { queryRangePrometheus, METRICS } from "@/lib/prometheus"
 import { downsampleLTTB, DataPoint } from "@/lib/data-sampling"
+import { CheckCircle2, AlertTriangle, XCircle } from "lucide-react"
 
 interface DriftChartProps {
   title: string
@@ -96,6 +97,28 @@ export function DriftChart({ title, metric, feature, thresholds }: DriftChartPro
     return "#ef4444" // red
   }
 
+  // Get status icon for accessibility
+  const getStatusIcon = () => {
+    if (!thresholds || data.length === 0) return null
+    const latestValue = data[data.length - 1]?.value
+    if (latestValue === undefined) return null
+
+    if (latestValue >= thresholds.critical) return <CheckCircle2 className="h-4 w-4 text-green-500" aria-label="Good" />
+    if (latestValue >= thresholds.warning) return <AlertTriangle className="h-4 w-4 text-yellow-500" aria-label="Warning" />
+    return <XCircle className="h-4 w-4 text-red-500" aria-label="Critical" />
+  }
+
+  // Get accessible status text
+  const getStatusText = () => {
+    if (!thresholds || data.length === 0) return "No data"
+    const latestValue = data[data.length - 1]?.value
+    if (latestValue === undefined) return "No data"
+
+    if (latestValue >= thresholds.critical) return "Status: Good"
+    if (latestValue >= thresholds.warning) return "Status: Warning"
+    return "Status: Critical"
+  }
+
   if (loading) {
     return (
       <Card>
@@ -114,7 +137,10 @@ export function DriftChart({ title, metric, feature, thresholds }: DriftChartPro
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-sm">{title}</CardTitle>
+        <CardTitle className="text-sm flex items-center gap-2">
+          {title}
+          {getStatusIcon()}
+        </CardTitle>
       </CardHeader>
       <CardContent>
         <div className="h-[200px]">
@@ -130,6 +156,7 @@ export function DriftChart({ title, metric, feature, thresholds }: DriftChartPro
                 domain={[0, 1]} 
                 tick={{ fontSize: 10 }}
                 className="fill-muted-foreground"
+                aria-label="Value (0-1)"
               />
               <Tooltip 
                 contentStyle={{ 
@@ -159,6 +186,7 @@ export function DriftChart({ title, metric, feature, thresholds }: DriftChartPro
                 stroke={getLineColor()}
                 strokeWidth={2}
                 dot={false}
+                aria-label={getStatusText()}
               />
             </LineChart>
           </ResponsiveContainer>

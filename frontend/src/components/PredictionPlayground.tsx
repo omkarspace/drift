@@ -213,7 +213,8 @@ export function PredictionPlayground({
             onClick={() => setFeatureValues({
               sepal_length: 5.1, sepal_width: 3.5, petal_length: 1.4, petal_width: 0.2
             })}
-            className="text-xs px-2 py-1 bg-muted rounded hover:bg-muted/80"
+            aria-label="Set test values for Setosa class"
+            className="text-xs px-3 py-2 min-h-[44px] bg-muted rounded hover:bg-muted/80 transition-colors"
           >
             Setosa (0)
           </button>
@@ -221,7 +222,8 @@ export function PredictionPlayground({
             onClick={() => setFeatureValues({
               sepal_length: 6.0, sepal_width: 2.7, petal_length: 5.1, petal_width: 1.6
             })}
-            className="text-xs px-2 py-1 bg-muted rounded hover:bg-muted/80"
+            aria-label="Set test values for Versicolor class"
+            className="text-xs px-3 py-2 min-h-[44px] bg-muted rounded hover:bg-muted/80 transition-colors"
           >
             Versicolor (1)
           </button>
@@ -229,7 +231,8 @@ export function PredictionPlayground({
             onClick={() => setFeatureValues({
               sepal_length: 6.5, sepal_width: 3.0, petal_length: 5.5, petal_width: 1.8
             })}
-            className="text-xs px-2 py-1 bg-muted rounded hover:bg-muted/80"
+            aria-label="Set test values for Virginica class"
+            className="text-xs px-3 py-2 min-h-[44px] bg-muted rounded hover:bg-muted/80 transition-colors"
           >
             Virginica (2)
           </button>
@@ -240,10 +243,12 @@ export function PredictionPlayground({
       <button
         onClick={handlePredict}
         disabled={loading}
+        aria-label="Run prediction with current feature values"
         className={cn(
-          "w-full py-3 rounded-lg font-medium flex items-center justify-center gap-2",
+          "w-full py-4 rounded-lg font-medium flex items-center justify-center gap-2 min-h-[44px]",
           "bg-primary text-primary-foreground hover:bg-primary/90",
-          "disabled:opacity-50 disabled:cursor-not-allowed"
+          "disabled:opacity-50 disabled:cursor-not-allowed",
+          "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
         )}
       >
         {loading ? (

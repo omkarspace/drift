@@ -1,0 +1,544 @@
+"use client";
+
+import { useState, useEffect } from 'react';
+import { api, ModelListResponse, ModelRegisterRequest, ModelRegisterResponse } from '@/lib/api';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
+import { 
+  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter 
+} from '@/components/ui/dialog';
+import { 
+  Plus, Trash2, Brain, Cpu, Database, Activity, Clock, AlertCircle, CheckCircle, XCircle, Loader2 
+} from 'lucide-react';
+
+interface Model {
+  model_id: string;
+  name: string;
+  version: string;
+  model_type: string;
+  framework: string;
+  description: string;
+  features: Array<{ name: string; description: string }>;
+  classes: string[];
+  metrics: Record<string, number>;
+  registered_at: string;
+  status: string;
+  predictions_count: number;
+}
+
+export default function ModelsPage() {
+  const [models, setModels] = useState<Model[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [isRegisterOpen, setIsRegisterOpen] = useState(false);
+  const [registering, setRegistering] = useState(false);
+  const [registerError, setRegisterError] = useState<string | null>(null);
+  
+  // Form state
+  const [formData, setFormData] = useState<ModelRegisterRequest>({
+    name: '',
+    version: '1.0.0',
+    model_type: 'classification',
+    framework: 'sklearn',
+    description: '',
+    features: [],
+    classes: [],
+    metrics: {},
+  });
+  const [featureInput, setFeatureInput] = useState('');
+  const [classInput, setClassInput] = useState('');
+
+  // Helper to safely access arrays
+  const formClasses = formData.classes ?? [];
+  const formFeatures = formData.features ?? [];
+
+  useEffect(() => {
+    loadModels();
+  }, []);
+
+  const loadModels = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await api.listModels();
+      setModels(response.models);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load models');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setRegistering(true);
+    setRegisterError(null);
+    
+    try {
+      const response = await api.registerModel(formData);
+      setIsRegisterOpen(false);
+      setFormData({
+        name: '',
+        version: '1.0.0',
+        model_type: 'classification',
+        framework: 'sklearn',
+        description: '',
+        features: [],
+        classes: [],
+        metrics: {},
+      });
+      loadModels();
+    } catch (err) {
+      setRegisterError(err instanceof Error ? err.message : 'Failed to register model');
+    } finally {
+      setRegistering(false);
+    }
+  };
+
+  const handleDelete = async (modelId: string) => {
+    if (!confirm('Are you sure you want to delete this model?')) return;
+    
+    try {
+      await api.deleteModel(modelId);
+      loadModels();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Failed to delete model');
+    }
+  };
+
+  const addFeature = () => {
+    if (!featureInput.trim()) return;
+    const [name, desc] = featureInput.split(':').map(s => s.trim());
+    if (name) {
+      setFormData(prev => ({
+        ...prev,
+        features: [...(prev.features || []), { name, description: desc || '' }]
+      }));
+      setFeatureInput('');
+    }
+  };
+
+  const removeFeature = (index: number) => {
+    setFormData(prev => ({
+      ...prev,
+      features: (prev.features || []).filter((_, i) => i !== index)
+    }));
+  };
+
+  const addClass = () => {
+    if (!classInput.trim()) return;
+    setFormData(prev => ({
+      ...prev,
+      classes: [...(prev.classes || []), classInput.trim()]
+    }));
+    setClassInput('');
+  };
+
+  const removeClass = (index: number) => {
+    setFormData(prev => ({
+      ...prev,
+      classes: (prev.classes || []).filter((_, i) => i !== index)
+    }));
+  };
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case 'registered':
+        return <Badge variant="default" className="bg-cyan-500/20 text-cyan-400 border-cyan-500/30">Registered</Badge>;
+      case 'active':
+        return <Badge variant="default" className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30">Active</Badge>;
+      case 'deprecated':
+        return <Badge variant="default" className="bg-amber-500/20 text-amber-400 border-amber-500/30">Deprecated</Badge>;
+      default:
+        return <Badge variant="secondary">{status}</Badge>;
+    }
+  };
+
+  const getModelTypeIcon = (type: string) => {
+    switch (type) {
+      case 'classification':
+        return <Brain className="w-5 h-5 text-cyan-400" />;
+      case 'regression':
+        return <Activity className="w-5 h-5 text-violet-400" />;
+      case 'clustering':
+        return <Database className="w-5 h-5 text-emerald-400" />;
+      default:
+        return <Cpu className="w-5 h-5 text-slate-400" />;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
+      <div className="container mx-auto px-3 sm:px-4 py-6 sm:py-8">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 sm:mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-white mb-2">Model Registry</h1>
+            <p className="text-slate-400">Manage your ML models for monitoring</p>
+          </div>
+          
+          <Dialog open={isRegisterOpen} onOpenChange={setIsRegisterOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-cyan-500 hover:bg-cyan-600 text-slate-900 font-semibold">
+                <Plus className="w-4 h-4 mr-2" />
+                Add Model
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="bg-slate-900 border-slate-800 text-white max-w-2xl max-h-[90vh] overflow-y-auto sm:max-h-[80vh]">
+              <DialogHeader>
+                <DialogTitle className="text-xl">Register New Model</DialogTitle>
+                <DialogDescription className="text-slate-400">
+                  Add your ML model to the monitoring platform
+                </DialogDescription>
+              </DialogHeader>
+              
+              <form onSubmit={handleRegister} className="space-y-4">
+                {registerError && (
+                  <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-sm">
+                    <AlertCircle className="w-4 h-4 inline mr-2" />
+                    {registerError}
+                  </div>
+                )}
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="name">Model Name *</Label>
+                    <Input
+                      id="name"
+                      value={formData.name}
+                      onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+                      placeholder="e.g., Customer Churn Predictor"
+                      required
+                      className="bg-slate-800 border-slate-700"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="version">Version *</Label>
+                    <Input
+                      id="version"
+                      value={formData.version}
+                      onChange={(e) => setFormData(prev => ({ ...prev, version: e.target.value }))}
+                      placeholder="e.g., 1.0.0"
+                      required
+                      className="bg-slate-800 border-slate-700"
+                    />
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="model_type">Model Type *</Label>
+                    <Select 
+                      value={formData.model_type}
+                      onValueChange={(value) => setFormData(prev => ({ ...prev, model_type: value }))}
+                    >
+                      <SelectTrigger className="bg-slate-800 border-slate-700">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-slate-800 border-slate-700">
+                        <SelectItem value="classification">Classification</SelectItem>
+                        <SelectItem value="regression">Regression</SelectItem>
+                        <SelectItem value="clustering">Clustering</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="framework">Framework</Label>
+                    <Select 
+                      value={formData.framework}
+                      onValueChange={(value) => setFormData(prev => ({ ...prev, framework: value }))}
+                    >
+                      <SelectTrigger className="bg-slate-800 border-slate-700">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="bg-slate-800 border-slate-700">
+                        <SelectItem value="sklearn">Scikit-learn</SelectItem>
+                        <SelectItem value="xgboost">XGBoost</SelectItem>
+                        <SelectItem value="lightgbm">LightGBM</SelectItem>
+                        <SelectItem value="pytorch">PyTorch</SelectItem>
+                        <SelectItem value="tensorflow">TensorFlow</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="description">Description</Label>
+                  <Textarea
+                    id="description"
+                    value={formData.description}
+                    onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                    placeholder="Describe what your model does..."
+                    className="bg-slate-800 border-slate-700"
+                  />
+                </div>
+                
+                {/* Features */}
+                <div className="space-y-2">
+                  <Label>Input Features</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      value={featureInput}
+                      onChange={(e) => setFeatureInput(e.target.value)}
+                      placeholder="feature_name: description (optional)"
+                      className="bg-slate-800 border-slate-700"
+                      onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addFeature())}
+                    />
+                    <Button type="button" onClick={addFeature} variant="outline" className="border-slate-700">
+                      Add
+                    </Button>
+                  </div>
+                  {formFeatures.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {formFeatures.map((feature, index) => (
+                        <Badge key={index} variant="outline" className="border-slate-600 bg-slate-800/50">
+                          {feature.name}
+                          <button
+                            type="button"
+                            aria-label={`Remove feature ${feature.name}`}
+                            onClick={() => removeFeature(index)}
+                            className="ml-2 min-w-[44px] min-h-[44px] flex items-center justify-center hover:text-red-400 rounded"
+                          >
+                            <XCircle className="w-4 h-4" />
+                          </button>
+                        </Badge>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                
+                {/* Classes (for classification) */}
+                {formData.model_type === 'classification' && (
+                  <div className="space-y-2">
+                    <Label>Class Labels</Label>
+                    <div className="flex gap-2">
+                      <Input
+                        value={classInput}
+                        onChange={(e) => setClassInput(e.target.value)}
+                        placeholder="e.g., positive, negative"
+                        className="bg-slate-800 border-slate-700"
+                        onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addClass())}
+                      />
+                      <Button type="button" onClick={addClass} variant="outline" className="border-slate-700">
+                        Add
+                      </Button>
+                    </div>
+                    {formClasses.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mt-2">
+                        {formClasses.map((cls, index) => (
+                          <Badge key={index} variant="outline" className="border-cyan-500/30 bg-cyan-500/10">
+                            {cls}
+                            <button
+                              type="button"
+                              aria-label={`Remove class ${cls}`}
+                              onClick={() => removeClass(index)}
+                              className="ml-2 min-w-[44px] min-h-[44px] flex items-center justify-center hover:text-red-400 rounded"
+                            >
+                              <XCircle className="w-4 h-4" />
+                            </button>
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+                
+                <DialogFooter>
+                  <Button type="button" variant="outline" onClick={() => setIsRegisterOpen(false)} className="border-slate-700">
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={registering} className="bg-cyan-500 hover:bg-cyan-600 text-slate-900">
+                    {registering ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Registering...
+                      </>
+                    ) : (
+                      'Register Model'
+                    )}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
+        
+        {/* Error State */}
+        {error && (
+          <div className="p-4 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 mb-6">
+            <AlertCircle className="w-5 h-5 inline mr-2" />
+            {error}
+            <Button 
+              variant="link" 
+              onClick={loadModels}
+              className="text-red-400 ml-2"
+            >
+              Try Again
+            </Button>
+          </div>
+        )}
+        
+        {/* Loading State */}
+        {loading && (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="w-8 h-8 animate-spin text-cyan-500" />
+            <span className="text-slate-400 ml-3">Loading models...</span>
+          </div>
+        )}
+        
+        {/* Empty State */}
+        {!loading && !error && models.length === 0 && (
+          <Card className="bg-slate-900/50 border-slate-800">
+            <CardContent className="flex flex-col items-center justify-center py-12">
+              <Brain className="w-16 h-16 text-slate-600 mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-2">No Models Registered</h3>
+              <p className="text-slate-400 text-center mb-6">
+                Add your first ML model to start monitoring for drift and performance issues.
+              </p>
+              <Button onClick={() => setIsRegisterOpen(true)} className="bg-cyan-500 hover:bg-cyan-600 text-slate-900">
+                <Plus className="w-4 h-4 mr-2" />
+                Register Your First Model
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+        
+        {/* Model Grid */}
+        {!loading && !error && models.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {models.map((model) => (
+              <Card key={model.model_id} className="bg-slate-900/50 border-slate-800 hover:border-cyan-500/30 transition-all duration-300 group">
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 rounded-lg bg-slate-800/50">
+                        {getModelTypeIcon(model.model_type)}
+                      </div>
+                      <div>
+                        <CardTitle className="text-white text-lg">{model.name}</CardTitle>
+                        <CardDescription className="text-slate-500">
+                          v{model.version} • {model.framework}
+                        </CardDescription>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {getStatusBadge(model.status)}
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  {model.description && (
+                    <p className="text-slate-400 text-sm mb-4">{model.description}</p>
+                  )}
+                  
+                  {/* Features */}
+                  <div className="mb-4">
+                    <h4 className="text-xs font-semibold text-slate-500 uppercase mb-2">Features</h4>
+                    <div className="flex flex-wrap gap-1">
+                      {model.features.slice(0, 4).map((feature, idx) => (
+                        <Badge key={idx} variant="outline" className="text-xs border-slate-700 bg-slate-800/30">
+                          {feature.name}
+                        </Badge>
+                      ))}
+                      {model.features.length > 4 && (
+                        <Badge variant="outline" className="text-xs border-slate-700 bg-slate-800/30">
+                          +{model.features.length - 4} more
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                  
+                  {/* Classes */}
+                  {model.classes.length > 0 && (
+                    <div className="mb-4">
+                      <h4 className="text-xs font-semibold text-slate-500 uppercase mb-2">Classes</h4>
+                      <div className="flex flex-wrap gap-1">
+                        {model.classes.map((cls, idx) => (
+                          <Badge key={idx} variant="outline" className="text-xs border-cyan-500/30 bg-cyan-500/10">
+                            {cls}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  
+                  {/* Stats */}
+                  <div className="flex items-center justify-between pt-3 border-t border-slate-800">
+                    <div className="flex items-center gap-4 text-sm text-slate-500">
+                      <span className="flex items-center gap-1">
+                        <Activity className="w-4 h-4" />
+                        {model.predictions_count} predictions
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Clock className="w-4 h-4" />
+                        {new Date(model.registered_at).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Delete model ${model.name}`}
+                      onClick={() => handleDelete(model.model_id)}
+                      className="opacity-0 group-hover:opacity-100 transition-opacity min-w-[44px] min-h-[44px] flex items-center justify-center text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+        
+        {/* How it works */}
+        <div className="mt-12">
+          <h2 className="text-xl font-semibold text-white mb-6">How to Add Your ML Model</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <Card className="bg-slate-900/30 border-slate-800">
+              <CardContent className="pt-6">
+                <div className="w-10 h-10 rounded-full bg-cyan-500/20 flex items-center justify-center mb-4">
+                  <span className="text-cyan-400 font-bold">1</span>
+                </div>
+                <h3 className="text-white font-semibold mb-2">Register Your Model</h3>
+                <p className="text-slate-400 text-sm">
+                  Add your model details including name, version, features, and classes using the form above.
+                </p>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-slate-900/30 border-slate-800">
+              <CardContent className="pt-6">
+                <div className="w-10 h-10 rounded-full bg-violet-500/20 flex items-center justify-center mb-4">
+                  <span className="text-violet-400 font-bold">2</span>
+                </div>
+                <h3 className="text-white font-semibold mb-2">Send Predictions</h3>
+                <p className="text-slate-400 text-sm">
+                  Call the /predict endpoint with your model's input features. The platform will track each prediction.
+                </p>
+              </CardContent>
+            </Card>
+            
+            <Card className="bg-slate-900/30 border-slate-800">
+              <CardContent className="pt-6">
+                <div className="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center mb-4">
+                  <span className="text-emerald-400 font-bold">3</span>
+                </div>
+                <h3 className="text-white font-semibold mb-2">Monitor & Detect Drift</h3>
+                <p className="text-slate-400 text-sm">
+                  View dashboards, check drift scores, and get alerts when your model's data distribution changes.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -70,6 +70,43 @@ export interface ModelInfoResponse {
   };
 }
 
+export interface ModelRegisterRequest {
+  name: string;
+  version: string;
+  model_type: string;
+  framework: string;
+  description?: string;
+  features: Array<{ name: string; description: string }>;
+  classes?: string[];
+  metrics?: Record<string, number>;
+}
+
+export interface ModelRegisterResponse {
+  model_id: string;
+  name: string;
+  version: string;
+  status: string;
+  message: string;
+}
+
+export interface ModelListResponse {
+  models: Array<{
+    model_id: string;
+    name: string;
+    version: string;
+    model_type: string;
+    framework: string;
+    description: string;
+    features: Array<{ name: string; description: string }>;
+    classes: string[];
+    metrics: Record<string, number>;
+    registered_at: string;
+    status: string;
+    predictions_count: number;
+  }>;
+  total: number;
+}
+
 export interface PredictionRequest {
   features: number[];
   model_id?: string;
@@ -110,6 +147,52 @@ export interface SliceMetricResponse {
   fpr: number | null;
   drift_score: number | null;
   calculated_at: string | null;
+}
+
+// ========================
+// Advanced Types - Discriminated Unions for Type Safety
+// ========================
+
+/** Result type for handling success/error states */
+export type Result<T, E = Error> = 
+  | { success: true; data: T }
+  | { success: false; error: E };
+
+/** API Error with code for better error handling */
+export interface APIError {
+  code: string;
+  message: string;
+  details?: Record<string, unknown>;
+  status_code: number;
+}
+
+/** Paginated response wrapper */
+export interface PaginatedResponse<T> {
+  data: T[];
+  total: number;
+  page: number;
+  page_size: number;
+  has_more: boolean;
+}
+
+/** Model status for discriminated unions */
+export type ModelStatus = 'loading' | 'active' | 'inactive' | 'error';
+
+/** Alert severity levels */
+export type AlertSeverity = 'info' | 'warning' | 'critical';
+
+/** Alert status */
+export type AlertStatus = 'firing' | 'resolved' | 'acknowledged';
+
+/** Alert with discriminated union */
+export interface Alert {
+  id: string;
+  name: string;
+  severity: AlertSeverity;
+  status: AlertStatus;
+  message: string;
+  fired_at: string;
+  resolved_at?: string;
 }
 
 // ========================
@@ -324,6 +407,31 @@ class APIClient {
     const url = queryString ? `/metrics/slices?${queryString}` : '/metrics/slices';
     
     return this.request<SliceMetricResponse[]>(url);
+  }
+
+  // ========================
+  // Model Management
+  // ========================
+
+  async registerModel(model: ModelRegisterRequest): Promise<ModelRegisterResponse> {
+    return this.request<ModelRegisterResponse>('/model/register', {
+      method: 'POST',
+      body: JSON.stringify(model),
+    });
+  }
+
+  async listModels(): Promise<ModelListResponse> {
+    return this.request<ModelListResponse>('/model/list');
+  }
+
+  async getModelDetails(modelId: string): Promise<ModelRegisterResponse> {
+    return this.request<ModelRegisterResponse>(`/model/${modelId}`);
+  }
+
+  async deleteModel(modelId: string): Promise<void> {
+    await this.request(`/model/${modelId}`, {
+      method: 'DELETE',
+    });
   }
 }
 

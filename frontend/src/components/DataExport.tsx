@@ -80,11 +80,14 @@ export function DataExport({ data, className }: DataExportProps) {
       <button
         onClick={() => setIsOpen(!isOpen)}
         disabled={exporting}
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+        aria-label="Export data"
         className={cn(
-          "flex items-center gap-2 px-3 py-2 text-sm font-medium",
+          "flex items-center gap-2 px-3 py-3 min-h-[44px] text-sm font-medium",
           "bg-card border border-border rounded-lg",
           "hover:bg-muted transition-colors",
-          "focus:outline-none focus:ring-2 focus:ring-primary",
+          "focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background",
           exporting && "opacity-50 cursor-not-allowed"
         )}
       >
@@ -117,8 +120,9 @@ export function DataExport({ data, className }: DataExportProps) {
               <div className="flex gap-2">
                 <button
                   onClick={() => setFormat("csv")}
+                  aria-label="Export as CSV"
                   className={cn(
-                    "flex-1 flex items-center justify-center gap-1 px-2 py-1.5 text-xs font-medium rounded",
+                    "flex-1 flex items-center justify-center gap-1 px-2 py-3 min-h-[44px] text-xs font-medium rounded",
                     format === "csv"
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted text-muted-foreground hover:text-foreground"
@@ -129,8 +133,9 @@ export function DataExport({ data, className }: DataExportProps) {
                 </button>
                 <button
                   onClick={() => setFormat("json")}
+                  aria-label="Export as JSON"
                   className={cn(
-                    "flex-1 flex items-center justify-center gap-1 px-2 py-1.5 text-xs font-medium rounded",
+                    "flex-1 flex items-center justify-center gap-1 px-2 py-3 min-h-[44px] text-xs font-medium rounded",
                     format === "json"
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted text-muted-foreground hover:text-foreground"
@@ -149,7 +154,7 @@ export function DataExport({ data, className }: DataExportProps) {
                   key={index}
                   onClick={() => handleExport(dataset)}
                   className={cn(
-                    "w-full flex items-center gap-3 px-4 py-2 text-sm",
+                    "w-full flex items-center gap-3 px-4 py-3 min-h-[44px] text-sm",
                     "hover:bg-muted transition-colors",
                     "text-foreground"
                   )}

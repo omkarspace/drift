@@ -994,6 +994,136 @@ async def model_info(
 
 
 # ========================
+# Model Management Endpoints
+# ========================
+
+
+class ModelRegisterRequest(BaseModel):
+    """Request model for registering a new ML model"""
+    name: str = Field(..., description="Model name", min_length=1, max_length=100)
+    version: str = Field(..., description="Model version", min_length=1, max_length=50)
+    model_type: str = Field(..., description="Model type: classification, regression, clustering")
+    framework: str = Field(default="sklearn", description="ML framework: sklearn, xgboost, lightgbm, pytorch, tensorflow")
+    description: Optional[str] = Field(None, description="Model description")
+    features: List[Dict[str, str]] = Field(..., description="Feature definitions")
+    classes: Optional[List[str]] = Field(None, description="Class labels for classification")
+    metrics: Optional[Dict[str, float]] = Field(None, description="Training metrics")
+
+
+class ModelRegisterResponse(BaseModel):
+    """Response for model registration"""
+    model_id: str
+    name: str
+    version: str
+    status: str
+    message: str
+
+
+class ModelListResponse(BaseModel):
+    """Response for listing models"""
+    models: List[Dict[str, Any]]
+    total: int
+
+
+# In-memory model registry (in production, use a database)
+_model_registry_store: Dict[str, Dict[str, Any]] = {}
+
+
+@app.post("/model/register", response_model=ModelRegisterResponse, tags=["Model"])
+async def register_model(
+    request: ModelRegisterRequest,
+    api_key: bool = Depends(verify_api_key)
+):
+    """
+    Register a new ML model with the monitoring platform.
+    
+    After registration, you can:
+    - Send predictions to /predict with the model_id
+    - Monitor drift using /api/v1/drift/detect
+    - View metrics in the dashboard
+    """
+    # Generate unique model ID
+    model_id = f"{request.name.lower().replace(' ', '-')}-{request.version}"
+    
+    # Check if model already exists
+    if model_id in _model_registry_store:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Model {request.name} v{request.version} already exists"
+        )
+    
+    # Create model entry
+    model_entry = {
+        "model_id": model_id,
+        "name": request.name,
+        "version": request.version,
+        "model_type": request.model_type,
+        "framework": request.framework,
+        "description": request.description or "",
+        "features": request.features,
+        "classes": request.classes or [],
+        "metrics": request.metrics or {},
+        "registered_at": datetime.utcnow().isoformat(),
+        "status": "registered",
+        "predictions_count": 0
+    }
+    
+    _model_registry_store[model_id] = model_entry
+    
+    logger.info(f"Registered model: {request.name} v{request.version} (ID: {model_id})")
+    
+    return ModelRegisterResponse(
+        model_id=model_id,
+        name=request.name,
+        version=request.version,
+        status="registered",
+        message=f"Model {request.name} v{request.version} registered successfully. Use model_id '{model_id}' for predictions."
+    )
+
+
+@app.get("/model/list", response_model=ModelListResponse, tags=["Model"])
+async def list_models(
+    api_key: bool = Depends(verify_api_key)
+):
+    """
+    List all registered models
+    """
+    models = list(_model_registry_store.values())
+    return ModelListResponse(models=models, total=len(models))
+
+
+@app.get("/model/{model_id}", tags=["Model"])
+async def get_model_details(
+    model_id: str,
+    api_key: bool = Depends(verify_api_key)
+):
+    """
+    Get detailed information about a specific model
+    """
+    if model_id not in _model_registry_store:
+        raise HTTPException(status_code=404, detail=f"Model {model_id} not found")
+    
+    return _model_registry_store[model_id]
+
+
+@app.delete("/model/{model_id}", tags=["Model"])
+async def delete_model(
+    model_id: str,
+    api_key: bool = Depends(verify_api_key)
+):
+    """
+    Unregister a model from the platform
+    """
+    if model_id not in _model_registry_store:
+        raise HTTPException(status_code=404, detail=f"Model {model_id} not found")
+    
+    deleted_model = _model_registry_store.pop(model_id)
+    logger.info(f"Deleted model: {model_id}")
+    
+    return {"status": "deleted", "model_id": model_id, "name": deleted_model["name"]}
+
+
+# ========================
 # Slice/Fairness Metrics
 # ========================
 

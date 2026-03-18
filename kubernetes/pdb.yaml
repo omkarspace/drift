@@ -1,0 +1,32 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: model-api-pdb
+  namespace: ml-monitoring
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: model-api
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: frontend-pdb
+  namespace: ml-monitoring
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: frontend
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: monitoring-pdb
+  namespace: ml-monitoring
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: monitoring

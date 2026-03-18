@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Brain, Lock, Mail, ArrowRight, Loader2, AlertCircle, Github, Chrome, Link } from 'lucide-react';
+import { Brain, Lock, Mail, ArrowRight, Loader2, AlertCircle, Github, Chrome, Link, Eye, EyeOff } from 'lucide-react';
 import { useSupabaseAuth } from '@/lib/supabase-auth-context';
 import { OAuthProvider } from '@/lib/supabase';
 
@@ -16,6 +16,7 @@ export default function LoginPage() {
   const [isSignUp, setIsSignUp] = useState(false);
   const [showMagicLink, setShowMagicLink] = useState(false);
   const [magicLinkSent, setMagicLinkSent] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -127,7 +128,8 @@ export default function LoginPage() {
                   type="button"
                   onClick={() => handleOAuthLogin('google')}
                   disabled={isSubmitting}
-                  className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-primary/10 hover:bg-primary/20 border border-primary/30 rounded-lg text-primary font-medium transition-all hover:scale-[1.02] disabled:opacity-50"
+                  aria-label="Sign in with Google"
+                  className="w-full flex items-center justify-center gap-3 py-4 px-4 min-h-[44px] bg-primary/10 hover:bg-primary/20 border border-primary/30 rounded-lg text-primary font-medium transition-all hover:scale-[1.02] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
                 >
                   <Chrome className="w-5 h-5" />
                   Continue with Google
@@ -136,7 +138,8 @@ export default function LoginPage() {
                   type="button"
                   onClick={() => handleOAuthLogin('github')}
                   disabled={isSubmitting}
-                  className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-secondary/10 hover:bg-secondary/20 border border-secondary/30 rounded-lg text-secondary-foreground font-medium transition-all hover:scale-[1.02] disabled:opacity-50"
+                  aria-label="Sign in with GitHub"
+                  className="w-full flex items-center justify-center gap-3 py-4 px-4 min-h-[44px] bg-secondary/10 hover:bg-secondary/20 border border-secondary/30 rounded-lg text-secondary-foreground font-medium transition-all hover:scale-[1.02] disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-offset-2 focus:ring-offset-background"
                 >
                   <Github className="w-5 h-5" />
                   Continue with GitHub
@@ -183,13 +186,21 @@ export default function LoginPage() {
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                     <input
                       id="password"
-                      type="password"
+                      type={showPassword ? "text" : "password"}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
-                      className="w-full pl-11 pr-4 py-3 bg-card/50 border border-border/60 rounded-lg text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/30 transition-all"
+                      className="w-full pl-11 pr-11 py-3 bg-card/50 border border-border/60 rounded-lg text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/30 transition-all"
                       placeholder={isSignUp ? 'Create a password' : 'Enter your password'}
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground transition-colors"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                    >
+                      {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                    </button>
                   </div>
                 </div>
 
@@ -197,7 +208,8 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting || isLoading}
-                  className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-primary text-primary-foreground font-semibold rounded-lg transition-all duration-200 hover:bg-primary/90 hover:scale-[1.02] shadow-glow-primary disabled:opacity-50 disabled:cursor-not-allowed"
+                  aria-label={isSignUp ? "Create account" : "Sign in"}
+                  className="w-full flex items-center justify-center gap-2 py-4 px-4 min-h-[44px] bg-primary text-primary-foreground font-semibold rounded-lg transition-all duration-200 hover:bg-primary/90 hover:scale-[1.02] shadow-glow-primary disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
                 >
                   {isSubmitting ? (
                     <>

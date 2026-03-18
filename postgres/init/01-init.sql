@@ -45,9 +45,9 @@ CREATE TABLE IF NOT EXISTS api_keys (
 CREATE INDEX IF NOT EXISTS idx_api_keys_key_id ON api_keys(key_id);
 CREATE INDEX IF NOT EXISTS idx_api_keys_user ON api_keys(user_id);
 
--- Predictions table
+-- Predictions table - Using range partitioning for time-series optimization
 CREATE TABLE IF NOT EXISTS predictions (
-    id SERIAL PRIMARY KEY,
+    id SERIAL,
     prediction_uuid VARCHAR(50) UNIQUE NOT NULL,
     user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
     api_key_id INTEGER REFERENCES api_keys(id) ON DELETE SET NULL,
@@ -65,10 +65,25 @@ CREATE TABLE IF NOT EXISTS predictions (
     actual_class INTEGER,
     feedback_received_at TIMESTAMP,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+) PARTITION BY RANGE (created_at);
 
+-- Create partitions for different time ranges
+CREATE TABLE IF NOT EXISTS predictions_2024_q1 PARTITION OF predictions
+    FOR VALUES FROM ('2024-01-01') TO ('2024-04-01');
+
+CREATE TABLE IF NOT EXISTS predictions_2024_q2 PARTITION OF predictions
+    FOR VALUES FROM ('2024-04-01') TO ('2024-07-01');
+
+CREATE TABLE IF NOT EXISTS predictions_2024_q3 PARTITION OF predictions
+    FOR VALUES FROM ('2024-07-01') TO ('2024-10-01');
+
+CREATE TABLE IF NOT EXISTS predictions_2024_q4 PARTITION OF predictions
+    FOR VALUES FROM ('2024-10-01') TO ('2025-01-01');
+
+CREATE TABLE IF NOT EXISTS predictions_default PARTITION OF predictions DEFAULT;
+
+-- Indexes on partition key for efficient queries
 CREATE INDEX IF NOT EXISTS idx_predictions_uuid ON predictions(prediction_uuid);
-CREATE INDEX IF NOT EXISTS idx_predictions_created ON predictions(created_at);
 CREATE INDEX IF NOT EXISTS idx_predictions_user ON predictions(user_id);
 CREATE INDEX IF NOT EXISTS idx_predictions_model_version ON predictions(model_version);
 CREATE INDEX IF NOT EXISTS idx_predictions_request_id ON predictions(request_id);
@@ -94,18 +109,33 @@ CREATE TABLE IF NOT EXISTS model_versions (
 
 CREATE INDEX IF NOT EXISTS idx_model_versions_version ON model_versions(version);
 
--- Monitoring metrics table
+-- Monitoring metrics table - Using range partitioning for time-series optimization
 CREATE TABLE IF NOT EXISTS monitoring_metrics (
-    id SERIAL PRIMARY KEY,
+    id SERIAL,
     metric_name VARCHAR(100) NOT NULL,
     metric_type VARCHAR(50) NOT NULL,
     value FLOAT NOT NULL,
     labels VARCHAR(500),
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+) PARTITION BY RANGE (timestamp);
 
+-- Create partitions for different time ranges
+CREATE TABLE IF NOT EXISTS monitoring_metrics_2024_q1 PARTITION OF monitoring_metrics
+    FOR VALUES FROM ('2024-01-01') TO ('2024-04-01');
+
+CREATE TABLE IF NOT EXISTS monitoring_metrics_2024_q2 PARTITION OF monitoring_metrics
+    FOR VALUES FROM ('2024-04-01') TO ('2024-07-01');
+
+CREATE TABLE IF NOT EXISTS monitoring_metrics_2024_q3 PARTITION OF monitoring_metrics
+    FOR VALUES FROM ('2024-07-01') TO ('2024-10-01');
+
+CREATE TABLE IF NOT EXISTS monitoring_metrics_2024_q4 PARTITION OF monitoring_metrics
+    FOR VALUES FROM ('2024-10-01') TO ('2025-01-01');
+
+CREATE TABLE IF NOT EXISTS monitoring_metrics_default PARTITION OF monitoring_metrics DEFAULT;
+
+-- Indexes on partition key
 CREATE INDEX IF NOT EXISTS idx_metrics_name ON monitoring_metrics(metric_name);
-CREATE INDEX IF NOT EXISTS idx_metrics_name_time ON monitoring_metrics(metric_name, timestamp);
 
 -- Alerts table
 CREATE TABLE IF NOT EXISTS alerts (

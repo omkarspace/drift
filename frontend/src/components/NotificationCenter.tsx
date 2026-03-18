@@ -121,32 +121,37 @@ export function NotificationCenter({ isOpen, onClose }: NotificationCenterProps)
           </div>
           <button
             onClick={onClose}
-            className="p-1 hover:bg-muted rounded"
+            aria-label="Close notifications"
+            className="p-1 min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-muted rounded"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Filter Tabs */}
-        <div className="flex border-b">
+        <div className="flex border-b" role="tablist">
           <button
             onClick={() => setFilter("all")}
+            role="tab"
+            aria-selected={filter === "all"}
             className={cn(
-              "flex-1 px-4 py-2 text-sm font-medium",
+              "flex-1 px-4 py-3 min-h-[44px] text-sm font-medium",
               filter === "all" 
                 ? "border-b-2 border-primary text-primary" 
-                : "text-muted-foreground"
+                : "text-muted-foreground hover:bg-muted"
             )}
           >
             All
           </button>
           <button
             onClick={() => setFilter("unread")}
+            role="tab"
+            aria-selected={filter === "unread"}
             className={cn(
-              "flex-1 px-4 py-2 text-sm font-medium",
+              "flex-1 px-4 py-3 min-h-[44px] text-sm font-medium",
               filter === "unread" 
                 ? "border-b-2 border-primary text-primary" 
-                : "text-muted-foreground"
+                : "text-muted-foreground hover:bg-muted"
             )}
           >
             Unread ({unreadCount})
