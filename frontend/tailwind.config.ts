@@ -17,15 +17,54 @@ const config: Config = {
     },
     extend: {
       colors: {
+        /* Four-Layer Neutral System */
+        neutral: {
+          50: "hsl(var(--neutral-50))",
+          100: "hsl(var(--neutral-100))",
+          200: "hsl(var(--neutral-200))",
+          300: "hsl(var(--neutral-300))",
+        },
+        
+        /* Primary Brand Color Ramp */
+        primary: {
+          50: "hsl(var(--primary-50))",
+          100: "hsl(var(--primary-100))",
+          200: "hsl(var(--primary-200))",
+          300: "hsl(var(--primary-300))",
+          400: "hsl(var(--primary-400))",
+          500: "hsl(var(--primary-500))",
+          600: "hsl(var(--primary-600))",
+          700: "hsl(var(--primary-700))",
+          800: "hsl(var(--primary-800))",
+          900: "hsl(var(--primary-900))",
+          DEFAULT: "hsl(var(--primary-500))",
+          foreground: "hsl(var(--primary-foreground))",
+        },
+        
+        /* Semantic Colors - STATUS ONLY */
+        danger: {
+          DEFAULT: "hsl(var(--danger))",
+          foreground: "hsl(0 0% 100%)",
+        },
+        warning: {
+          DEFAULT: "hsl(var(--warning))",
+          foreground: "hsl(35 95% 10%)",
+        },
+        success: {
+          DEFAULT: "hsl(var(--success))",
+          foreground: "hsl(150 80% 95%)",
+        },
+        info: {
+          DEFAULT: "hsl(var(--info))",
+          foreground: "hsl(190 90% 95%)",
+        },
+        
+        /* Legacy mappings for backward compatibility */
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
-        primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
-        },
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
           foreground: "hsl(var(--secondary-foreground))",
@@ -61,23 +100,11 @@ const config: Config = {
           ring: "hsl(var(--sidebar-ring))",
         },
         chart: {
-          1: "hsl(var(--chart-1))",
-          2: "hsl(var(--chart-2))",
-          3: "hsl(var(--chart-3))",
-          4: "hsl(var(--chart-4))",
-          5: "hsl(var(--chart-5))",
-        },
-        success: {
-          DEFAULT: "hsl(var(--success))",
-          foreground: "hsl(150 80% 95%)",
-        },
-        warning: {
-          DEFAULT: "hsl(var(--warning))",
-          foreground: "hsl(35 95% 10%)",
-        },
-        info: {
-          DEFAULT: "hsl(var(--info))",
-          foreground: "hsl(190 90% 95%)",
+          1: "var(--chart-1)",
+          2: "var(--chart-2)",
+          3: "var(--chart-3)",
+          4: "var(--chart-4)",
+          5: "var(--chart-5)",
         },
       },
       borderRadius: {
@@ -87,21 +114,19 @@ const config: Config = {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "Instrument Sans", "system-ui", "sans-serif"],
-        serif: ["var(--font-serif)", "Fraunces", "Georgia", "serif"],
-        mono: ["var(--font-mono)", "JetBrains Mono", "monospace"],
-        display: ["var(--font-serif)", "Fraunces", "Georgia", "serif"],
+        sans: ["Inter", "ui-sans-serif", "system-ui", "-apple-system", "sans-serif"],
+        mono: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
       boxShadow: {
-        "2xs": "0 1px 2px 0 hsl(var(--primary) / 0.05)",
-        xs: "0 1px 3px 0 hsl(var(--primary) / 0.1)",
-        sm: "0 1px 3px 0 hsl(var(--primary) / 0.1), 0 1px 2px -1px hsl(var(--primary) / 0.1)",
-        DEFAULT: "0 1px 3px 0 hsl(var(--primary) / 0.1), 0 1px 2px -1px hsl(var(--primary) / 0.1)",
-        md: "0 4px 6px -1px hsl(var(--primary) / 0.1), 0 2px 4px -2px hsl(var(--primary) / 0.1)",
-        lg: "0 10px 15px -3px hsl(var(--primary) / 0.1), 0 4px 6px -4px hsl(var(--primary) / 0.1)",
-        xl: "0 20px 25px -5px hsl(var(--primary) / 0.1), 0 8px 10px -6px hsl(var(--primary) / 0.1)",
-        "2xl": "0 25px 50px -12px hsl(var(--primary) / 0.25)",
-        "glow-primary": "0 0 20px hsl(var(--primary) / 0.3), 0 0 40px hsl(var(--primary) / 0.1)",
+        "2xs": "0 1px 2px 0 hsl(var(--primary-500) / 0.05)",
+        xs: "0 1px 3px 0 hsl(var(--primary-500) / 0.1)",
+        sm: "0 1px 3px 0 hsl(var(--primary-500) / 0.1), 0 1px 2px -1px hsl(var(--primary-500) / 0.1)",
+        DEFAULT: "0 1px 3px 0 hsl(var(--primary-500) / 0.1), 0 1px 2px -1px hsl(var(--primary-500) / 0.1)",
+        md: "0 4px 6px -1px hsl(var(--primary-500) / 0.1), 0 2px 4px -2px hsl(var(--primary-500) / 0.1)",
+        lg: "0 10px 15px -3px hsl(var(--primary-500) / 0.1), 0 4px 6px -4px hsl(var(--primary-500) / 0.1)",
+        xl: "0 20px 25px -5px hsl(var(--primary-500) / 0.1), 0 8px 10px -6px hsl(var(--primary-500) / 0.1)",
+        "2xl": "0 25px 50px -12px hsl(var(--primary-500) / 0.25)",
+        "glow-primary": "0 0 20px hsl(var(--primary-500) / 0.3), 0 0 40px hsl(var(--primary-500) / 0.1)",
         "glow-accent": "0 0 20px hsl(var(--accent) / 0.3), 0 0 40px hsl(var(--accent) / 0.1)",
       },
       keyframes: {
@@ -150,8 +175,8 @@ const config: Config = {
           "100%": { opacity: "1", transform: "scale(1)" },
         },
         "data-pulse": {
-          "0%, 100%": { boxShadow: "0 0 5px hsl(var(--primary) / 0.3)" },
-          "50%": { boxShadow: "0 0 20px hsl(var(--primary) / 0.5), 0 0 30px hsl(var(--primary) / 0.2)" },
+          "0%, 100%": { boxShadow: "0 0 5px hsl(var(--primary-500) / 0.3)" },
+          "50%": { boxShadow: "0 0 20px hsl(var(--primary-500) / 0.5), 0 0 30px hsl(var(--primary-500) / 0.2)" },
         },
         "float": {
           "0%, 100%": { transform: "translateY(0)" },
@@ -186,6 +211,20 @@ const config: Config = {
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
         "gradient-conic": "conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))",
+      },
+      letterSpacing: {
+        tighter: "-0.03em",
+        tight: "-0.025em",
+        normal: "0em",
+        wide: "0.025em",
+        wider: "0.05em",
+      },
+      lineHeight: {
+        tight: "1.1",
+        snug: "1.15",
+        normal: "1.5",
+        relaxed: "1.625",
+        loose: "2",
       },
     },
   },

@@ -208,7 +208,11 @@ export function SliceDashboard({ className, timeRange = "24h" }: SliceDashboardP
   if (loading) {
     return (
       <div className={cn("flex items-center justify-center p-8", className)}>
-        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+        <div
+          aria-label="Loading"
+          role="status"
+          style={{ height: 120, width: "60%", borderRadius: 8, background: "linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.2), rgba(255,255,255,0.06))", backgroundSize: "200% 100%", animation: "skeleton-loading 1.2s linear infinite" }}
+        />
       </div>
     )
   }

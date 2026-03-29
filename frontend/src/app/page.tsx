@@ -1,12 +1,12 @@
 "use client"
 
 import Link from "next/link"
-import { 
-  Brain, 
-  Activity, 
-  TrendingUp, 
-  Shield, 
-  Zap, 
+import {
+  Brain,
+  Activity,
+  TrendingUp,
+  Shield,
+  Zap,
   BarChart3,
   CheckCircle,
   ArrowRight,
@@ -24,6 +24,8 @@ import {
   ExternalLink,
   ChevronRight
 } from "lucide-react"
+import { PredictionPlayground } from "@/components/PredictionPlayground"
+import { MacBookFrame } from "@/components/ui/device-frame"
 
 const trustedByLogos = [
   "OpenAI", "HuggingFace", "Databricks", "NVIDIA", "Snowflake", "Scale AI"
@@ -197,7 +199,7 @@ export default function HomePage() {
               Now with AI-powered anomaly detection
             </div>
             
-            <h1 className="animate-observatory-reveal delay-200 font-display text-5xl md:text-7xl font-bold tracking-tight mb-6 bg-gradient-to-br from-foreground via-foreground to-primary/60 bg-clip-text text-transparent">
+            <h1 className="animate-observatory-reveal delay-200 landing-header-tight text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-br from-foreground via-foreground to-primary/60 bg-clip-text text-transparent">
               Monitor Your AI Models<br />with Zero Guesswork
             </h1>
             
@@ -210,13 +212,20 @@ export default function HomePage() {
             </p>
             
             <div className="animate-observatory-reveal delay-500 flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <Link
-                href="/dashboard"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 text-lg font-semibold rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all hover:scale-105 shadow-glow-primary"
-              >
-                Launch Dashboard
-                <ArrowRight className="h-5 w-5" />
-              </Link>
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center justify-center gap-2 px-8 py-4 text-lg font-semibold rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all hover:scale-105 shadow-glow-primary"
+            >
+              Launch Dashboard
+              <ArrowRight className="h-5 w-5" />
+            </Link>
+            <Link
+              href="#playground"
+              className="inline-flex items-center justify-center gap-2 px-8 py-4 text-lg font-semibold rounded-full border border-input bg-background hover:bg-muted transition-colors ml-2"
+            >
+              Try Playground
+              <ArrowRight className="h-5 w-5" />
+            </Link>
               <Link
                 href="https://github.com"
                 target="_blank"
@@ -230,6 +239,38 @@ export default function HomePage() {
             <p className="animate-observatory-reveal delay-600 text-sm text-muted-foreground mt-6">
               No credit card required.
             </p>
+          </div>
+        </div>
+      </section>
+
+      {/* AI Playground (Landing MVP) */}
+      <section id="playground" className="py-16 bg-muted/10">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-8">
+            <h2 className="font-display text-3xl md:text-4xl font-bold mb-2">AI Playground</h2>
+            <p className="text-muted-foreground">Type prompts and see AI-generated sample outputs with mock/demo data.</p>
+          </div>
+          <PredictionPlayground className="mx-auto max-w-4xl" />
+        </div>
+      </section>
+
+      {/* Pricing Preview (Minimalist, premium feel) */}
+      <section id="pricing-preview" className="py-16 bg-card/90 border-t">
+        <div className="container mx-auto px-4 text-center">
+          <h3 className="font-display text-2xl md:text-3xl font-bold mb-2">Pricing</h3>
+          <p className="text-muted-foreground mb-6">Simple, transparent, and scalable plans</p>
+          <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+            {["Free", "Pro", "Team"].map((name, idx) => (
+              <div key={name} className="p-6 rounded-2xl border bg-background/70 hover:bg-background/90 transition-colors">
+                <div className="flex items-center justify-between mb-4">
+                  <span className="font-semibold">{name}</span>
+                  <span className="text-xs text-muted-foreground">{idx === 0 ? 'Limited' : idx === 1 ? 'Popular' : 'Flexible'}</span>
+                </div>
+                <div className="text-2xl font-bold mb-2">${idx === 0 ? '0' : idx === 1 ? '19' : '59'}</div>
+                <p className="text-sm text-muted-foreground mb-4">{idx === 0 ? 'Always free for individuals' : idx === 1 ? 'For startups & indie teams' : 'Team collaboration & SSO'}</p>
+                <button className="w-full py-2 px-4 rounded-full bg-primary text-primary-foreground font-medium">Choose</button>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -254,7 +295,7 @@ export default function HomePage() {
       <section className="py-24">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="font-display text-3xl md:text-5xl font-bold mb-4">
+            <h2 className="landing-header text-3xl md:text-5xl font-bold mb-4">
               Built for the New Era of AI Engineering
             </h2>
           </div>
@@ -281,7 +322,7 @@ export default function HomePage() {
       <section className="py-24 bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="font-display text-3xl md:text-5xl font-bold mb-4">
+            <h2 className="landing-header text-3xl md:text-5xl font-bold mb-4">
               Why Modern AI Teams Choose Us
             </h2>
           </div>
@@ -308,7 +349,7 @@ export default function HomePage() {
       <section className="py-24">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="font-display text-3xl md:text-5xl font-bold mb-4">
+            <h2 className="landing-header text-3xl md:text-5xl font-bold mb-4">
               Unified Model Monitoring Dashboard
             </h2>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
@@ -316,61 +357,54 @@ export default function HomePage() {
             </p>
           </div>
 
-          {/* Dashboard Preview */}
-          <div className="max-w-5xl mx-auto rounded-2xl border bg-card shadow-2xl overflow-hidden">
-            <div className="bg-muted/30 px-6 py-4 border-b flex items-center gap-3">
-              <div className="flex gap-2">
-                <div className="w-3 h-3 rounded-full bg-red-500" />
-                <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                <div className="w-3 h-3 rounded-full bg-green-500" />
-              </div>
-              <span className="text-sm text-muted-foreground ml-2 font-mono">Drift Dashboard</span>
-            </div>
-            
-            <div className="p-8 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 min-h-[400px]">
-              {/* Metrics Grid */}
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
-                {[
-                  { label: "Data Drift", value: "0.12", color: "text-emerald-400", status: "Good" },
-                  { label: "Accuracy", value: "94.2%", color: "text-blue-400", status: "Healthy" },
-                  { label: "Latency (p95)", value: "42ms", color: "text-purple-400", status: "Fast" },
-                  { label: "Data Quality", value: "98.5%", color: "text-cyan-400", status: "Excellent" },
-                  { label: "Alerts", value: "0 Active", color: "text-green-400", status: "Clear" }
-                ].map((stat) => (
-                  <div key={stat.label} className="bg-white/5 rounded-xl p-4 border border-white/10">
-                    <p className="text-sm text-white/50 mb-1">{stat.label}</p>
-                    <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
-                    <p className="text-xs text-white/30 mt-1">{stat.status}</p>
-                  </div>
-                ))}
-              </div>
-              
-              {/* Status Bar */}
-              <div className="flex items-center justify-between bg-white/5 rounded-xl p-4 border border-white/10">
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                    <span className="text-white/70">System Status</span>
-                  </div>
-                  <span className="text-white/30">|</span>
-                  <span className="text-white/50 text-sm">Alerts: 0 Active | 2 Resolved</span>
+          {/* Dashboard Preview with MacBook Frame */}
+          <div className="max-w-5xl mx-auto">
+            <MacBookFrame>
+              <div className="p-8 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 min-h-[400px]">
+                {/* Metrics Grid */}
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+                  {[
+                    { label: "Data Drift", value: "0.12", color: "text-emerald-400", status: "Good" },
+                    { label: "Accuracy", value: "94.2%", color: "text-blue-400", status: "Healthy" },
+                    { label: "Latency (p95)", value: "42ms", color: "text-purple-400", status: "Fast" },
+                    { label: "Data Quality", value: "98.5%", color: "text-cyan-400", status: "Excellent" },
+                    { label: "Alerts", value: "0 Active", color: "text-green-400", status: "Clear" }
+                  ].map((stat) => (
+                    <div key={stat.label} className="bg-white/5 rounded-xl p-4 border border-white/10">
+                      <p className="text-sm text-white/50 mb-1">{stat.label}</p>
+                      <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
+                      <p className="text-xs text-white/30 mt-1">{stat.status}</p>
+                    </div>
+                  ))}
                 </div>
-                <div className="text-white/50 text-sm">
-                  Models Connected: <span className="text-white font-semibold">12</span>
+                
+                {/* Status Bar */}
+                <div className="flex items-center justify-between bg-white/5 rounded-xl p-4 border border-white/10">
+                  <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                      <span className="text-white/70">System Status</span>
+                    </div>
+                    <span className="text-white/30">|</span>
+                    <span className="text-white/50 text-sm">Alerts: 0 Active | 2 Resolved</span>
+                  </div>
+                  <div className="text-white/50 text-sm">
+                    Models Connected: <span className="text-white font-semibold">12</span>
+                  </div>
+                </div>
+                
+                {/* Mini Chart Area */}
+                <div className="mt-4 bg-white/5 rounded-xl p-4 border border-white/10 h-48 flex items-end justify-between gap-2">
+                  {[35, 45, 30, 55, 40, 60, 45, 50, 65, 55, 70, 60, 75, 65, 80, 70, 85, 75, 90, 80].map((height, i) => (
+                    <div
+                      key={i}
+                      className="flex-1 bg-gradient-to-t from-primary/40 to-primary/80 rounded-t-sm"
+                      style={{ height: `${height}%` }}
+                    />
+                  ))}
                 </div>
               </div>
-              
-              {/* Mini Chart Area */}
-              <div className="mt-4 bg-white/5 rounded-xl p-4 border border-white/10 h-48 flex items-end justify-between gap-2">
-                {[35, 45, 30, 55, 40, 60, 45, 50, 65, 55, 70, 60, 75, 65, 80, 70, 85, 75, 90, 80].map((height, i) => (
-                  <div 
-                    key={i} 
-                    className="flex-1 bg-gradient-to-t from-primary/40 to-primary/80 rounded-t-sm"
-                    style={{ height: `${height}%` }}
-                  />
-                ))}
-              </div>
-            </div>
+            </MacBookFrame>
           </div>
         </div>
       </section>
@@ -379,7 +413,7 @@ export default function HomePage() {
       <section className="py-24 bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="font-display text-3xl md:text-5xl font-bold mb-4">
+            <h2 className="landing-header text-3xl md:text-5xl font-bold mb-4">
               How It Works
             </h2>
           </div>
@@ -411,7 +445,7 @@ export default function HomePage() {
       <section className="py-24">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="font-display text-3xl md:text-5xl font-bold mb-4">
+            <h2 className="landing-header text-3xl md:text-5xl font-bold mb-4">
               Built for MLOps, Loved by AI Teams
             </h2>
           </div>
@@ -433,7 +467,7 @@ export default function HomePage() {
       <section id="pricing" className="py-24 bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
-            <h2 className="font-display text-3xl md:text-5xl font-bold mb-4">
+            <h2 className="landing-header text-3xl md:text-5xl font-bold mb-4">
               Simple, Transparent Pricing
             </h2>
             <p className="text-xl text-muted-foreground">

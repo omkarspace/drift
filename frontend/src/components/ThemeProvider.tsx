@@ -1,6 +1,30 @@
 "use client"
 
 import { createContext, useContext, useEffect, useState, ReactNode } from "react"
+import tokens from "../design/tokens.json"
+
+// Use tokens.json (Direction A) to drive theming at runtime
+function applyDesignTokensFromJson(themeName: 'light' | 'dark') {
+  const root = document.documentElement
+  const t = (tokens as any)
+  const color = t?.color || {}
+  if (color) {
+    root.style.setProperty('--background', color.background?.[themeName] ?? '#fff')
+    root.style.setProperty('--surface', color.surface?.[themeName] ?? '#fff')
+    root.style.setProperty('--foreground', color.text?.[themeName] ?? '#000')
+    root.style.setProperty('--border', color.border?.[themeName] ?? '#e5e7eb')
+    root.style.setProperty('--muted', color.muted?.[themeName] ?? '#6b7280')
+    root.style.setProperty('--primary', color.primary?.[themeName] ?? '#2563eb')
+    root.style.setProperty('--secondary', color.secondary?.[themeName] ?? '#14b8a6')
+  }
+  const typography = (tokens as any).typography || {}
+  if (typography?.fontFamily?.body) {
+    root.style.setProperty('--font-sans', typography.fontFamily.body)
+  }
+  if (typography?.fontFamily?.display) {
+    root.style.setProperty('--font-display', typography.fontFamily.display)
+  }
+}
 
 type Theme = "light" | "dark" | "system"
 
@@ -22,6 +46,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("system")
   const [actualTheme, setActualTheme] = useState<"light" | "dark">("dark")
   const [mounted, setMounted] = useState(false)
+
+  // Apply design tokens on initial mount and on theme changes
+  useEffect(() => {
+    // Apply the effective theme immediately if in the browser
+    const t = theme === 'system' ? getSystemTheme() : theme
+    applyDesignTokensFromJson(t)
+  }, [theme, mounted])
 
   // Get system preference
   const getSystemTheme = (): "light" | "dark" => {

@@ -119,14 +119,18 @@ class AlertChannel(Enum):
 class ModelRegistry(Enum):
     MLFLOW = "mlflow"
     WANDB = "wandb"
+    HUGGING_FACE = "huggingface"
     NONE = "none"
 
 
 # ========================
 # Custom Metrics System
 # ========================
+import re
+import operator
+
 class CustomMetricsManager:
-    """Manage custom metrics from configuration"""
+    """Manage custom metrics from configuration with real query evaluation"""
     
     def __init__(self, config_path: str = None):
         self.config_path = config_path or CUSTOM_METRICS_CONFIG
@@ -149,26 +153,99 @@ class CustomMetricsManager:
                 "custom_drift_mean": {
                     "query": "avg(model_feature_drift)",
                     "threshold": 0.25,
-                    "direction": "above"
+                    "direction": "above",
+                    "description": "Average feature drift across all features"
                 },
                 "data_quality_score": {
                     "query": "1 - model_missing_values_ratio",
                     "threshold": 0.95,
-                    "direction": "above"
+                    "direction": "above",
+                    "description": "Overall data quality score"
                 }
             }
     
+    def _evaluate_query(self, query: str, metrics: dict) -> float:
+        """
+        Evaluate a custom metric query against computed metrics.
+        
+        Supports:
+        - Direct metric lookup: "model_data_drift"
+        - Aggregations: "avg(feature_drift)", "max(feature_drift)", "min(feature_drift)", "sum(feature_drift)"
+        - Arithmetic: "1 - model_missing_values_ratio", "model_accuracy * 100"
+        - Combined: "avg(feature_drift) + model_prediction_drift"
+        """
+        query = query.strip()
+        
+        # Handle aggregation functions on feature_drift dict
+        agg_match = re.match(r'^(avg|mean|max|min|sum|count)\((.+)\)$', query, re.IGNORECASE)
+        if agg_match:
+            func_name = agg_match.group(1).lower()
+            metric_key = agg_match.group(2).strip()
+            
+            # Get the metric value - might be a dict for feature_drift
+            metric_value = metrics.get(metric_key, {})
+            
+            if isinstance(metric_value, dict):
+                values = [v for v in metric_value.values() if isinstance(v, (int, float)) and not np.isnan(v)]
+                if not values:
+                    return 0.0
+                if func_name in ('avg', 'mean'):
+                    return float(np.mean(values))
+                elif func_name == 'max':
+                    return float(np.max(values))
+                elif func_name == 'min':
+                    return float(np.min(values))
+                elif func_name == 'sum':
+                    return float(np.sum(values))
+                elif func_name == 'count':
+                    return float(len(values))
+            elif isinstance(metric_value, (int, float)):
+                return float(metric_value)
+            return 0.0
+        
+        # Handle simple arithmetic expressions
+        # Replace metric names with their values
+        expr = query
+        for key, value in sorted(metrics.items(), key=lambda x: -len(x[0])):
+            if isinstance(value, dict):
+                # For dict values (like feature_drift), use avg
+                dict_values = [v for v in value.values() if isinstance(v, (int, float)) and not np.isnan(v)]
+                numeric_value = float(np.mean(dict_values)) if dict_values else 0.0
+            elif isinstance(value, (int, float)) and not np.isnan(value):
+                numeric_value = float(value)
+            else:
+                numeric_value = 0.0
+            
+            expr = expr.replace(key, str(numeric_value))
+        
+        # Safely evaluate the arithmetic expression
+        try:
+            # Only allow safe characters
+            if re.match(r'^[\d\s\+\-\*\/\.\(\)]+$', expr):
+                result = eval(expr, {"__builtins__": {}}, {})
+                return float(result) if result is not None else 0.0
+        except Exception:
+            pass
+        
+        # Fallback: try direct lookup
+        if query in metrics:
+            val = metrics[query]
+            if isinstance(val, (int, float)) and not np.isnan(val):
+                return float(val)
+        
+        return 0.0
+    
     def evaluate(self, metrics: dict) -> dict:
-        """Evaluate custom metrics against thresholds"""
+        """Evaluate custom metrics against thresholds using real computed values"""
         results = {}
         for name, config in self.metrics.items():
             try:
-                # Simple evaluation (in production, query Prometheus)
+                query = config.get('query', '')
                 threshold = config.get('threshold', 0.5)
                 direction = config.get('direction', 'above')
+                description = config.get('description', '')
                 
-                # For now, use a placeholder value
-                value = 0.5
+                value = self._evaluate_query(query, metrics)
                 
                 if direction == "above":
                     triggered = value > threshold
@@ -176,12 +253,37 @@ class CustomMetricsManager:
                     triggered = value < threshold
                 
                 results[name] = {
-                    "value": value,
+                    "value": round(value, 4),
                     "threshold": threshold,
-                    "triggered": triggered
+                    "direction": direction,
+                    "triggered": triggered,
+                    "query": query,
+                    "description": description
                 }
             except Exception as e:
                 logger.warning(f"Failed to evaluate metric {name}: {e}")
+        
+        return results
+    
+    def add_metric(self, name: str, query: str, threshold: float, direction: str = "above", description: str = ""):
+        """Add a new custom metric definition"""
+        self.metrics[name] = {
+            "query": query,
+            "threshold": threshold,
+            "direction": direction,
+            "description": description
+        }
+    
+    def remove_metric(self, name: str) -> bool:
+        """Remove a custom metric definition"""
+        if name in self.metrics:
+            del self.metrics[name]
+            return True
+        return False
+    
+    def list_metrics(self) -> dict:
+        """List all custom metric definitions"""
+        return dict(self.metrics)
         
         return results
 
@@ -333,6 +435,10 @@ class ModelRegistryManager:
         elif registry_type == "wandb" and WANDB_AVAILABLE:
             wandb.init(project=WANDB_PROJECT, api_key=WANDB_API_KEY)
             logger.info(f"WandB project: {WANDB_PROJECT}")
+        elif registry_type == "huggingface" and HF_HUB_AVAILABLE:
+            # Hugging Face doesn't require initialization like MLflow/WandB
+            # Token validation happens when needed
+            logger.info("Hugging Face Hub integration enabled")
         else:
             logger.warning(f"Model registry {registry_type} not available")
     
@@ -345,11 +451,19 @@ class ModelRegistryManager:
                     mlflow.log_params(params)
                 mlflow.sklearn.log_model(model, "model")
                 logger.info("Model logged to MLflow")
-        
+         
         elif self.registry_type == "wandb" and WANDB_AVAILABLE:
             wandb.log({**metrics, **(params or {})})
             wandb.sklearn.log_model(model, "model")
             logger.info("Model logged to WandB")
+            
+        elif self.registry_type == "huggingface" and HF_HUB_AVAILABLE:
+            # For Hugging Face, we log metrics and params but not the model itself
+            # The model is assumed to already be in the HF Hub
+            logger.info(f"Logging metrics to Hugging Face integration: {metrics}")
+            if params:
+                logger.info(f"Logging params to Hugging Face integration: {params}")
+            # In a real implementation, you might create a model card or update metadata
     
     def get_best_model(self, metric: str = "accuracy") -> Optional[str]:
         """Get best model version from registry"""
@@ -715,7 +829,9 @@ alert_manager = AlertManager()
 custom_metrics = CustomMetricsManager()
 ab_test_manager = ABTestManager()
 auto_retrain = AutoRetrainManager()
-model_registry = ModelRegistryManager("mlflow")
+# Get model registry type from environment, default to mlflow
+model_registry_type = os.getenv('MODEL_REGISTRY_TYPE', 'mlflow')
+model_registry = ModelRegistryManager(model_registry_type)
 
 # Import drift detectors
 try:

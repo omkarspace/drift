@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import { 
   Play, 
   RefreshCw, 
@@ -14,6 +14,7 @@ import {
   Beaker
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { api } from "@/lib/api"
 
 interface FeatureDrift {
   feature_name: string
@@ -36,92 +37,121 @@ interface PredictionResult {
 }
 
 interface DriftAnalysis {
-  overall_drift: number
-  feature_drift: FeatureDrift[]
-  drifted_features: string[]
-  recommendation: string
-}
+   overall_drift: number
+   feature_drift: FeatureDrift[]
+   drifted_features: string[]
+   recommendation: string
+ }
+
+// Helper function to deeply compare two arrays of strings
+const isDeepEqual = (arr1: string[], arr2: string[]): boolean => {
+   if (arr1.length !== arr2.length) return false
+   const sorted1 = [...arr1].sort()
+   const sorted2 = [...arr2].sort()
+   for (let i = 0; i < sorted1.length; i++) {
+     if (sorted1[i] !== sorted2[i]) return false
+   }
+   return true
+ }
 
 // Sample prediction result
 const samplePrediction: PredictionResult = {
-  prediction: 1,
-  prediction_class: "versicolor",
-  probabilities: [0.02, 0.85, 0.13],
-  confidence: 0.85,
-  model_version: "1.0.0",
-  request_id: "pred-" + Math.random().toString(36).substr(2, 9),
-  timestamp: new Date().toISOString()
-}
+   prediction: 1,
+   prediction_class: "versicolor",
+   probabilities: [0.02, 0.85, 0.13],
+   confidence: 0.85,
+   model_version: "1.0.0",
+   request_id: "pred-" + Math.random().toString(36).substr(2, 9),
+   timestamp: new Date().toISOString()
+ }
 
 // Sample drift analysis
 const sampleDriftAnalysis: DriftAnalysis = {
-  overall_drift: 0.38,
-  feature_drift: [
-    {
-      feature_name: "sepal_length",
-      drift_score: 0.12,
-      drift_method: "KL-Divergence",
-      reference_mean: 5.84,
-      current_mean: 5.92,
-      reference_std: 0.83,
-      current_std: 0.87
-    },
-    {
-      feature_name: "sepal_width",
-      drift_score: 0.08,
-      drift_method: "KL-Divergence",
-      reference_mean: 3.05,
-      current_mean: 3.02,
-      reference_std: 0.43,
-      current_std: 0.45
-    },
-    {
-      feature_name: "petal_length",
-      drift_score: 0.45,
-      drift_method: "Wasserstein",
-      reference_mean: 3.76,
-      current_mean: 4.21,
-      reference_std: 1.76,
-      current_std: 1.89
-    },
-    {
-      feature_name: "petal_width",
-      drift_score: 0.52,
-      drift_method: "Wasserstein",
-      reference_mean: 1.20,
-      current_mean: 1.42,
-      reference_std: 0.76,
-      current_std: 0.82
-    }
-  ],
-  drifted_features: ["petal_length", "petal_width"],
-  recommendation: "Model retraining recommended. Significant drift detected in petal features."
-}
+   overall_drift: 0.38,
+   feature_drift: [
+     {
+       feature_name: "sepal_length",
+       drift_score: 0.12,
+       drift_method: "KL-Divergence",
+       reference_mean: 5.84,
+       current_mean: 5.92,
+       reference_std: 0.83,
+       current_std: 0.87
+     },
+     {
+       feature_name: "sepal_width",
+       drift_score: 0.08,
+       drift_method: "KL-Divergence",
+       reference_mean: 3.05,
+       current_mean: 3.02,
+       reference_std: 0.43,
+       current_std: 0.45
+     },
+     {
+       feature_name: "petal_length",
+       drift_score: 0.45,
+       drift_method: "Wasserstein",
+       reference_mean: 3.76,
+       current_mean: 4.21,
+       reference_std: 1.76,
+       current_std: 1.89
+     },
+     {
+       feature_name: "petal_width",
+       drift_score: 0.52,
+       drift_method: "Wasserstein",
+       reference_mean: 1.20,
+       current_mean: 1.42,
+       reference_std: 0.76,
+       current_std: 0.82
+     }
+   ],
+   drifted_features: ["petal_length", "petal_width"],
+   recommendation: "Model retraining recommended. Significant drift detected in petal features."
+ }
 
 interface PredictionPlaygroundProps {
-  modelFeatures?: string[]
-  className?: string
-}
+   modelFeatures?: string[]
+   className?: string
+ }
 
 export function PredictionPlayground({ 
   modelFeatures = ['sepal_length', 'sepal_width', 'petal_length', 'petal_width'],
-  className 
+  className
 }: PredictionPlaygroundProps) {
-  const [featureValues, setFeatureValues] = useState<Record<string, number>>({})
-  const [prediction, setPrediction] = useState<PredictionResult | null>(null)
-  const [driftAnalysis, setDriftAnalysis] = useState<DriftAnalysis | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [showDriftDetails, setShowDriftDetails] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+   const [featureValues, setFeatureValues] = useState<Record<string, number>>({})
+   const [prediction, setPrediction] = useState<PredictionResult | null>(null)
+   const [driftAnalysis, setDriftAnalysis] = useState<DriftAnalysis | null>(null)
+   const [loading, setLoading] = useState(false)
+   const [showDriftDetails, setShowDriftDetails] = useState(false)
+   const [error, setError] = useState<string | null>(null)
+   // Use ref to store previous modelFeatures for deep comparison
+   const modelFeaturesRef = useRef(modelFeatures)
+   // Lightweight skeleton render while loading is in progress (Phase 1 UX polish)
+   if (loading) {
+     return (
+       <div className={cn("space-y-6", className)}>
+         <div className="h-6 bg-muted/20 rounded w-3/5" />
+         <div className="h-8 bg-muted/20 rounded w-4/5" />
+         <div className="h-32 bg-muted/20 rounded" />
+       </div>
+     )
+   }
 
-  // Initialize with default values
-  useEffect(() => {
-    const defaults: Record<string, number> = {}
-    modelFeatures.forEach((feature, idx) => {
-      defaults[feature] = [5.1, 3.5, 1.4, 0.2][idx] || 0
-    })
-    setFeatureValues(defaults)
-  }, [modelFeatures])
+   // Update featureValues when modelFeatures changes (by value, not reference)
+   useEffect(() => {
+     // Check if current modelFeatures is deeply equal to the ref (previous modelFeatures)
+     if (!isDeepEqual(modelFeatures, modelFeaturesRef.current)) {
+       // If not deeply equal, set featureValues state to default values based on current modelFeatures
+       const defaults: Record<string, number> = {}
+       modelFeatures.forEach((feature, idx) => {
+         defaults[feature] = [5.1, 3.5, 1.4, 0.2][idx] || 0
+       })
+       setFeatureValues(defaults)
+       // Update the ref to the current modelFeatures
+       modelFeaturesRef.current = modelFeatures
+     }
+   }, [modelFeatures]) // Run whenever modelFeatures changes (by reference)
 
   const handleFeatureChange = (feature: string, value: number) => {
     setFeatureValues(prev => ({ ...prev, [feature]: value }))
@@ -131,30 +161,19 @@ export function PredictionPlayground({
     setLoading(true)
     setError(null)
     try {
-      // Simulate API call - in production, this would call the actual prediction endpoint
-      await new Promise(resolve => setTimeout(resolve, 800))
+      const featureArray = modelFeatures.map(f => featureValues[f] || 0)
+      const result = await api.predict(featureArray)
       
-      // Simulate prediction with some randomness
-      const probs = [
-        Math.random() * 0.3,
-        0.5 + Math.random() * 0.4,
-        Math.random() * 0.2
-      ]
-      const maxProb = Math.max(...probs)
-      const predictionClass = ['setosa', 'versicolor', 'virginica'][probs.indexOf(maxProb)]
-      
+      const classes = ['setosa', 'versicolor', 'virginica']
       setPrediction({
-        prediction: probs.indexOf(maxProb),
-        prediction_class: predictionClass,
-        probabilities: probs,
-        confidence: maxProb,
-        model_version: "1.0.0",
-        request_id: "pred-" + Math.random().toString(36).substr(2, 9),
-        timestamp: new Date().toISOString()
+        prediction: result.prediction,
+        prediction_class: classes[result.prediction] || `class_${result.prediction}`,
+        probabilities: result.probabilities || [],
+        confidence: result.probabilities ? Math.max(...result.probabilities) : 0,
+        model_version: result.model_version || "1.0.0",
+        request_id: result.request_id,
+        timestamp: result.timestamp,
       })
-      
-      // Simulate drift analysis
-      setDriftAnalysis(sampleDriftAnalysis)
       
     } catch (err) {
       setError(err instanceof Error ? err.message : "Prediction failed")

@@ -148,6 +148,7 @@ CREATE TABLE IF NOT EXISTS alerts (
     threshold FLOAT,
     status VARCHAR(20) DEFAULT 'firing',
     fired_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    acknowledged_at TIMESTAMP,
     resolved_at TIMESTAMP,
     notified_channels VARCHAR(255)
 );
@@ -155,6 +156,48 @@ CREATE TABLE IF NOT EXISTS alerts (
 CREATE INDEX IF NOT EXISTS idx_alerts_name ON alerts(alert_name);
 CREATE INDEX IF NOT EXISTS idx_alerts_status ON alerts(status);
 CREATE INDEX IF NOT EXISTS idx_alerts_fired_at ON alerts(fired_at);
+
+-- Alert rules table (custom alert definitions)
+CREATE TABLE IF NOT EXISTS alert_rules (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    metric_name VARCHAR(100) NOT NULL,
+    condition VARCHAR(10) NOT NULL,
+    threshold FLOAT NOT NULL,
+    severity VARCHAR(20) DEFAULT 'warning',
+    channels VARCHAR(255),
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_alert_rules_metric ON alert_rules(metric_name);
+CREATE INDEX IF NOT EXISTS idx_alert_rules_active ON alert_rules(is_active);
+
+-- A/B Testing tables
+CREATE TABLE IF NOT EXISTS ab_experiments (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    model_a VARCHAR(100) NOT NULL,
+    model_b VARCHAR(100) NOT NULL,
+    traffic_split FLOAT DEFAULT 0.5,
+    status VARCHAR(20) DEFAULT 'active',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_ab_experiments_status ON ab_experiments(status);
+
+CREATE TABLE IF NOT EXISTS ab_predictions (
+    id SERIAL PRIMARY KEY,
+    experiment_id INTEGER REFERENCES ab_experiments(id) ON DELETE CASCADE,
+    model_version VARCHAR(50) NOT NULL,
+    prediction INTEGER,
+    actual INTEGER,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_ab_predictions_exp ON ab_predictions(experiment_id);
+CREATE INDEX IF NOT EXISTS idx_ab_predictions_model ON ab_predictions(model_version);
 
 -- Audit logs table
 CREATE TABLE IF NOT EXISTS audit_logs (

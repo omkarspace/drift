@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Instrument_Sans, Fraunces, JetBrains_Mono } from "next/font/google"
+import { Instrument_Sans, Fraunces, JetBrains_Mono, Inter, Merriweather } from "next/font/google"
 import "./globals.css"
 import { Navbar } from "@/components/Navbar"
 import { ThemeProvider } from "@/components/ThemeProvider"
@@ -21,6 +21,19 @@ const fraunces = Fraunces({
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
+  display: "swap",
+})
+
+// Premium minimalist typography: Inter for body, Merriweather for display
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+})
+
+const merriwether = Merriweather({
+  subsets: ["latin"],
+  variable: "--font-display",
   display: "swap",
 })
 
@@ -114,7 +127,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${instrumentSans.variable} ${fraunces.variable} ${jetbrainsMono.variable} font-sans antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${instrumentSans.variable} ${fraunces.variable} ${jetbrainsMono.variable} ${inter.variable} ${merriwether.variable} font-sans antialiased`}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

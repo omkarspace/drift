@@ -299,8 +299,9 @@ class Alert(Base):
     threshold = Column(Float)
     
     # Status
-    status = Column(String(20), default="firing", index=True)  # firing, resolved
+    status = Column(String(20), default="firing", index=True)  # firing, acknowledged, resolved
     fired_at = Column(DateTime, default=datetime.utcnow)
+    acknowledged_at = Column(DateTime)
     resolved_at = Column(DateTime)
     
     # Notifications
@@ -308,6 +309,33 @@ class Alert(Base):
     
     def __repr__(self):
         return f"<Alert {self.alert_name} status={self.status}>"
+
+
+class AlertRule(Base):
+    """Custom alert rules for monitoring"""
+    __tablename__ = "alert_rules"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(100), nullable=False)
+    description = Column(Text)
+    
+    # Rule definition
+    metric_name = Column(String(100), nullable=False)
+    condition = Column(String(10), nullable=False)  # >, <, >=, <=, =
+    threshold = Column(Float, nullable=False)
+    severity = Column(String(20), default="warning")  # info, warning, critical
+    
+    # Notification channels
+    channels = Column(String(255))  # Comma-separated: slack,email,webhook
+    
+    # Status
+    is_active = Column(Boolean, default=True)
+    
+    # Timestamps
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    def __repr__(self):
+        return f"<AlertRule {self.name} ({self.metric_name} {self.condition} {self.threshold})>"
 
 
 class AuditLog(Base):
@@ -344,3 +372,38 @@ class AuditLog(Base):
     
     def __repr__(self):
         return f"<AuditLog action={self.action} user_id={self.user_id}>"
+
+
+class ABExperiment(Base):
+    """A/B test experiment for comparing model versions"""
+    __tablename__ = "ab_experiments"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(100), nullable=False)
+    model_a = Column(String(100), nullable=False)
+    model_b = Column(String(100), nullable=False)
+    traffic_split = Column(Float, default=0.5)
+    status = Column(String(20), default="active", index=True)  # active, completed, paused
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    predictions = relationship("ABPrediction", back_populates="experiment", cascade="all, delete-orphan")
+    
+    def __repr__(self):
+        return f"<ABExperiment {self.name} ({self.model_a} vs {self.model_b})>"
+
+
+class ABPrediction(Base):
+    """Individual prediction recorded for A/B testing"""
+    __tablename__ = "ab_predictions"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    experiment_id = Column(Integer, ForeignKey("ab_experiments.id", ondelete="CASCADE"), nullable=False, index=True)
+    model_version = Column(String(50), nullable=False, index=True)
+    prediction = Column(Integer)
+    actual = Column(Integer)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    experiment = relationship("ABExperiment", back_populates="predictions")
+    
+    def __repr__(self):
+        return f"<ABPrediction exp={self.experiment_id} model={self.model_version}>"

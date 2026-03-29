@@ -1,7 +1,38 @@
 
-version: '3.9'
-
 services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=mlmonitoring
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   model_api:
     build: ./model_api
     container_name: model_api
@@ -13,11 +44,18 @@ services:
       - OTEL_ENABLED=true
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://tempo:4317
       - OTEL_SERVICE_NAME=ml-model-api
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/mlmonitoring
+      - REDIS_URL=redis://redis:6379
     volumes:
       - ./data:/app/data
       - ./model_api/app/logs:/app/app/logs
     depends_on:
-      - prometheus
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      prometheus:
+        condition: service_started
 
   monitoring_job:
     build: ./monitoring
@@ -33,13 +71,17 @@ services:
       - MONITOR_LOOP_SECS=${MONITOR_LOOP_SECS:-300}
       - DRIFT_THRESHOLD=${DRIFT_THRESHOLD:-0.3}
       - ACCURACY_THRESHOLD=${ACCURACY_THRESHOLD:-0.7}
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/mlmonitoring
     ports:
       - "8001:8001"  # Expose metrics endpoint for Prometheus scraping
     volumes:
       - ./data:/data
       - ./monitoring/reports:/reports
     depends_on:
-      - prometheus
+      postgres:
+        condition: service_healthy
+      prometheus:
+        condition: service_started
 
   prometheus:
     image: prom/prometheus:latest
@@ -75,8 +117,6 @@ services:
       - "4317:4317"  # OTLP receiver
       - "4318:4318"  # OTLP receiver (HTTP)
       - "16686:16686"  # Jaeger UI
-    depends_on:
-      - model_api
 
   # Removed: pushgateway (now using Prometheus scraping)
 
@@ -101,3 +141,7 @@ services:
   #     - ./grafana/dashboards:/var/lib/grafana/dashboards
   #   depends_on:
   #     - prometheus
+
+volumes:
+  postgres_data:
+  redis_data:

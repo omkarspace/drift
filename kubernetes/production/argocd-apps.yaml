@@ -1,0 +1,71 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: drift-prod
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: drift-model-api
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: 'https://github.com/yourorg/drift-configs.git'
+    targetRevision: HEAD
+    path: production/model-api
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: drift-prod
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: drift-prod
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: drift-frontend
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: 'https://github.com/yourorg/drift-configs.git'
+    targetRevision: HEAD
+    path: production/frontend
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: drift-prod
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: drift-prod
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: drift-monitoring
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: 'https://github.com/yourorg/drift-configs.git'
+    targetRevision: HEAD
+    path: production/monitoring
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: drift-prod
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

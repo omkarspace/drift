@@ -3,6 +3,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 import { CheckCircle2, AlertTriangle, XCircle, TrendingUp, TrendingDown, Minus } from "lucide-react"
+import { DriftIndicator } from "@/components/ui/drift-indicator"
 
 interface MetricCardProps {
   title: string
@@ -17,6 +18,7 @@ interface MetricCardProps {
   inverse?: boolean // If true, lower is better
   isLive?: boolean // If true, shows pulse animation for live data
   isLoading?: boolean // If true, shows skeleton loading state
+  showIndicator?: boolean // If true, shows pill-shaped indicator
 }
 
 export function MetricCard({
@@ -29,6 +31,7 @@ export function MetricCard({
   inverse = false,
   isLive = false,
   isLoading = false,
+  showIndicator = true,
 }: MetricCardProps) {
   const getStatusColor = () => {
     if (value === null) return "text-muted-foreground"
@@ -38,15 +41,15 @@ export function MetricCard({
 
     if (inverse) {
       // For inverse metrics (like latency), lower is better
-      if (value >= critical) return "text-green-500"
-      if (value >= warning) return "text-yellow-500"
-      return "text-red-500"
+      if (value >= critical) return "text-success"
+      if (value >= warning) return "text-warning"
+      return "text-danger"
     }
 
     // For normal metrics, higher is better
-    if (value >= critical) return "text-green-500"
-    if (value >= warning) return "text-yellow-500"
-    return "text-red-500"
+    if (value >= critical) return "text-success"
+    if (value >= warning) return "text-warning"
+    return "text-danger"
   }
 
   // Get status icon for accessibility (color-blind friendly)
@@ -62,9 +65,9 @@ export function MetricCard({
       ? value >= warning && value < critical
       : value >= warning && value < critical
 
-    if (isGood) return <CheckCircle2 className="h-4 w-4 text-green-500" aria-label="Good" />
-    if (isWarning) return <AlertTriangle className="h-4 w-4 text-yellow-500" aria-label="Warning" />
-    return <XCircle className="h-4 w-4 text-red-500" aria-label="Critical" />
+    if (isGood) return <CheckCircle2 className="h-4 w-4 text-success" aria-label="Good" />
+    if (isWarning) return <AlertTriangle className="h-4 w-4 text-warning" aria-label="Warning" />
+    return <XCircle className="h-4 w-4 text-danger" aria-label="Critical" />
   }
 
   // Get accessible status text
@@ -95,9 +98,9 @@ export function MetricCard({
     const isTrendingUp = diff > 0
     
     if (isTrendingUp === isPositiveGood) {
-      return <TrendingUp className="h-4 w-4 text-green-500" aria-label="Trending up" />
+      return <TrendingUp className="h-4 w-4 text-success" aria-label="Trending up" />
     } else {
-      return <TrendingDown className="h-4 w-4 text-red-500" aria-label="Trending down" />
+      return <TrendingDown className="h-4 w-4 text-danger" aria-label="Trending down" />
     }
   }
 
@@ -139,6 +142,20 @@ export function MetricCard({
             </div>
             {description && (
               <p className="text-xs text-muted-foreground mt-1">{description}</p>
+            )}
+            {/* Drift Indicator */}
+            {showIndicator && value !== null && thresholds && (
+              <div className="mt-3">
+                <DriftIndicator
+                  label=""
+                  value={value}
+                  threshold={thresholds}
+                  inverse={inverse}
+                  showValue={false}
+                  showIcon={false}
+                  size="sm"
+                />
+              </div>
             )}
             {/* Accessible status text for screen readers */}
             <span className="sr-only">{getStatusText()}</span>

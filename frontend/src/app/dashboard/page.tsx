@@ -1,19 +1,43 @@
 "use client"
 
-import { useEffect, useState, Suspense } from "react"
-import { Activity, Brain, Clock, Database, Gauge, TrendingUp, Loader2, Bell, Settings, RefreshCw, Server, AlertTriangle } from "lucide-react"
+import { useEffect, useState, Suspense, useRef } from "react"
+import { Activity, Brain, Clock, Database, Gauge, TrendingUp, Loader2, Bell, Settings, RefreshCw, Server, AlertTriangle, History } from "lucide-react"
+type Msg = { role: "user" | "ai"; text: string; id: string };
+function generateAiResponse(userInput: string, history: Msg[]): string {
+  const t = userInput.toLowerCase().trim();
+  if (!t) return "How can I assist you today?";
+  if (t.includes("hello") || t.includes("hi")) {
+    return "Hello! I’m Drift AI assistant. I can help explain drift detection, AI insights, and recommended actions.";
+  }
+  if (t.includes("drift")) {
+    return "Drift detection identifies distribution changes in data and model behavior. You can set thresholds and alerts.";
+  }
+  if (t.includes("dashboard") || t.includes("insight") ) {
+    return "From the dashboard you can view AI insights, prompts, and suggested actions.";
+  }
+  const lastUser = history.filter((m) => m.role === "user").slice(-1)[0]?.text ?? "data";
+  return `In short: ${userInput}. Context: ${lastUser}. Want a step-by-step example?`;
+}
+
 import { MetricCard } from "@/components/MetricCard"
 import { DriftChart } from "@/components/DriftChart"
 import { SliceDashboard } from "@/components/SliceDashboard"
 import { AlertDrillDown } from "@/components/AlertDrillDown"
 import { PredictionPlayground } from "@/components/PredictionPlayground"
+import { ConfusionMatrix } from "@/components/ConfusionMatrix"
 import { getMetricValue, METRICS } from "@/lib/prometheus"
 import { ErrorBoundary } from "@/components/ErrorBoundary"
 import { TimeRangeSelector, TimeRange } from "@/components/TimeRangeSelector"
 import { DataExport, sampleExportData } from "@/components/DataExport"
 import { AlertsConfig } from "@/components/AlertsConfig"
+import { AlertHistory } from "@/components/AlertHistory"
 import { MultiModelSelector, ModelStats } from "@/components/MultiModelSelector"
 import { PredictionTester } from "@/components/PredictionTester"
+import { AIAssistant } from "@/components/AIAssistant"
+import { CustomMetricsPanel } from "@/components/CustomMetricsPanel"
+import { ABTestDashboard } from "@/components/ABTestDashboard"
+import { PredictionDistribution } from "@/components/PredictionDistribution"
+import { FeatureAttributionChart } from "@/components/FeatureAttributionChart"
 import { useAuth } from "@/lib/auth-context"
 import { api, ModelInfoResponse } from "@/lib/api"
 import { useModelMetrics, useDriftDetection, useAlerts } from "@/lib/query-provider"
@@ -38,6 +62,7 @@ export default function DashboardPage() {
   const [timeRange, setTimeRange] = useState<TimeRange>("1h")
   const [selectedModel, setSelectedModel] = useState("1")
   const [alertsOpen, setAlertsOpen] = useState(false)
+  const [alertHistoryOpen, setAlertHistoryOpen] = useState(false)
   const [isRefreshing, setIsRefreshing] = useState(false)
 
   // Fetch model info from backend
@@ -165,6 +190,14 @@ export default function DashboardPage() {
               </button>
               
               <button
+                onClick={() => setAlertHistoryOpen(true)}
+                className="p-2 text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-muted/50"
+                title="Alert History"
+              >
+                <History className="h-4 w-4" />
+              </button>
+              
+              <button
                 onClick={() => setAlertsOpen(true)}
                 className="p-2 text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-muted/50"
                 title="Configure alerts"
@@ -218,36 +251,41 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* Model Performance */}
-        <section className="mb-8">
-          <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-            <TrendingUp className="h-5 w-5" />
-            Model Performance
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <MetricCard
-              title="Precision"
-              value={metrics.precision}
-              description="Model precision score"
-              thresholds={{ warning: 0.6, critical: 0.8 }}
-              isLoading={metricsLoading}
-            />
-            <MetricCard
-              title="Recall"
-              value={metrics.recall}
-              description="Model recall score"
-              thresholds={{ warning: 0.6, critical: 0.8 }}
-              isLoading={metricsLoading}
-            />
-            <MetricCard
-              title="F1 Score"
-              value={metrics.f1}
-              description="Harmonic mean of precision and recall"
-              thresholds={{ warning: 0.6, critical: 0.8 }}
-              isLoading={metricsLoading}
-            />
-          </div>
-        </section>
+         {/* Model Performance */}
+         <section className="mb-8">
+           <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+             <TrendingUp className="h-5 w-5" />
+             Model Performance
+           </h2>
+           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+             <MetricCard
+               title="Precision"
+               value={metrics.precision}
+               description="Model precision score"
+               thresholds={{ warning: 0.6, critical: 0.8 }}
+               isLoading={metricsLoading}
+             />
+             <MetricCard
+               title="Recall"
+               value={metrics.recall}
+               description="Model recall score"
+               thresholds={{ warning: 0.6, critical: 0.8 }}
+               isLoading={metricsLoading}
+             />
+             <MetricCard
+               title="F1 Score"
+               value={metrics.f1}
+               description="Harmonic mean of precision and recall"
+               thresholds={{ warning: 0.6, critical: 0.8 }}
+               isLoading={metricsLoading}
+             />
+           </div>
+         </section>
+         
+         {/* Confusion Matrix */}
+         <section className="mb-8">
+           <ConfusionMatrix title="Classification Confusion Matrix" modelId={selectedModel} />
+         </section>
 
         {/* Slice & Fairness Monitoring */}
         <section className="mb-8">
@@ -264,6 +302,30 @@ export default function DashboardPage() {
           <PredictionPlayground 
             modelFeatures={modelInfo?.input_features || ['sepal_length', 'sepal_width', 'petal_length', 'petal_width']}
           />
+        </section>
+             {/* AI Assistant (Live Chat) - modular component */}
+             <section className="mb-8">
+               <AIAssistant />
+             </section>
+
+        {/* Prediction Distribution */}
+        <section className="mb-8">
+          <PredictionDistribution />
+        </section>
+
+        {/* Feature Attribution Drift */}
+        <section className="mb-8">
+          <FeatureAttributionChart />
+        </section>
+
+        {/* A/B Testing */}
+        <section className="mb-8">
+          <ABTestDashboard />
+        </section>
+
+        {/* Custom Metrics */}
+        <section className="mb-8">
+          <CustomMetricsPanel />
         </section>
 
         {/* Feature Drift Analysis */}
@@ -356,6 +418,21 @@ export default function DashboardPage() {
           />
         </section>
       </main>
+
+      {/* Alert History Panel */}
+      {alertHistoryOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="w-full max-w-6xl h-[80vh] bg-white dark:bg-slate-950 rounded-2xl shadow-xl overflow-hidden">
+            <AlertHistory />
+            <button
+              onClick={() => setAlertHistoryOpen(false)}
+              className="absolute top-4 right-4 p-2 bg-white dark:bg-slate-800 rounded-full shadow-lg hover:bg-slate-100 dark:hover:bg-slate-700"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Alerts Configuration Modal */}
       <AlertsConfig 

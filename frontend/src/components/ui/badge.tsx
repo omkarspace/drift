@@ -15,14 +15,15 @@ const badgeVariants = cva(
         destructive:
           "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
         outline: "text-foreground",
+        // Semantic colors - STATUS ONLY
         success:
-          "border-transparent bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100",
+          "border-transparent bg-success text-success-foreground hover:bg-success/80",
         warning:
-          "border-transparent bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-100",
+          "border-transparent bg-warning text-warning-foreground hover:bg-warning/80",
+        danger:
+          "border-transparent bg-danger text-danger-foreground hover:bg-danger/80",
         info:
-          "border-transparent bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-100",
-        error:
-          "border-transparent bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-100",
+          "border-transparent bg-info text-info-foreground hover:bg-info/80",
       },
     },
     defaultVariants: {

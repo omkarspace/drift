@@ -26,6 +26,22 @@ interface DriftChartProps {
   }
 }
 
+// Local lightweight skeleton for loading states (no extra files)
+const Skeleton: React.FC<{ height?: number; width?: string; }>=({ height = 40, width = "100%" }) => (
+  <div
+    aria-label="Loading"
+    role="status"
+    style={{
+      height,
+      width,
+      borderRadius: 6,
+      background: "linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.2), rgba(255,255,255,0.06))",
+      backgroundSize: "200% 100%",
+      animation: "skeleton-loading 1.2s linear infinite",
+    }}
+  />
+)
+
 export function DriftChart({ title, metric, feature, thresholds }: DriftChartProps) {
   const [data, setData] = useState<{ time: string; value: number; timestamp: number }[]>([])
   const [loading, setLoading] = useState(true)
@@ -86,15 +102,16 @@ export function DriftChart({ title, metric, feature, thresholds }: DriftChartPro
     }))
   }, [data])
 
+  // OKLCH colors for consistent perceived brightness
   const getLineColor = () => {
-    if (!thresholds || data.length === 0) return "#8884d8"
+    if (!thresholds || data.length === 0) return "oklch(0.65 0.25 250)" // Default blue
     
     const latestValue = data[data.length - 1]?.value
-    if (latestValue === undefined) return "#8884d8"
+    if (latestValue === undefined) return "oklch(0.65 0.25 250)"
     
-    if (latestValue >= thresholds.critical) return "#22c55e" // green
-    if (latestValue >= thresholds.warning) return "#f59e0b" // orange
-    return "#ef4444" // red
+    if (latestValue >= thresholds.critical) return "oklch(0.65 0.25 150)" // Green
+    if (latestValue >= thresholds.warning) return "oklch(0.65 0.25 50)" // Orange
+    return "oklch(0.65 0.25 0)" // Red
   }
 
   // Get status icon for accessibility
@@ -103,9 +120,9 @@ export function DriftChart({ title, metric, feature, thresholds }: DriftChartPro
     const latestValue = data[data.length - 1]?.value
     if (latestValue === undefined) return null
 
-    if (latestValue >= thresholds.critical) return <CheckCircle2 className="h-4 w-4 text-green-500" aria-label="Good" />
-    if (latestValue >= thresholds.warning) return <AlertTriangle className="h-4 w-4 text-yellow-500" aria-label="Warning" />
-    return <XCircle className="h-4 w-4 text-red-500" aria-label="Critical" />
+    if (latestValue >= thresholds.critical) return <CheckCircle2 className="h-4 w-4 text-success" aria-label="Good" />
+    if (latestValue >= thresholds.warning) return <AlertTriangle className="h-4 w-4 text-warning" aria-label="Warning" />
+    return <XCircle className="h-4 w-4 text-danger" aria-label="Critical" />
   }
 
   // Get accessible status text
@@ -126,8 +143,8 @@ export function DriftChart({ title, metric, feature, thresholds }: DriftChartPro
           <CardTitle className="text-sm">{title}</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="h-[200px] flex items-center justify-center text-muted-foreground">
-            Loading...
+          <div className="h-[200px] w-full flex items-center justify-center">
+            <Skeleton height={180} width="100%" />
           </div>
         </CardContent>
       </Card>
@@ -170,12 +187,12 @@ export function DriftChart({ title, metric, feature, thresholds }: DriftChartPro
                 <>
                   <ReferenceLine 
                     y={thresholds.warning} 
-                    stroke="#f59e0b" 
+                    stroke="oklch(0.65 0.25 50)" // Orange
                     strokeDasharray="5 5" 
                   />
                   <ReferenceLine 
                     y={thresholds.critical} 
-                    stroke="#ef4444" 
+                    stroke="oklch(0.65 0.25 0)" // Red
                     strokeDasharray="5 5" 
                   />
                 </>

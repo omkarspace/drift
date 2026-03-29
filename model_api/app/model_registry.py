@@ -26,6 +26,7 @@ class ModelSource(Enum):
     MLFLOW = "mlflow"
     S3 = "s3"
     DATABASE = "database"
+    HUGGING_FACE = "huggingface"
 
 
 class ModelRegistry:
@@ -37,6 +38,7 @@ class ModelRegistry:
     - MLflow model registry
     - S3 model storage
     - Database-backed model storage
+    - Hugging Face model hub
     """
     
     def __init__(self, models_dir: str = "/app/models"):
@@ -93,6 +95,7 @@ class ModelRegistry:
         
         # Load based on framework
         framework = model_info["framework"].lower()
+        source = model_info.get("source", ModelSource.LOCAL.value)
         
         try:
             if framework == "sklearn":
@@ -110,6 +113,52 @@ class ModelRegistry:
             elif framework == "tensorflow":
                 import tensorflow as tf
                 model = tf.keras.models.load_model(model_path)
+            elif framework == "huggingface":
+                # Hugging Face model loading
+                from huggingface_hub import hf_hub_download, login
+                import torch
+                import os
+                
+                # Get HF token from environment if available
+                hf_token = os.environ.get("HF_TOKEN")
+                if hf_token:
+                    login(token=hf_token, add_to_git_credential=False)
+                
+                # Determine if we're loading from HF Hub or local cache
+                if source == ModelSource.HUGGING_FACE.value:
+                    # Loading directly from Hugging Face Hub
+                    repo_id = model_path
+                    
+                    # Try to determine model type from metadata or fallback to AutoModel
+                    model_type = model_info.get("model_type", "").lower()
+                    
+                    try:
+                        if "classification" in model_type:
+                            from transformers import AutoModelForSequenceClassification
+                            model = AutoModelForSequenceClassification.from_pretrained(repo_id)
+                        elif "text" in model_type or "nlp" in model_type:
+                            from transformers import AutoModel
+                            model = AutoModel.from_pretrained(repo_id)
+                        elif "image" in model_type or "vision" in model_type:
+                            from transformers import AutoModelForImageClassification
+                            model = AutoModelForImageClassification.from_pretrained(repo_id)
+                        else:
+                            # Default to AutoModel for feature extraction
+                            from transformers import AutoModel
+                            model = AutoModel.from_pretrained(repo_id)
+                    except Exception as e:
+                        logger.warning(f"Failed to load model with AutoModel classes: {str(e)}")
+                        # Fallback to trying to load as a PyTorch model file
+                        try:
+                            model_path = hf_hub_download(repo_id=repo_id, filename="pytorch_model.bin")
+                            model = torch.load(model_path, map_location='cpu')
+                        except Exception:
+                            # Last fallback - try to load with joblib (for sklearn models on HF)
+                            model_path = hf_hub_download(repo_id=repo_id, filename="model.joblib")
+                            model = joblib.load(model_path)
+                else:
+                    # Local HF cached model or local file
+                    model = joblib.load(model_path)
             else:
                 # Default to joblib
                 model = joblib.load(model_path)

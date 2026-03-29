@@ -1,15 +1,17 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { 
   Brain, 
   ChevronDown, 
   Plus, 
   Settings, 
   Check,
-  ExternalLink
+  ExternalLink,
+  Loader2
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { api } from "@/lib/api"
 
 export interface ModelInfo {
   id: string
@@ -21,50 +23,6 @@ export interface ModelInfo {
   accuracy?: number
   driftScore?: number
 }
-
-// Sample models for demonstration
-const sampleModels: ModelInfo[] = [
-  {
-    id: "1",
-    name: "Iris Classifier",
-    type: "Classification",
-    version: "1.0.0",
-    status: "healthy",
-    lastPrediction: new Date(Date.now() - 1000 * 60 * 5),
-    accuracy: 0.95,
-    driftScore: 0.12,
-  },
-  {
-    id: "2",
-    name: "Customer Churn Predictor",
-    type: "Classification",
-    version: "2.1.0",
-    status: "healthy",
-    lastPrediction: new Date(Date.now() - 1000 * 60 * 15),
-    accuracy: 0.87,
-    driftScore: 0.28,
-  },
-  {
-    id: "3",
-    name: "Price Estimator",
-    type: "Regression",
-    version: "1.3.0",
-    status: "degraded",
-    lastPrediction: new Date(Date.now() - 1000 * 60 * 60),
-    accuracy: 0.72,
-    driftScore: 0.45,
-  },
-  {
-    id: "4",
-    name: "Fraud Detector",
-    type: "Classification",
-    version: "3.0.0",
-    status: "healthy",
-    lastPrediction: new Date(Date.now() - 1000 * 60 * 2),
-    accuracy: 0.93,
-    driftScore: 0.08,
-  },
-]
 
 interface MultiModelSelectorProps {
   selectedModelId: string
@@ -78,7 +36,59 @@ export function MultiModelSelector({
   className 
 }: MultiModelSelectorProps) {
   const [isOpen, setIsOpen] = useState(false)
-  const [models] = useState<ModelInfo[]>(sampleModels)
+  const [models, setModels] = useState<ModelInfo[]>([])
+  const [loading, setLoading] = useState(true)
+
+  const fetchModels = useCallback(async () => {
+    setLoading(true)
+    try {
+      const data = await api.listModels()
+      const mapped: ModelInfo[] = data.models.map((m, idx) => ({
+        id: m.model_id || String(idx + 1),
+        name: m.name,
+        type: m.model_type || m.framework || "Classification",
+        version: m.version,
+        status: "healthy" as const,
+        lastPrediction: new Date(m.registered_at || Date.now()),
+        accuracy: m.metrics?.accuracy,
+        driftScore: m.metrics?.drift,
+      }))
+      
+      // Also include the default Iris model if no models registered
+      if (mapped.length === 0) {
+        mapped.push({
+          id: "1",
+          name: "Iris Classifier",
+          type: "Classification",
+          version: "1.0.0",
+          status: "healthy",
+          lastPrediction: new Date(),
+          accuracy: 0.95,
+          driftScore: 0.12,
+        })
+      }
+      
+      setModels(mapped)
+    } catch {
+      // Fallback to default model on error
+      setModels([{
+        id: "1",
+        name: "Iris Classifier",
+        type: "Classification",
+        version: "1.0.0",
+        status: "healthy",
+        lastPrediction: new Date(),
+        accuracy: 0.95,
+        driftScore: 0.12,
+      }])
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchModels()
+  }, [fetchModels])
 
   const selectedModel = models.find(m => m.id === selectedModelId)
 
@@ -142,7 +152,16 @@ export function MultiModelSelector({
           )}>
             {/* Models List */}
             <div className="py-2 max-h-80 overflow-y-auto" role="listbox">
-              {models.map((model) => (
+              {loading ? (
+                <div className="flex items-center justify-center py-8 text-muted-foreground">
+                  <Loader2 className="h-5 w-5 animate-spin mr-2" />
+                  Loading models...
+                </div>
+              ) : models.length === 0 ? (
+                <div className="flex items-center justify-center py-8 text-muted-foreground">
+                  No models registered
+                </div>
+              ) : models.map((model) => (
                 <button
                   key={model.id}
                   role="option"
@@ -204,8 +223,52 @@ export function MultiModelSelector({
 
 // Model statistics component
 export function ModelStats({ modelId }: { modelId: string }) {
-  const [models] = useState<ModelInfo[]>(sampleModels)
-  const model = models.find(m => m.id === modelId)
+  const [model, setModel] = useState<ModelInfo | null>(null)
+
+  useEffect(() => {
+    async function fetchModelInfo() {
+      try {
+        const data = await api.listModels()
+        const found = data.models.find(m => m.model_id === modelId)
+        if (found) {
+          setModel({
+            id: found.model_id,
+            name: found.name,
+            type: found.model_type || found.framework || "Classification",
+            version: found.version,
+            status: "healthy",
+            lastPrediction: new Date(found.registered_at || Date.now()),
+            accuracy: found.metrics?.accuracy,
+            driftScore: found.metrics?.drift,
+          })
+        } else {
+          // Default model info
+          setModel({
+            id: "1",
+            name: "Iris Classifier",
+            type: "Classification",
+            version: "1.0.0",
+            status: "healthy",
+            lastPrediction: new Date(),
+            accuracy: 0.95,
+            driftScore: 0.12,
+          })
+        }
+      } catch {
+        setModel({
+          id: "1",
+          name: "Iris Classifier",
+          type: "Classification",
+          version: "1.0.0",
+          status: "healthy",
+          lastPrediction: new Date(),
+          accuracy: 0.95,
+          driftScore: 0.12,
+        })
+      }
+    }
+    fetchModelInfo()
+  }, [modelId])
 
   if (!model) return null
 

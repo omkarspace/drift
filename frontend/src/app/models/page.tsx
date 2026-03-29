@@ -39,17 +39,19 @@ export default function ModelsPage() {
   const [registering, setRegistering] = useState(false);
   const [registerError, setRegisterError] = useState<string | null>(null);
   
-  // Form state
-  const [formData, setFormData] = useState<ModelRegisterRequest>({
-    name: '',
-    version: '1.0.0',
-    model_type: 'classification',
-    framework: 'sklearn',
-    description: '',
-    features: [],
-    classes: [],
-    metrics: {},
-  });
+   // Form state
+   const [formData, setFormData] = useState<ModelRegisterRequest>({
+     name: '',
+     version: '1.0.0',
+     model_type: 'classification',
+     framework: 'sklearn',
+     description: '',
+     features: [],
+     classes: [],
+     metrics: {},
+     hf_repo_id: '',
+     hf_token: '',
+   });
   const [featureInput, setFeatureInput] = useState('');
   const [classInput, setClassInput] = useState('');
 
@@ -231,43 +233,44 @@ export default function ModelsPage() {
                   </div>
                 </div>
                 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="model_type">Model Type *</Label>
-                    <Select 
-                      value={formData.model_type}
-                      onValueChange={(value) => setFormData(prev => ({ ...prev, model_type: value }))}
-                    >
-                      <SelectTrigger className="bg-slate-800 border-slate-700">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-slate-800 border-slate-700">
-                        <SelectItem value="classification">Classification</SelectItem>
-                        <SelectItem value="regression">Regression</SelectItem>
-                        <SelectItem value="clustering">Clustering</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="framework">Framework</Label>
-                    <Select 
-                      value={formData.framework}
-                      onValueChange={(value) => setFormData(prev => ({ ...prev, framework: value }))}
-                    >
-                      <SelectTrigger className="bg-slate-800 border-slate-700">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-slate-800 border-slate-700">
-                        <SelectItem value="sklearn">Scikit-learn</SelectItem>
-                        <SelectItem value="xgboost">XGBoost</SelectItem>
-                        <SelectItem value="lightgbm">LightGBM</SelectItem>
-                        <SelectItem value="pytorch">PyTorch</SelectItem>
-                        <SelectItem value="tensorflow">TensorFlow</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
+                 <div className="grid grid-cols-2 gap-4">
+                   <div className="space-y-2">
+                     <Label htmlFor="model_type">Model Type *</Label>
+                     <Select 
+                       value={formData.model_type}
+                       onValueChange={(value) => setFormData(prev => ({ ...prev, model_type: value }))}
+                     >
+                       <SelectTrigger className="bg-slate-800 border-slate-700">
+                         <SelectValue />
+                       </SelectTrigger>
+                       <SelectContent className="bg-slate-800 border-slate-700">
+                         <SelectItem value="classification">Classification</SelectItem>
+                         <SelectItem value="regression">Regression</SelectItem>
+                         <SelectItem value="clustering">Clustering</SelectItem>
+                       </SelectContent>
+                     </Select>
+                   </div>
+                   
+                   <div className="space-y-2">
+                     <Label htmlFor="framework">Framework</Label>
+                     <Select 
+                       value={formData.framework}
+                       onValueChange={(value) => setFormData(prev => ({ ...prev, framework: value }))}
+                     >
+                       <SelectTrigger className="bg-slate-800 border-slate-700">
+                         <SelectValue />
+                       </SelectTrigger>
+                       <SelectContent className="bg-slate-800 border-slate-700">
+                         <SelectItem value="sklearn">Scikit-learn</SelectItem>
+                         <SelectItem value="xgboost">XGBoost</SelectItem>
+                         <SelectItem value="lightgbm">LightGBM</SelectItem>
+                         <SelectItem value="pytorch">PyTorch</SelectItem>
+                         <SelectItem value="tensorflow">TensorFlow</SelectItem>
+                         <SelectItem value="huggingface">Hugging Face</SelectItem>
+                       </SelectContent>
+                     </Select>
+                   </div>
+                 </div>
                 
                 <div className="space-y-2">
                   <Label htmlFor="description">Description</Label>
@@ -314,41 +317,71 @@ export default function ModelsPage() {
                   )}
                 </div>
                 
-                {/* Classes (for classification) */}
-                {formData.model_type === 'classification' && (
-                  <div className="space-y-2">
-                    <Label>Class Labels</Label>
-                    <div className="flex gap-2">
-                      <Input
-                        value={classInput}
-                        onChange={(e) => setClassInput(e.target.value)}
-                        placeholder="e.g., positive, negative"
-                        className="bg-slate-800 border-slate-700"
-                        onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addClass())}
-                      />
-                      <Button type="button" onClick={addClass} variant="outline" className="border-slate-700">
-                        Add
-                      </Button>
-                    </div>
-                    {formClasses.length > 0 && (
-                      <div className="flex flex-wrap gap-2 mt-2">
-                        {formClasses.map((cls, index) => (
-                          <Badge key={index} variant="outline" className="border-cyan-500/30 bg-cyan-500/10">
-                            {cls}
-                            <button
-                              type="button"
-                              aria-label={`Remove class ${cls}`}
-                              onClick={() => removeClass(index)}
-                              className="ml-2 min-w-[44px] min-h-[44px] flex items-center justify-center hover:text-red-400 rounded"
-                            >
-                              <XCircle className="w-4 h-4" />
-                            </button>
-                          </Badge>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
+                 {/* Classes (for classification) */}
+                 {formData.model_type === 'classification' && (
+                   <div className="space-y-2">
+                     <Label>Class Labels</Label>
+                     <div className="flex gap-2">
+                       <Input
+                         value={classInput}
+                         onChange={(e) => setClassInput(e.target.value)}
+                         placeholder="e.g., positive, negative"
+                         className="bg-slate-800 border-slate-700"
+                         onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addClass())}
+                       />
+                       <Button type="button" onClick={addClass} variant="outline" className="border-slate-700">
+                         Add
+                       </Button>
+                     </div>
+                     {formClasses.length > 0 && (
+                       <div className="flex flex-wrap gap-2 mt-2">
+                         {formClasses.map((cls, index) => (
+                           <Badge key={index} variant="outline" className="border-cyan-500/30 bg-cyan-500/10">
+                             {cls}
+                             <button
+                               type="button"
+                               aria-label={`Remove class ${cls}`}
+                               onClick={() => removeClass(index)}
+                               className="ml-2 min-w-[44px] min-h-[44px] flex items-center justify-center hover:text-red-400 rounded"
+                             >
+                               <XCircle className="w-4 h-4" />
+                             </button>
+                           </Badge>
+                         ))}
+                       </div>
+                     )}
+                   </div>
+                 )}
+                 
+                 {/* Hugging Face specific fields */}
+                 {formData.framework === 'huggingface' && (
+                   <div className="space-y-2">
+                     <Label htmlFor="hf_repo_id">Hugging Face Repository ID *</Label>
+                     <Input
+                       id="hf_repo_id"
+                       value={formData.hf_repo_id}
+                       onChange={(e) => setFormData(prev => ({ ...prev, hf_repo_id: e.target.value }))}
+                       placeholder="e.g., bert-base-uncased or microsoft/resnet-50"
+                       required
+                       className="bg-slate-800 border-slate-700"
+                     />
+                   </div>
+                 )}
+                 
+                 {/* Hugging Face token (optional) */}
+                 {formData.framework === 'huggingface' && (
+                   <div className="space-y-2">
+                     <Label htmlFor="hf_token">Hugging Face Token (for private repos)</Label>
+                     <Input
+                       id="hf_token"
+                       type="password"
+                       value={formData.hf_token}
+                       onChange={(e) => setFormData(prev => ({ ...prev, hf_token: e.target.value }))}
+                       placeholder="Enter your HF token for accessing private models"
+                       className="bg-slate-800 border-slate-700"
+                     />
+                   </div>
+                 )}
                 
                 <DialogFooter>
                   <Button type="button" variant="outline" onClick={() => setIsRegisterOpen(false)} className="border-slate-700">

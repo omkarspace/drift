@@ -23,6 +23,13 @@ try:
 except ImportError:
     JWT_AVAILABLE = False
 
+# Try to import Hugging Face Hub for token validation
+try:
+    from huggingface_hub import HfApi
+    HF_HUB_AVAILABLE = True
+except ImportError:
+    HF_HUB_AVAILABLE = False
+
 try:
     from passlib.hash import bcrypt
     BCRYPT_AVAILABLE = True
@@ -31,6 +38,25 @@ except ImportError:
     # Fallback simple hash
     def simple_hash(password: str) -> str:
         return hashlib.sha256(password.encode()).hexdigest()
+
+
+# ========================
+# Hugging Face Token Validation
+# ========================
+def validate_hf_token(token: str) -> bool:
+    """Validate a Hugging Face token"""
+    if not HF_HUB_AVAILABLE:
+        logger.warning("Hugging Face Hub not available for token validation")
+        return False
+    
+    try:
+        api = HfApi()
+        # Try to access user info to validate token
+        user = api.whoami(token)
+        return user is not None
+    except Exception as e:
+        logger.warning(f"HF token validation failed: {str(e)}")
+        return False
 
 
 # ========================

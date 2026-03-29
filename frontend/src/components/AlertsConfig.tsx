@@ -10,9 +10,11 @@ import {
   TrendingDown,
   Activity,
   X,
-  Check
+  Check,
+  Menu
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { CustomAlertRuleBuilder } from "./CustomAlertRuleBuilder"
 
 export interface AlertRule {
   id: string
@@ -23,61 +25,80 @@ export interface AlertRule {
   severity: "info" | "warning" | "critical"
   enabled: boolean
   channels: ("slack" | "email" | "webhook")[]
+  // Enhanced fields for better UX
+  description?: string
+  metricLabel?: string
+  conditionLabel?: string
 }
 
 // Sample alert rules for demonstration
-const sampleAlertRules: AlertRule[] = [
-  {
-    id: "1",
-    name: "High Data Drift",
-    metric: "model_data_drift",
-    condition: "gt",
-    threshold: 0.3,
-    severity: "warning",
-    enabled: true,
-    channels: ["slack", "email"],
-  },
-  {
-    id: "2",
-    name: "Critical Data Drift",
-    metric: "model_data_drift",
-    condition: "gt",
-    threshold: 0.6,
-    severity: "critical",
-    enabled: true,
-    channels: ["slack", "email", "webhook"],
-  },
-  {
-    id: "3",
-    name: "Low Accuracy",
-    metric: "model_accuracy",
-    condition: "lt",
-    threshold: 0.7,
-    severity: "critical",
-    enabled: true,
-    channels: ["slack", "email"],
-  },
-  {
-    id: "4",
-    name: "Low Precision",
-    metric: "model_precision",
-    condition: "lt",
-    threshold: 0.6,
-    severity: "warning",
-    enabled: false,
-    channels: ["slack"],
-  },
-  {
-    id: "5",
-    name: "High Latency",
-    metric: "model_request_latency_seconds",
-    condition: "gt",
-    threshold: 1.0,
-    severity: "warning",
-    enabled: true,
-    channels: ["webhook"],
-  },
-]
+  const sampleAlertRules: AlertRule[] = [
+    {
+      id: "1",
+      name: "High Data Drift",
+      description: "Triggers when data drift exceeds acceptable threshold",
+      metric: "model_data_drift",
+      metricLabel: "Data Drift Score",
+      condition: "gt",
+      threshold: 0.3,
+      severity: "warning",
+      enabled: true,
+      channels: ["slack", "email"],
+      conditionLabel: "Data Drift Score > 0.3"
+    },
+    {
+      id: "2",
+      name: "Critical Data Drift",
+      description: "Triggers when data drift reaches critical levels requiring immediate attention",
+      metric: "model_data_drift",
+      metricLabel: "Data Drift Score",
+      condition: "gt",
+      threshold: 0.6,
+      severity: "critical",
+      enabled: true,
+      channels: ["slack", "email", "webhook"],
+      conditionLabel: "Data Drift Score > 0.6"
+    },
+    {
+      id: "3",
+      name: "Low Accuracy",
+      description: "Triggers when model accuracy falls below acceptable threshold",
+      metric: "model_accuracy",
+      metricLabel: "Model Accuracy",
+      condition: "lt",
+      threshold: 0.7,
+      severity: "critical",
+      enabled: true,
+      channels: ["slack", "email"],
+      conditionLabel: "Model Accuracy < 0.7"
+    },
+    {
+      id: "4",
+      name: "Low Precision",
+      description: "Triggers when model precision falls below acceptable threshold",
+      metric: "model_precision",
+      metricLabel: "Model Precision",
+      condition: "lt",
+      threshold: 0.6,
+      severity: "warning",
+      enabled: false,
+      channels: ["slack"],
+      conditionLabel: "Model Precision < 0.6"
+    },
+    {
+      id: "5",
+      name: "High Latency",
+      description: "Triggers when API response time exceeds acceptable threshold",
+      metric: "model_request_latency_seconds",
+      metricLabel: "Request Latency (seconds)",
+      condition: "gt",
+      threshold: 1.0,
+      severity: "warning",
+      enabled: true,
+      channels: ["webhook"],
+      conditionLabel: "Request Latency > 1.0s"
+    },
+  ]
 
 interface AlertsConfigProps {
   isOpen: boolean
@@ -88,6 +109,7 @@ export function AlertsConfig({ isOpen, onClose }: AlertsConfigProps) {
   const [rules, setRules] = useState<AlertRule[]>(sampleAlertRules)
   const [editingRule, setEditingRule] = useState<AlertRule | null>(null)
   const [isAddingNew, setIsAddingNew] = useState(false)
+  const [isBuildingCustom, setIsBuildingCustom] = useState(false)
 
   const toggleRule = (id: string) => {
     setRules(prev => 
@@ -110,15 +132,8 @@ export function AlertsConfig({ isOpen, onClose }: AlertsConfigProps) {
     }
   }
 
-  const getConditionLabel = (condition: AlertRule["condition"], threshold: number, metric: string) => {
-    const operatorMap: Record<string, string> = {
-      gt: ">",
-      lt: "<",
-      eq: "=",
-      gte: ">=",
-      lte: "<=",
-    }
-    return `${metric} ${operatorMap[condition]} ${threshold}`
+  const getConditionLabel = (rule: AlertRule) => {
+    return rule.conditionLabel || `${rule.metricLabel} ${rule.condition} ${rule.threshold}`
   }
 
   const enabledCount = rules.filter(r => r.enabled).length
@@ -185,8 +200,8 @@ export function AlertsConfig({ isOpen, onClose }: AlertsConfigProps) {
                       </span>
                     </div>
                     <p className="text-sm text-muted-foreground mt-0.5">
-                      {getConditionLabel(rule.condition, rule.threshold, rule.metric)}
-                    </p>
+                       {getConditionLabel(rule)}
+                     </p>
                     <div className="flex gap-1 mt-1">
                       {rule.channels.map(channel => (
                         <span 
@@ -218,37 +233,79 @@ export function AlertsConfig({ isOpen, onClose }: AlertsConfigProps) {
             ))}
           </div>
 
-          {/* Add New Rule Button */}
-          <button
-            onClick={() => setIsAddingNew(true)}
-            className={cn(
-              "w-full mt-4 p-4 rounded-lg border-2 border-dashed",
-              "border-border hover:border-primary/50 hover:bg-muted/30",
-              "flex items-center justify-center gap-2 text-muted-foreground",
-              "transition-colors"
-            )}
-          >
-            <Plus className="h-4 w-4" />
-            <span>Add Alert Rule</span>
-          </button>
+           {/* Add New Rule Buttons */}
+           <div className="flex space-x-3 mt-4">
+             <button
+               onClick={() => setIsAddingNew(true)}
+               className={cn(
+                 "flex-1 p-3 rounded-lg border-2 border-dashed",
+                 "border-border hover:border-primary/50 hover:bg-muted/30",
+                 "flex items-center justify-center gap-2 text-muted-foreground",
+                 "transition-colors"
+               )}
+             >
+               <Plus className="h-4 w-4" />
+               <span>Add Simple Rule</span>
+             </button>
+              <button
+                onClick={() => {
+                  setIsBuildingCustom(true);
+                }}
+                className={cn(
+                  "flex-1 p-3 rounded-lg border-2 border-dashed",
+                  "border-border hover:border-primary/50 hover:bg-muted/30",
+                  "flex items-center justify-center gap-2 text-muted-foreground",
+                  "transition-colors"
+                )}
+              >
+                <Menu className="h-4 w-4" />
+                <span>Build Custom Rule</span>
+              </button>
+           </div>
         </div>
 
-        {/* Footer */}
-        <div className="px-6 py-4 border-t bg-muted/30">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">
-              Alerts are evaluated every 30 seconds
-            </p>
-            <button
-              onClick={onClose}
-              aria-label="Close alert configuration"
-              className="px-4 py-3 min-h-[44px] bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
-            >
-              Done
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
+         {/* Footer */}
+         <div className="px-6 py-4 border-t bg-muted/30">
+           <div className="flex items-center justify-between">
+             <p className="text-sm text-muted-foreground">
+               Alerts are evaluated every 30 seconds
+             </p>
+             <button
+               onClick={onClose}
+               aria-label="Close alert configuration"
+               className="px-4 py-3 min-h-[44px] bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+             >
+               Done
+             </button>
+           </div>
+         </div>
+       </div>
+       
+       {/* Custom Alert Rule Builder */}
+       {isBuildingCustom && (
+         <CustomAlertRuleBuilder
+           isOpen={isBuildingCustom}
+           onClose={() => setIsBuildingCustom(false)}
+           onSave={(customRule) => {
+             // Convert CustomAlertRule to AlertRule
+             const alertRule: AlertRule = {
+               id: customRule.id,
+               name: customRule.name,
+               metric: customRule.metricId,
+               condition: customRule.condition,
+               threshold: customRule.threshold,
+               severity: customRule.severity,
+               enabled: customRule.enabled,
+               channels: customRule.channels,
+               description: customRule.description,
+               metricLabel: customRule.metricLabel,
+               conditionLabel: customRule.conditionLabel
+             };
+             setRules(prev => [...prev, alertRule]);
+             setIsBuildingCustom(false);
+           }}
+         />
+       )}
+     </div>
+   )
+ }

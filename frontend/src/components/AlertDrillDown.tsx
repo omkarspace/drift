@@ -15,6 +15,7 @@ import {
   X
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { api, AlertResponse } from "@/lib/api"
 
 export interface AlertDetails {
   alertname: string
@@ -41,99 +42,37 @@ export interface PrometheusAlertRule {
   evaluationTime?: number
 }
 
-// Sample alerts for demonstration
-const sampleAlerts: AlertDetails[] = [
-  {
-    alertname: "HighDataDrift",
-    state: "firing",
-    severity: "warning",
-    labels: {
-      model_id: "iris-classifier",
-      team: "ml-platform"
-    },
-    annotations: {
-      summary: "Data drift above threshold",
-      description: "Data drift is {{ $value }}, which exceeds the threshold of 0.3"
-    },
-    startsAt: new Date(Date.now() - 3600000).toISOString(),
-    generatorURL: "http://prometheus/graph?g0.expr=model_data_drift_score"
-  },
-  {
-    alertname: "LowAccuracy",
-    state: "firing",
-    severity: "critical",
-    labels: {
-      model_id: "iris-classifier",
-      team: "ml-platform"
-    },
-    annotations: {
-      summary: "Model accuracy below threshold",
-      description: "Model accuracy is {{ $value }}, which is below the threshold of 0.85"
-    },
-    startsAt: new Date(Date.now() - 7200000).toISOString(),
-    generatorURL: "http://prometheus/graph?g0.expr=model_accuracy"
-  },
-  {
-    alertname: "HighErrorRate",
-    state: "resolved",
-    severity: "critical",
-    labels: {
-      model_id: "iris-classifier",
-      team: "ml-platform"
-    },
-    annotations: {
-      summary: "API error rate normalized",
-      description: "Error rate has returned to normal (2%)"
-    },
-    startsAt: new Date(Date.now() - 86400000).toISOString(),
-    endsAt: new Date(Date.now() - 3600000).toISOString(),
-    generatorURL: "http://prometheus/graph?g0.expr=rate(model_requests_total{status=~\"5..\"}"
-  },
-  {
-    alertname: "FairnessViolation",
-    state: "firing",
-    severity: "warning",
-    labels: {
-      model_id: "iris-classifier",
-      team: "ml-platform"
-    },
-    annotations: {
-      summary: "Fairness violation detected",
-      description: "TPR gap of {{ $value }}% detected between user segments"
-    },
-    startsAt: new Date(Date.now() - 1800000).toISOString(),
-    generatorURL: "http://prometheus/graph?g0.expr=model_tpr_gap"
+function mapAlertResponseToDetails(alert: AlertResponse): AlertDetails {
+  const severityMap: Record<string, "critical" | "warning" | "info"> = {
+    critical: "critical",
+    warning: "warning",
+    info: "info",
   }
-]
-
-// Sample PromQL query results
-const sampleQueryResults = [
-  {
-    metric: "model_data_drift_score",
-    value: [Date.now() / 1000, "0.42"],
-    labels: { model_id: "iris-classifier" }
-  },
-  {
-    metric: "model_data_drift_score",
-    value: [Date.now() / 1000 - 300, "0.38"],
-    labels: { model_id: "iris-classifier" }
-  },
-  {
-    metric: "model_data_drift_score",
-    value: [Date.now() / 1000 - 600, "0.35"],
-    labels: { model_id: "iris-classifier" }
-  },
-  {
-    metric: "model_data_drift_score",
-    value: [Date.now() / 1000 - 900, "0.31"],
-    labels: { model_id: "iris-classifier" }
-  },
-  {
-    metric: "model_data_drift_score",
-    value: [Date.now() / 1000 - 1200, "0.28"],
-    labels: { model_id: "iris-classifier" }
+  const stateMap: Record<string, "firing" | "pending" | "resolved"> = {
+    firing: "firing",
+    acknowledged: "firing",
+    resolved: "resolved",
   }
-]
+  return {
+    alertname: alert.alert_name,
+    state: stateMap[alert.status] || "firing",
+    severity: severityMap[alert.severity] || "warning",
+    labels: {
+      model_id: "model",
+      metric: alert.metric_name || "",
+    },
+    annotations: {
+      summary: alert.alert_name.replace(/([A-Z])/g, ' $1').trim(),
+      description: alert.message,
+    },
+    startsAt: alert.fired_at,
+    endsAt: alert.resolved_at || undefined,
+    generatorURL: alert.metric_name
+      ? `http://prometheus/graph?g0.expr=${alert.metric_name}`
+      : undefined,
+    fingerprint: String(alert.id),
+  }
+}
 
 interface AlertDrillDownProps {
   className?: string
@@ -143,21 +82,21 @@ interface AlertDrillDownProps {
 export function AlertDrillDown({ className, alertname }: AlertDrillDownProps) {
   const [alerts, setAlerts] = useState<AlertDetails[]>([])
   const [selectedAlert, setSelectedAlert] = useState<AlertDetails | null>(null)
-  const [queryResults, setQueryResults] = useState<typeof sampleQueryResults>([])
   const [loading, setLoading] = useState(false)
   const [showQuery, setShowQuery] = useState(false)
   const [activeTab, setActiveTab] = useState<"overview" | "query" | "samples">("overview")
+  const [queryResults, setQueryResults] = useState<Array<{metric: string, value: [number, string], labels: Record<string, string>}>>([])
 
   useEffect(() => {
     async function fetchAlerts() {
       setLoading(true)
       try {
-        // Simulate API call - in production, fetch from Prometheus/Alertmanager API
-        await new Promise(resolve => setTimeout(resolve, 500))
-        setAlerts(sampleAlerts)
+        const data = await api.getAlerts({ limit: 50 })
+        const mapped = data.map(mapAlertResponseToDetails)
+        setAlerts(mapped)
         
         if (alertname) {
-          const found = sampleAlerts.find(a => a.alertname === alertname)
+          const found = mapped.find(a => a.alertname === alertname)
           if (found) setSelectedAlert(found)
         }
       } catch (error) {
@@ -169,10 +108,20 @@ export function AlertDrillDown({ className, alertname }: AlertDrillDownProps) {
     fetchAlerts()
   }, [alertname])
 
+  // Lightweight loading skeleton for large initial load
+  if (loading) {
+    return (
+      <div className={cn("space-y-4", className)}>
+        <div className="h-6 w-3/4 bg-muted/20 rounded" />
+        <div className="h-40 bg-muted/20 rounded" />
+      </div>
+    )
+  }
+
   useEffect(() => {
     if (selectedAlert?.generatorURL) {
-      // Extract PromQL from generator URL
-      setQueryResults(sampleQueryResults)
+      // Clear previous results when alert changes
+      setQueryResults([])
     }
   }, [selectedAlert])
 
@@ -435,11 +384,17 @@ export function AlertSummaryCard({ className }: { className?: string }) {
   const [warningCount, setWarningCount] = useState(0)
 
   useEffect(() => {
-    // Calculate counts from sample data
-    const firing = sampleAlerts.filter(a => a.state === "firing")
-    setFiringCount(firing.length)
-    setCriticalCount(firing.filter(a => a.severity === "critical").length)
-    setWarningCount(firing.filter(a => a.severity === "warning").length)
+    async function fetchCounts() {
+      try {
+        const data = await api.getAlerts({ status: "firing", limit: 100 })
+        setFiringCount(data.length)
+        setCriticalCount(data.filter(a => a.severity === "critical").length)
+        setWarningCount(data.filter(a => a.severity === "warning").length)
+      } catch {
+        // Keep counts at 0 on error
+      }
+    }
+    fetchCounts()
   }, [])
 
   return (

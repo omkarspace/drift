@@ -79,6 +79,9 @@ export interface ModelRegisterRequest {
   features: Array<{ name: string; description: string }>;
   classes?: string[];
   metrics?: Record<string, number>;
+  // Hugging Face specific fields
+  hf_repo_id?: string;
+  hf_token?: string;
 }
 
 export interface ModelRegisterResponse {
@@ -147,6 +150,138 @@ export interface SliceMetricResponse {
   fpr: number | null;
   drift_score: number | null;
   calculated_at: string | null;
+}
+
+export interface AlertResponse {
+  id: number;
+  alert_name: string;
+  severity: string;
+  message: string;
+  metric_name: string | null;
+  metric_value: number | null;
+  threshold: number | null;
+  status: string;
+  fired_at: string;
+  acknowledged_at: string | null;
+  resolved_at: string | null;
+  notified_channels: string | null;
+}
+
+export interface AlertCreateRequest {
+  alert_name: string;
+  severity: string;
+  message: string;
+  metric_name?: string;
+  metric_value?: number;
+  threshold?: number;
+  notified_channels?: string;
+}
+
+export interface AlertRuleResponse {
+  id: number;
+  name: string;
+  description: string | null;
+  metric_name: string;
+  condition: string;
+  threshold: number;
+  severity: string;
+  channels: string | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface AlertRuleCreateRequest {
+  name: string;
+  description?: string;
+  metric_name: string;
+  condition: string;
+  threshold: number;
+  severity?: string;
+  channels?: string;
+}
+
+export interface CustomMetricResponse {
+  name: string;
+  query: string;
+  threshold: number;
+  direction: string;
+  description: string | null;
+  value: number | null;
+  triggered: boolean | null;
+}
+
+export interface CustomMetricCreateRequest {
+  name: string;
+  query: string;
+  threshold: number;
+  direction?: string;
+  description?: string;
+}
+
+export interface CustomMetricEvaluation {
+  name: string;
+  value: number;
+  threshold: number;
+  direction: string;
+  triggered: boolean;
+  query: string;
+  description: string;
+}
+
+export interface ABExperimentResponse {
+  id: number;
+  name: string;
+  model_a: string;
+  model_b: string;
+  traffic_split: number;
+  status: string;
+  created_at: string;
+  total_predictions_a: number;
+  total_predictions_b: number;
+  accuracy_a: number | null;
+  accuracy_b: number | null;
+  p_value: number | null;
+  winner: string | null;
+  confidence: number | null;
+}
+
+export interface ABExperimentCreateRequest {
+  name: string;
+  model_a: string;
+  model_b: string;
+  traffic_split?: number;
+}
+
+export interface ABResultsResponse {
+  experiment: { name: string; model_a: string; model_b: string; status: string };
+  model_a: { total_predictions: number; with_feedback: number; accuracy: number | null };
+  model_b: { total_predictions: number; with_feedback: number; accuracy: number | null };
+  winner: string | null;
+  significance: any;
+}
+
+export interface PredictionDistributionResponse {
+  reference_distribution: Record<string, number>;
+  current_distribution: Record<string, number>;
+  reference_probabilities: Record<string, number>;
+  current_probabilities: Record<string, number>;
+  classes: string[];
+  kl_divergence: number;
+  entropy: number;
+  class_imbalance_ratio: number;
+  total_current: number;
+  total_reference: number;
+  imbalance_warning: boolean;
+}
+
+export interface FeatureAttributionResponse {
+  feature_drift: Record<string, number>;
+  stability: Record<string, { variance: number; unstable: boolean; runs_tracked: number }>;
+  unstable_features: string[];
+  most_drifted: string | null;
+  avg_drift: number;
+  drift_threshold: number;
+  features_above_threshold: string[];
 }
 
 // ========================
@@ -257,6 +392,10 @@ class APIClient {
   constructor(baseURL: string = API_BASE_URL) {
     this.baseURL = baseURL;
     this.token = getAuthToken();
+  }
+
+  async get<T = any>(endpoint: string): Promise<T> {
+    return this.request<T>(endpoint);
   }
 
   private async request<T>(
@@ -432,6 +571,132 @@ class APIClient {
     await this.request(`/model/${modelId}`, {
       method: 'DELETE',
     });
+  }
+
+  // ========================
+  // Alerts
+  // ========================
+
+  async getAlerts(filters?: { status?: string; severity?: string; limit?: number }): Promise<AlertResponse[]> {
+    const params = new URLSearchParams();
+    if (filters?.status) params.append('status_filter', filters.status);
+    if (filters?.severity) params.append('severity', filters.severity);
+    if (filters?.limit) params.append('limit', String(filters.limit));
+    
+    const queryString = params.toString();
+    const url = queryString ? `/alerts?${queryString}` : '/alerts';
+    
+    return this.request<AlertResponse[]>(url);
+  }
+
+  async acknowledgeAlert(alertId: number): Promise<AlertResponse> {
+    return this.request<AlertResponse>(`/alerts/${alertId}/acknowledge`, {
+      method: 'PUT',
+    });
+  }
+
+  async resolveAlert(alertId: number): Promise<AlertResponse> {
+    return this.request<AlertResponse>(`/alerts/${alertId}/resolve`, {
+      method: 'PUT',
+    });
+  }
+
+  // ========================
+  // Alert Rules
+  // ========================
+
+  async getAlertRules(): Promise<AlertRuleResponse[]> {
+    return this.request<AlertRuleResponse[]>('/alerts/rules');
+  }
+
+  async createAlertRule(rule: AlertRuleCreateRequest): Promise<AlertRuleResponse> {
+    return this.request<AlertRuleResponse>('/alerts/rules', {
+      method: 'POST',
+      body: JSON.stringify(rule),
+    });
+  }
+
+  async deleteAlertRule(ruleId: number): Promise<void> {
+    await this.request(`/alerts/rules/${ruleId}`, {
+      method: 'DELETE',
+    });
+  }
+
+  // ========================
+  // Custom Metrics
+  // ========================
+
+  async getCustomMetrics(): Promise<CustomMetricResponse[]> {
+    return this.request<CustomMetricResponse[]>('/metrics/custom');
+  }
+
+  async createCustomMetric(metric: CustomMetricCreateRequest): Promise<CustomMetricResponse> {
+    return this.request<CustomMetricResponse>('/metrics/custom', {
+      method: 'POST',
+      body: JSON.stringify(metric),
+    });
+  }
+
+  async deleteCustomMetric(name: string): Promise<void> {
+    await this.request(`/metrics/custom/${encodeURIComponent(name)}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async evaluateCustomMetrics(): Promise<CustomMetricEvaluation[]> {
+    return this.request<CustomMetricEvaluation[]>('/metrics/custom/evaluate');
+  }
+
+  // ========================
+  // A/B Testing
+  // ========================
+
+  async getABExperiments(): Promise<ABExperimentResponse[]> {
+    return this.request<ABExperimentResponse[]>('/ab/experiments');
+  }
+
+  async createABExperiment(experiment: ABExperimentCreateRequest): Promise<ABExperimentResponse> {
+    return this.request<ABExperimentResponse>('/ab/experiments', {
+      method: 'POST',
+      body: JSON.stringify(experiment),
+    });
+  }
+
+  async recordABPrediction(experimentId: number, data: { model_version: string; prediction: number; actual?: number }): Promise<void> {
+    await this.request(`/ab/experiments/${experimentId}/record`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async getABResults(experimentId: number): Promise<ABResultsResponse> {
+    return this.request<ABResultsResponse>(`/ab/experiments/${experimentId}/results`);
+  }
+
+  async updateABStatus(experimentId: number, status: string): Promise<void> {
+    await this.request(`/ab/experiments/${experimentId}/status?status=${status}`, {
+      method: 'PUT',
+    });
+  }
+
+  // ========================
+  // Prediction Distribution
+  // ========================
+
+  async getPredictionDistribution(): Promise<PredictionDistributionResponse> {
+    return this.request<PredictionDistributionResponse>('/metrics/prediction-distribution');
+  }
+
+  // ========================
+  // Feature Intelligence
+  // ========================
+
+  async getFeatureAttribution(): Promise<FeatureAttributionResponse> {
+    return this.request<FeatureAttributionResponse>('/metrics/feature-attribution');
+  }
+
+  async getUnstableFeatures(): Promise<{ unstable_features: Array<{ feature: string; variance: number; mean_drift: number; latest_drift: number }>; total_features_tracked: number }> {
+    return this.request('/metrics/unstable-features');
   }
 }
 
