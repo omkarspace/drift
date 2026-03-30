@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { api } from "@/lib/api"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import { CheckCircle2, AlertTriangle, XCircle } from "lucide-react"
 
 interface ConfusionMatrixProps {
@@ -148,18 +149,7 @@ export function ConfusionMatrix({ title = "Confusion Matrix", modelId }: Confusi
         </CardHeader>
         <CardContent>
           <div className="h-[200px] w-full flex items-center justify-center">
-            <div
-              aria-label="Loading"
-              role="status"
-              style={{ 
-                height: 120, 
-                width: "60%", 
-                borderRadius: 8, 
-                background: "linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.2), rgba(255,255,255,0.06))", 
-                backgroundSize: "200% 100%", 
-                animation: "skeleton-loading 1.2s linear infinite" 
-              }}
-            />
+            <Skeleton height={120} width="60%" />
           </div>
         </CardContent>
       </Card>
@@ -236,7 +226,7 @@ export function ConfusionMatrix({ title = "Confusion Matrix", modelId }: Confusi
                         <td 
                           key={colIdx} 
                           className={`px-3 py-2 border-l border-t ${
-                            isCorrect ? 'bg-green-50' : 'bg-red-50'
+                            isCorrect ? 'bg-success/10' : 'bg-danger/10'
                           } ${
                             intensity > 0.8 ? 'bg-opacity-60' : 
                             intensity > 0.5 ? 'bg-opacity-40' : 
@@ -258,25 +248,25 @@ export function ConfusionMatrix({ title = "Confusion Matrix", modelId }: Confusi
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div className="bg-muted/50 rounded p-3">
               <div className="text-xs text-muted-foreground">Accuracy</div>
-              <div className={`text-xl font-medium ${metrics.accuracy !== null && metrics.accuracy >= 0.85 ? 'text-green-600' : metrics.accuracy !== null && metrics.accuracy >= 0.7 ? 'text-yellow-600' : 'text-red-600'}`}>
+              <div className={`text-xl font-medium ${metrics.accuracy !== null && metrics.accuracy >= 0.85 ? 'text-success' : metrics.accuracy !== null && metrics.accuracy >= 0.7 ? 'text-warning' : 'text-danger'}`}>
                 {(metrics.accuracy !== null ? (metrics.accuracy * 100).toFixed(1) + '%' : '-')}
               </div>
             </div>
             <div className="bg-muted/50 rounded p-3">
               <div className="text-xs text-muted-foreground">Precision</div>
-              <div className={`text-xl font-medium ${metrics.precision !== null && metrics.precision >= 0.8 ? 'text-green-600' : metrics.precision !== null && metrics.precision >= 0.6 ? 'text-yellow-600' : 'text-red-600'}`}>
+              <div className={`text-xl font-medium ${metrics.precision !== null && metrics.precision >= 0.8 ? 'text-success' : metrics.precision !== null && metrics.precision >= 0.6 ? 'text-warning' : 'text-danger'}`}>
                 {(metrics.precision !== null ? (metrics.precision * 100).toFixed(1) + '%' : '-')}
               </div>
             </div>
             <div className="bg-muted/50 rounded p-3">
               <div className="text-xs text-muted-foreground">Recall</div>
-              <div className={`text-xl font-medium ${metrics.recall !== null && metrics.recall >= 0.8 ? 'text-green-600' : metrics.recall !== null && metrics.recall >= 0.6 ? 'text-yellow-600' : 'text-red-600'}`}>
+              <div className={`text-xl font-medium ${metrics.recall !== null && metrics.recall >= 0.8 ? 'text-success' : metrics.recall !== null && metrics.recall >= 0.6 ? 'text-warning' : 'text-danger'}`}>
                 {(metrics.recall !== null ? (metrics.recall * 100).toFixed(1) + '%' : '-')}
               </div>
             </div>
             <div className="bg-muted/50 rounded p-3">
               <div className="text-xs text-muted-foreground">F1 Score</div>
-              <div className={`text-xl font-medium ${metrics.f1 !== null && metrics.f1 >= 0.8 ? 'text-green-600' : metrics.f1 !== null && metrics.f1 >= 0.6 ? 'text-yellow-600' : 'text-red-600'}`}>
+              <div className={`text-xl font-medium ${metrics.f1 !== null && metrics.f1 >= 0.8 ? 'text-success' : metrics.f1 !== null && metrics.f1 >= 0.6 ? 'text-warning' : 'text-danger'}`}>
                 {(metrics.f1 !== null ? (metrics.f1 * 100).toFixed(1) + '%' : '-')}
               </div>
             </div>

@@ -96,22 +96,22 @@ export function ABTestDashboard({ className }: ABTestDashboardProps) {
         <div className="p-4 border rounded-lg bg-card space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs text-muted-foreground">Experiment Name</label>
-              <input type="text" value={newExp.name} onChange={e => setNewExp(p => ({ ...p, name: e.target.value }))} placeholder="e.g., v2 vs v3 comparison" className="w-full mt-1 px-3 py-2 text-sm bg-muted border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
+              <label htmlFor="exp-name" className="text-xs text-muted-foreground">Experiment Name</label>
+              <input id="exp-name" type="text" value={newExp.name} onChange={e => setNewExp(p => ({ ...p, name: e.target.value }))} placeholder="e.g., v2 vs v3 comparison" className="w-full mt-1 px-3 py-2 text-sm bg-muted border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
             </div>
             <div>
-              <label className="text-xs text-muted-foreground">Traffic Split (Model A)</label>
-              <input type="number" step="0.1" min="0" max="1" value={newExp.traffic_split} onChange={e => setNewExp(p => ({ ...p, traffic_split: parseFloat(e.target.value) || 0 }))} className="w-full mt-1 px-3 py-2 text-sm bg-muted border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
+              <label htmlFor="exp-traffic" className="text-xs text-muted-foreground">Traffic Split (Model A)</label>
+              <input id="exp-traffic" type="number" inputMode="decimal" step="0.1" min="0" max="1" value={newExp.traffic_split} onChange={e => setNewExp(p => ({ ...p, traffic_split: parseFloat(e.target.value) || 0 }))} className="w-full mt-1 px-3 py-2 text-sm bg-muted border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs text-muted-foreground">Model A (Control)</label>
-              <input type="text" value={newExp.model_a} onChange={e => setNewExp(p => ({ ...p, model_a: e.target.value }))} className="w-full mt-1 px-3 py-2 text-sm bg-muted border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
+              <label htmlFor="exp-model-a" className="text-xs text-muted-foreground">Model A (Control)</label>
+              <input id="exp-model-a" type="text" value={newExp.model_a} onChange={e => setNewExp(p => ({ ...p, model_a: e.target.value }))} className="w-full mt-1 px-3 py-2 text-sm bg-muted border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
             </div>
             <div>
-              <label className="text-xs text-muted-foreground">Model B (Variant)</label>
-              <input type="text" value={newExp.model_b} onChange={e => setNewExp(p => ({ ...p, model_b: e.target.value }))} className="w-full mt-1 px-3 py-2 text-sm bg-muted border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
+              <label htmlFor="exp-model-b" className="text-xs text-muted-foreground">Model B (Variant)</label>
+              <input id="exp-model-b" type="text" value={newExp.model_b} onChange={e => setNewExp(p => ({ ...p, model_b: e.target.value }))} className="w-full mt-1 px-3 py-2 text-sm bg-muted border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary" />
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -124,7 +124,7 @@ export function ABTestDashboard({ className }: ABTestDashboardProps) {
         </div>
       )}
 
-      {error && <div className="p-3 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 rounded-lg text-sm text-red-600 dark:text-red-400">{error}</div>}
+      {error && <div className="p-3 bg-danger/10 border border-danger/30 rounded-lg text-sm text-danger">{error}</div>}
 
       {loading && experiments.length === 0 && (
         <div className="flex items-center justify-center py-12 text-muted-foreground"><Loader2 className="h-6 w-6 animate-spin mr-2" /> Loading experiments...</div>
@@ -154,9 +154,9 @@ export function ABTestDashboard({ className }: ABTestDashboardProps) {
                 <h3 className="font-medium text-sm">{exp.name}</h3>
                 <span className={cn(
                   "px-2 py-0.5 text-xs font-medium rounded-full",
-                  exp.status === "active" ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300" :
-                  exp.status === "completed" ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300" :
-                  "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300"
+                  exp.status === "active" ? "bg-success/10 text-success" :
+                  exp.status === "completed" ? "bg-info/10 text-info" :
+                  "bg-muted text-muted-foreground"
                 )}>
                   {exp.status}
                 </span>
@@ -168,7 +168,7 @@ export function ABTestDashboard({ className }: ABTestDashboardProps) {
               <div className="flex items-center gap-4 mt-2 text-xs">
                 <span className="text-muted-foreground">A: {exp.total_predictions_a} preds</span>
                 <span className="text-muted-foreground">B: {exp.total_predictions_b} preds</span>
-                {exp.winner && <span className="flex items-center gap-1 text-green-600"><Trophy className="h-3 w-3" /> {exp.winner}</span>}
+                {exp.winner && <span className="flex items-center gap-1 text-success"><Trophy className="h-3 w-3" /> {exp.winner}</span>}
               </div>
               <div className="flex items-center gap-2 mt-2">
                 {exp.status === "active" && (
@@ -201,20 +201,20 @@ export function ABTestDashboard({ className }: ABTestDashboardProps) {
             
             <div className="grid grid-cols-2 gap-4 mb-4">
               {/* Model A */}
-              <div className={cn("p-3 rounded-lg border", results.winner === results.experiment.model_a ? "border-green-300 bg-green-50 dark:bg-green-950/30 dark:border-green-800" : "bg-muted/50")}>
+              <div className={cn("p-3 rounded-lg border", results.winner === results.experiment.model_a ? "border-success/30 bg-success/10" : "bg-muted/50")}>
                 <div className="flex items-center justify-between mb-2">
                   <span className="font-medium text-sm">{results.experiment.model_a}</span>
-                  {results.winner === results.experiment.model_a && <Trophy className="h-4 w-4 text-green-500" />}
+                  {results.winner === results.experiment.model_a && <Trophy className="h-4 w-4 text-success" />}
                 </div>
                 <div className="text-2xl font-bold mb-1">{results.model_a.accuracy !== null ? `${(results.model_a.accuracy * 100).toFixed(1)}%` : "N/A"}</div>
                 <div className="text-xs text-muted-foreground">{results.model_a.total_predictions} predictions, {results.model_a.with_feedback} with feedback</div>
               </div>
 
               {/* Model B */}
-              <div className={cn("p-3 rounded-lg border", results.winner === results.experiment.model_b ? "border-green-300 bg-green-50 dark:bg-green-950/30 dark:border-green-800" : "bg-muted/50")}>
+              <div className={cn("p-3 rounded-lg border", results.winner === results.experiment.model_b ? "border-success/30 bg-success/10" : "bg-muted/50")}>
                 <div className="flex items-center justify-between mb-2">
                   <span className="font-medium text-sm">{results.experiment.model_b}</span>
-                  {results.winner === results.experiment.model_b && <Trophy className="h-4 w-4 text-green-500" />}
+                  {results.winner === results.experiment.model_b && <Trophy className="h-4 w-4 text-success" />}
                 </div>
                 <div className="text-2xl font-bold mb-1">{results.model_b.accuracy !== null ? `${(results.model_b.accuracy * 100).toFixed(1)}%` : "N/A"}</div>
                 <div className="text-xs text-muted-foreground">{results.model_b.total_predictions} predictions, {results.model_b.with_feedback} with feedback</div>
@@ -222,8 +222,8 @@ export function ABTestDashboard({ className }: ABTestDashboardProps) {
             </div>
 
             {results.winner && (
-              <div className="p-3 bg-green-50 dark:bg-green-950/30 rounded-lg text-sm">
-                <span className="font-medium text-green-700 dark:text-green-300">Winner: {results.winner}</span>
+              <div className="p-3 bg-success/10 rounded-lg text-sm">
+                <span className="font-medium text-success">Winner: {results.winner}</span>
                 {results.significance?.confidence && (
                   <span className="text-muted-foreground ml-2">({(results.significance.confidence * 100).toFixed(1)}% confidence)</span>
                 )}
@@ -231,7 +231,7 @@ export function ABTestDashboard({ className }: ABTestDashboardProps) {
             )}
 
             {!results.winner && results.model_a.total_predictions < 10 && (
-              <div className="p-3 bg-yellow-50 dark:bg-yellow-950/30 rounded-lg text-sm text-yellow-700 dark:text-yellow-300">
+              <div className="p-3 bg-warning/10 rounded-lg text-sm text-warning">
                 Need more predictions with feedback to determine a winner
               </div>
             )}

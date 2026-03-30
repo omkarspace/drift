@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useState, useRef } from "react"
-import { Activity, Brain, Clock, Database, Gauge, TrendingUp, Loader2, Bell, Settings, RefreshCw, Server, AlertTriangle, History } from "lucide-react"
+import { Activity, Brain, Clock, Database, Gauge, TrendingUp, Loader2, Bell, Settings, RefreshCw, Server, AlertTriangle, History, MessageSquare } from "lucide-react"
+import { Skeleton } from "@/components/ui/skeleton"
 type Msg = { role: "user" | "ai"; text: string; id: string };
 
 function generateAiResponse(userInput: string, history: Msg[]): string {
@@ -82,17 +83,13 @@ export function AIAssistant(): JSX.Element {
     }
   }
 
-  // Local skeleton for loading state (inline, no extra files)
-  const Skeleton: React.FC<{ height?: number; width?: string }>=({ height = 40, width = "100%" }) => (
-    <div aria-label="Loading" role="status" style={{ height, width, borderRadius: 6, background: "linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.2), rgba(255,255,255,0.06))", backgroundSize: "200% 100%", animation: "skeleton-loading 1.2s linear infinite" }} />
-  )
 
   if (messages.length === 1 && loading) {
     // quick fallback skeleton when initial load happens
     return (
       <section aria-label="AI Assistant" className="rounded-xl border bg-card p-4 shadow-sm flex flex-col gap-2">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2"><span>💬</span><strong>AI Assistant</strong></div>
+          <div className="flex items-center gap-2"><MessageSquare className="h-5 w-5 text-primary" /><strong>AI Assistant</strong></div>
           <span className="text-xs text-muted-foreground">Live</span>
         </div>
         <div className="flex-1"><Skeleton height={60} width="60%" /></div>
@@ -104,7 +101,7 @@ export function AIAssistant(): JSX.Element {
   return (
     <section aria-label="AI Assistant" className="rounded-xl border bg-card p-4 shadow-sm flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2"><span>💬</span><strong>AI Assistant</strong></div>
+        <div className="flex items-center gap-2"><MessageSquare className="h-5 w-5 text-primary" /><strong>AI Assistant</strong></div>
         <span className="text-xs text-muted-foreground">Live</span>
       </div>
       {/* Templates and recent prompts */}
@@ -135,7 +132,9 @@ export function AIAssistant(): JSX.Element {
         <div ref={endRef} />
       </div>
       <div className="flex gap-2 pt-2">
+        <label htmlFor="ai-chat-input" className="sr-only">Ask Drift AI</label>
         <input
+          id="ai-chat-input"
           className="flex-1 border rounded-md px-3 py-2 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-primary"
           placeholder={loading ? "Thinking..." : "Ask Drift AI..."}
           value={input}

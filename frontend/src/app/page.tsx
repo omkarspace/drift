@@ -1,5 +1,6 @@
 "use client"
 
+import { useRef, useEffect } from "react"
 import Link from "next/link"
 import {
   Brain,
@@ -29,6 +30,15 @@ import { MacBookFrame } from "@/components/ui/device-frame"
 
 const trustedByLogos = [
   "OpenAI", "HuggingFace", "Databricks", "NVIDIA", "Snowflake", "Scale AI"
+]
+
+const marqueeBrands = [
+  { name: "Vortex", letter: "V" },
+  { name: "Nimbus", letter: "N" },
+  { name: "Prysma", letter: "P" },
+  { name: "Cirrus", letter: "C" },
+  { name: "Kynder", letter: "K" },
+  { name: "Halcyn", letter: "H" },
 ]
 
 const features = [
@@ -184,61 +194,124 @@ const pricingPlans = [
 ]
 
 export default function HomePage() {
+  const videoRef = useRef<HTMLVideoElement>(null)
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+
+    const FADE_DURATION = 500
+    let animFrame: number
+
+    const fadeIn = () => {
+      const start = performance.now()
+      const animate = (now: number) => {
+        const progress = Math.min((now - start) / FADE_DURATION, 1)
+        video.style.opacity = String(progress)
+        if (progress < 1) {
+          animFrame = requestAnimationFrame(animate)
+        }
+      }
+      animFrame = requestAnimationFrame(animate)
+    }
+
+    const fadeOut = () => {
+      const start = performance.now()
+      const animate = (now: number) => {
+        const progress = Math.min((now - start) / FADE_DURATION, 1)
+        video.style.opacity = String(1 - progress)
+        if (progress < 1) {
+          animFrame = requestAnimationFrame(animate)
+        }
+      }
+      animFrame = requestAnimationFrame(animate)
+    }
+
+    const handlePlay = () => fadeIn()
+    const handleEnded = () => {
+      fadeOut()
+      setTimeout(() => {
+        video.currentTime = 0
+        video.play()
+      }, 100)
+    }
+
+    video.addEventListener('play', handlePlay)
+    video.addEventListener('ended', handleEnded)
+
+    return () => {
+      cancelAnimationFrame(animFrame)
+      video.removeEventListener('play', handlePlay)
+      video.removeEventListener('ended', handleEnded)
+    }
+  }, [])
+
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 overflow-hidden min-h-screen flex items-center justify-center">
-        {/* Background gradient */}
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-primary/10 rounded-full blur-[120px] -z-10" />
-        
-        <div className="container mx-auto px-4 relative">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="animate-observatory-reveal delay-100 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium mb-8">
-              <Zap className="h-4 w-4" />
-              Now with AI-powered anomaly detection
+      <section className="relative min-h-screen flex flex-col hero-bg overflow-visible -mt-14 md:-mt-16">
+        {/* Blurred overlay shape */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[984px] h-[527px] opacity-90 bg-gray-950 blur-[82px] pointer-events-none" />
+
+        {/* Video background wrapper */}
+        <div className="absolute inset-0 overflow-hidden">
+          <video
+            ref={videoRef}
+            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260328_065045_c44942da-53c6-4804-b734-f9e07fc22e08.mp4"
+            muted
+            playsInline
+            autoPlay
+            className="absolute inset-0 w-full h-full object-cover"
+            style={{ opacity: 0 }}
+          />
+        </div>
+
+        {/* Content layer */}
+        <div className="relative z-10 flex flex-col min-h-screen">
+          {/* Hero content — vertically centered */}
+          <div className="flex-1 flex items-center justify-center">
+            <div className="text-center">
+              <h1 className="font-general-sans text-[220px] font-normal leading-[1.02] tracking-[-0.024em]">
+                <span style={{ color: 'hsl(40 6% 95%)' }}>Power </span>
+                <span
+                  style={{
+                    backgroundImage: 'linear-gradient(to left, #6366f1, #a855f7, #fcd34d)',
+                    backgroundClip: 'text',
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                  }}
+                >
+                  AI
+                </span>
+              </h1>
+              <p className="text-hero-sub text-lg leading-8 max-w-md mt-[9px] opacity-80 mx-auto">
+                The most powerful AI ever deployed<br />in talent acquisition
+              </p>
+              <button className="inline-flex items-center border border-white/20 text-foreground/90 bg-white/5 hover:bg-white/10 backdrop-blur-sm rounded-full px-[29px] py-[24px] mt-[25px] transition-all font-medium">
+                Schedule a Consult
+              </button>
             </div>
-            
-            <h1 className="animate-observatory-reveal delay-200 landing-header-tight text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-br from-foreground via-foreground to-primary/60 bg-clip-text text-transparent">
-              Monitor Your AI Models<br />with Zero Guesswork
-            </h1>
-            
-            <p className="animate-observatory-reveal delay-300 text-xl md:text-2xl text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
-              Supercharge your ML pipelines with <span className="text-foreground font-semibold">real-time drift detection, automated insights, and AI-powered anomaly monitoring</span> — all in one place.
-            </p>
-            
-            <p className="animate-observatory-reveal delay-400 text-sm text-muted-foreground mb-10">
-              Production-grade reliability. Open-source freedom. Enterprise performance.
-            </p>
-            
-            <div className="animate-observatory-reveal delay-500 flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 text-lg font-semibold rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-all hover:scale-105 shadow-glow-primary"
-            >
-              Launch Dashboard
-              <ArrowRight className="h-5 w-5" />
-            </Link>
-            <Link
-              href="#playground"
-              className="inline-flex items-center justify-center gap-2 px-8 py-4 text-lg font-semibold rounded-full border border-input bg-background hover:bg-muted transition-colors ml-2"
-            >
-              Try Playground
-              <ArrowRight className="h-5 w-5" />
-            </Link>
-              <Link
-                href="https://github.com"
-                target="_blank"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4 text-lg font-semibold rounded-full border border-input bg-background/50 backdrop-blur-sm hover:bg-muted transition-colors"
-              >
-                <Github className="h-5 w-5" />
-                GitHub Repo
-              </Link>
+          </div>
+
+          {/* Logo marquee — pinned to bottom */}
+          <div className="pb-10">
+            <div className="max-w-5xl mx-auto flex items-center gap-12 px-8">
+              <span className="text-foreground/50 text-sm whitespace-pre-line">
+                {"Relied on by brands\nacross the globe"}
+              </span>
+              <div className="overflow-hidden flex-1">
+                <div className="flex gap-16 animate-marquee" style={{ width: 'max-content' }}>
+                  {[...marqueeBrands, ...marqueeBrands].map((brand, index) => (
+                    <div key={`${brand.name}-${index}`} className="flex items-center gap-3">
+                      <div className="liquid-glass w-6 h-6 rounded-lg flex items-center justify-center">
+                        <span className="text-xs font-semibold text-foreground/80">{brand.letter}</span>
+                      </div>
+                      <span className="text-base font-semibold text-foreground whitespace-nowrap">{brand.name}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
-            
-            <p className="animate-observatory-reveal delay-600 text-sm text-muted-foreground mt-6">
-              No credit card required.
-            </p>
           </div>
         </div>
       </section>

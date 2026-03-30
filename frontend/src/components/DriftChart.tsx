@@ -12,6 +12,7 @@ import {
   ReferenceLine,
 } from "recharts"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import { queryRangePrometheus, METRICS } from "@/lib/prometheus"
 import { downsampleLTTB, DataPoint } from "@/lib/data-sampling"
 import { CheckCircle2, AlertTriangle, XCircle } from "lucide-react"
@@ -26,21 +27,6 @@ interface DriftChartProps {
   }
 }
 
-// Local lightweight skeleton for loading states (no extra files)
-const Skeleton: React.FC<{ height?: number; width?: string; }>=({ height = 40, width = "100%" }) => (
-  <div
-    aria-label="Loading"
-    role="status"
-    style={{
-      height,
-      width,
-      borderRadius: 6,
-      background: "linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.2), rgba(255,255,255,0.06))",
-      backgroundSize: "200% 100%",
-      animation: "skeleton-loading 1.2s linear infinite",
-    }}
-  />
-)
 
 export function DriftChart({ title, metric, feature, thresholds }: DriftChartProps) {
   const [data, setData] = useState<{ time: string; value: number; timestamp: number }[]>([])

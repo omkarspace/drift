@@ -183,15 +183,15 @@ export function PredictionPlayground({
   }
 
   const getDriftColor = (score: number) => {
-    if (score < 0.15) return "text-green-500"
-    if (score < 0.30) return "text-yellow-500"
-    return "text-red-500"
+    if (score < 0.15) return "text-success"
+    if (score < 0.30) return "text-warning"
+    return "text-danger"
   }
 
   const getDriftBg = (score: number) => {
-    if (score < 0.15) return "bg-green-50 border-green-200"
-    if (score < 0.30) return "bg-yellow-50 border-yellow-200"
-    return "bg-red-50 border-red-200"
+    if (score < 0.15) return "bg-success/10 border-success/30"
+    if (score < 0.30) return "bg-warning/10 border-warning/30"
+    return "bg-danger/10 border-danger/30"
   }
 
   return (
@@ -211,11 +211,14 @@ export function PredictionPlayground({
         <div className="grid grid-cols-2 gap-4">
           {modelFeatures.map((feature) => (
             <div key={feature} className="space-y-1">
-              <label className="text-sm font-medium capitalize">
+              <label htmlFor={`feature-${feature}`} className="text-sm font-medium capitalize">
                 {feature.replace('_', ' ')}
               </label>
               <input
+                id={`feature-${feature}`}
                 type="number"
+                inputMode="decimal"
+                autoComplete="off"
                 step="0.1"
                 value={featureValues[feature] || 0}
                 onChange={(e) => handleFeatureChange(feature, parseFloat(e.target.value) || 0)}
@@ -280,7 +283,7 @@ export function PredictionPlayground({
 
       {/* Error */}
       {error && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2 text-red-700">
+        <div className="p-4 bg-danger/10 border border-danger/30 rounded-lg flex items-center gap-2 text-danger">
           <AlertCircle className="w-5 h-5" />
           {error}
         </div>
@@ -299,8 +302,8 @@ export function PredictionPlayground({
               <label className="text-sm text-muted-foreground">Confidence</label>
               <p className={cn(
                 "text-2xl font-bold",
-                prediction.confidence > 0.8 ? "text-green-500" : 
-                prediction.confidence > 0.6 ? "text-yellow-500" : "text-red-500"
+                prediction.confidence > 0.8 ? "text-success" : 
+                prediction.confidence > 0.6 ? "text-warning" : "text-danger"
               )}>
                 {(prediction.confidence * 100).toFixed(1)}%
               </p>
@@ -374,8 +377,7 @@ export function PredictionPlayground({
                   key={feature.feature_name}
                   className={cn(
                     "p-3 rounded-lg border",
-                    feature.drift_score > 0.3 ? "bg-red-50 border-red-200" : 
-                    feature.drift_score > 0.15 ? "bg-yellow-50 border-yellow-200" : "bg-green-50 border-green-200"
+                    getDriftBg(feature.drift_score)
                   )}
                 >
                   <div className="flex items-center justify-between mb-2">
@@ -403,12 +405,12 @@ export function PredictionPlayground({
           )}
 
           {/* Recommendation */}
-          <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-            <div className="flex items-center gap-2 text-blue-700 font-medium mb-1">
+          <div className="p-4 bg-info/10 border border-info/30 rounded-lg">
+            <div className="flex items-center gap-2 text-info font-medium mb-1">
               <CheckCircle2 className="w-4 h-4" />
               Recommendation
             </div>
-            <p className="text-sm text-blue-600">{driftAnalysis.recommendation}</p>
+            <p className="text-sm text-info/80">{driftAnalysis.recommendation}</p>
           </div>
         </div>
       )}

@@ -175,33 +175,33 @@ export default function ModelsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950">
+    <div className="min-h-screen bg-background">
       <div className="container mx-auto px-3 sm:px-4 py-6 sm:py-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 sm:mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-white mb-2">Model Registry</h1>
-            <p className="text-slate-400">Manage your ML models for monitoring</p>
+            <h1 className="text-3xl font-bold text-foreground mb-2">Model Registry</h1>
+            <p className="text-muted-foreground">Manage your ML models for monitoring</p>
           </div>
           
           <Dialog open={isRegisterOpen} onOpenChange={setIsRegisterOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-cyan-500 hover:bg-cyan-600 text-slate-900 font-semibold">
+              <Button className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold">
                 <Plus className="w-4 h-4 mr-2" />
                 Add Model
               </Button>
             </DialogTrigger>
-            <DialogContent className="bg-slate-900 border-slate-800 text-white max-w-2xl max-h-[90vh] overflow-y-auto sm:max-h-[80vh]">
+            <DialogContent className="bg-card border-border text-foreground max-w-2xl max-h-[90vh] overflow-y-auto sm:max-h-[80vh]">
               <DialogHeader>
                 <DialogTitle className="text-xl">Register New Model</DialogTitle>
-                <DialogDescription className="text-slate-400">
+                <DialogDescription className="text-muted-foreground">
                   Add your ML model to the monitoring platform
                 </DialogDescription>
               </DialogHeader>
               
               <form onSubmit={handleRegister} className="space-y-4">
                 {registerError && (
-                  <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 text-sm">
+                  <div className="p-3 bg-danger/10 border border-danger/30 rounded-lg text-danger text-sm">
                     <AlertCircle className="w-4 h-4 inline mr-2" />
                     {registerError}
                   </div>
@@ -216,7 +216,7 @@ export default function ModelsPage() {
                       onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
                       placeholder="e.g., Customer Churn Predictor"
                       required
-                      className="bg-slate-800 border-slate-700"
+                      className="bg-muted border-border"
                     />
                   </div>
                   
@@ -228,7 +228,7 @@ export default function ModelsPage() {
                       onChange={(e) => setFormData(prev => ({ ...prev, version: e.target.value }))}
                       placeholder="e.g., 1.0.0"
                       required
-                      className="bg-slate-800 border-slate-700"
+                      className="bg-muted border-border"
                     />
                   </div>
                 </div>
@@ -240,10 +240,10 @@ export default function ModelsPage() {
                        value={formData.model_type}
                        onValueChange={(value) => setFormData(prev => ({ ...prev, model_type: value }))}
                      >
-                       <SelectTrigger className="bg-slate-800 border-slate-700">
+                       <SelectTrigger className="bg-muted border-border">
                          <SelectValue />
                        </SelectTrigger>
-                       <SelectContent className="bg-slate-800 border-slate-700">
+                       <SelectContent className="bg-muted border-border">
                          <SelectItem value="classification">Classification</SelectItem>
                          <SelectItem value="regression">Regression</SelectItem>
                          <SelectItem value="clustering">Clustering</SelectItem>
@@ -257,10 +257,10 @@ export default function ModelsPage() {
                        value={formData.framework}
                        onValueChange={(value) => setFormData(prev => ({ ...prev, framework: value }))}
                      >
-                       <SelectTrigger className="bg-slate-800 border-slate-700">
+                       <SelectTrigger className="bg-muted border-border">
                          <SelectValue />
                        </SelectTrigger>
-                       <SelectContent className="bg-slate-800 border-slate-700">
+                       <SelectContent className="bg-muted border-border">
                          <SelectItem value="sklearn">Scikit-learn</SelectItem>
                          <SelectItem value="xgboost">XGBoost</SelectItem>
                          <SelectItem value="lightgbm">LightGBM</SelectItem>
@@ -279,7 +279,7 @@ export default function ModelsPage() {
                     value={formData.description}
                     onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                     placeholder="Describe what your model does..."
-                    className="bg-slate-800 border-slate-700"
+                    className="bg-muted border-border"
                   />
                 </div>
                 
@@ -291,23 +291,23 @@ export default function ModelsPage() {
                       value={featureInput}
                       onChange={(e) => setFeatureInput(e.target.value)}
                       placeholder="feature_name: description (optional)"
-                      className="bg-slate-800 border-slate-700"
-                      onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addFeature())}
+                      className="bg-muted border-border"
+                      onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addFeature())}
                     />
-                    <Button type="button" onClick={addFeature} variant="outline" className="border-slate-700">
+                    <Button type="button" onClick={addFeature} variant="outline" className="border-border">
                       Add
                     </Button>
                   </div>
                   {formFeatures.length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-2">
                       {formFeatures.map((feature, index) => (
-                        <Badge key={index} variant="outline" className="border-slate-600 bg-slate-800/50">
+                        <Badge key={index} variant="outline" className="border-border bg-muted/50">
                           {feature.name}
                           <button
                             type="button"
                             aria-label={`Remove feature ${feature.name}`}
                             onClick={() => removeFeature(index)}
-                            className="ml-2 min-w-[44px] min-h-[44px] flex items-center justify-center hover:text-red-400 rounded"
+                            className="ml-2 min-w-[44px] min-h-[44px] flex items-center justify-center hover:text-danger rounded"
                           >
                             <XCircle className="w-4 h-4" />
                           </button>
@@ -326,23 +326,23 @@ export default function ModelsPage() {
                          value={classInput}
                          onChange={(e) => setClassInput(e.target.value)}
                          placeholder="e.g., positive, negative"
-                         className="bg-slate-800 border-slate-700"
-                         onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addClass())}
+                         className="bg-muted border-border"
+                         onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addClass())}
                        />
-                       <Button type="button" onClick={addClass} variant="outline" className="border-slate-700">
+                       <Button type="button" onClick={addClass} variant="outline" className="border-border">
                          Add
                        </Button>
                      </div>
                      {formClasses.length > 0 && (
                        <div className="flex flex-wrap gap-2 mt-2">
                          {formClasses.map((cls, index) => (
-                           <Badge key={index} variant="outline" className="border-cyan-500/30 bg-cyan-500/10">
+                            <Badge key={index} variant="outline" className="border-primary/30 bg-primary/10">
                              {cls}
                              <button
                                type="button"
                                aria-label={`Remove class ${cls}`}
                                onClick={() => removeClass(index)}
-                               className="ml-2 min-w-[44px] min-h-[44px] flex items-center justify-center hover:text-red-400 rounded"
+                               className="ml-2 min-w-[44px] min-h-[44px] flex items-center justify-center hover:text-danger rounded"
                              >
                                <XCircle className="w-4 h-4" />
                              </button>
@@ -363,7 +363,7 @@ export default function ModelsPage() {
                        onChange={(e) => setFormData(prev => ({ ...prev, hf_repo_id: e.target.value }))}
                        placeholder="e.g., bert-base-uncased or microsoft/resnet-50"
                        required
-                       className="bg-slate-800 border-slate-700"
+                       className="bg-muted border-border"
                      />
                    </div>
                  )}
@@ -378,16 +378,16 @@ export default function ModelsPage() {
                        value={formData.hf_token}
                        onChange={(e) => setFormData(prev => ({ ...prev, hf_token: e.target.value }))}
                        placeholder="Enter your HF token for accessing private models"
-                       className="bg-slate-800 border-slate-700"
+                       className="bg-muted border-border"
                      />
                    </div>
                  )}
                 
                 <DialogFooter>
-                  <Button type="button" variant="outline" onClick={() => setIsRegisterOpen(false)} className="border-slate-700">
+                  <Button type="button" variant="outline" onClick={() => setIsRegisterOpen(false)} className="border-border">
                     Cancel
                   </Button>
-                  <Button type="submit" disabled={registering} className="bg-cyan-500 hover:bg-cyan-600 text-slate-900">
+                   <Button type="submit" disabled={registering} className="bg-primary hover:bg-primary/90 text-primary-foreground">
                     {registering ? (
                       <>
                         <Loader2 className="w-4 h-4 mr-2 animate-spin" />
@@ -405,13 +405,13 @@ export default function ModelsPage() {
         
         {/* Error State */}
         {error && (
-          <div className="p-4 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400 mb-6">
+          <div className="p-4 bg-danger/10 border border-danger/30 rounded-lg text-danger mb-6">
             <AlertCircle className="w-5 h-5 inline mr-2" />
             {error}
             <Button 
               variant="link" 
               onClick={loadModels}
-              className="text-red-400 ml-2"
+              className="text-danger ml-2"
             >
               Try Again
             </Button>
@@ -421,21 +421,21 @@ export default function ModelsPage() {
         {/* Loading State */}
         {loading && (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-cyan-500" />
-            <span className="text-slate-400 ml-3">Loading models...</span>
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            <span className="text-muted-foreground ml-3">Loading models...</span>
           </div>
         )}
         
         {/* Empty State */}
         {!loading && !error && models.length === 0 && (
-          <Card className="bg-slate-900/50 border-slate-800">
+          <Card className="bg-card/50 border-border/50">
             <CardContent className="flex flex-col items-center justify-center py-12">
-              <Brain className="w-16 h-16 text-slate-600 mb-4" />
-              <h3 className="text-xl font-semibold text-white mb-2">No Models Registered</h3>
-              <p className="text-slate-400 text-center mb-6">
+              <Brain className="w-16 h-16 text-muted-foreground mb-4" />
+              <h3 className="text-xl font-semibold text-foreground mb-2">No Models Registered</h3>
+              <p className="text-muted-foreground text-center mb-6">
                 Add your first ML model to start monitoring for drift and performance issues.
               </p>
-              <Button onClick={() => setIsRegisterOpen(true)} className="bg-cyan-500 hover:bg-cyan-600 text-slate-900">
+              <Button onClick={() => setIsRegisterOpen(true)} className="bg-primary hover:bg-primary/90 text-primary-foreground">
                 <Plus className="w-4 h-4 mr-2" />
                 Register Your First Model
               </Button>
@@ -447,16 +447,16 @@ export default function ModelsPage() {
         {!loading && !error && models.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {models.map((model) => (
-              <Card key={model.model_id} className="bg-slate-900/50 border-slate-800 hover:border-cyan-500/30 transition-all duration-300 group">
+              <Card key={model.model_id} className="bg-card/50 border-border/50 hover:border-primary/30 transition-all duration-300 group">
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-slate-800/50">
+                      <div className="p-2 rounded-lg bg-muted/50">
                         {getModelTypeIcon(model.model_type)}
                       </div>
                       <div>
-                        <CardTitle className="text-white text-lg">{model.name}</CardTitle>
-                        <CardDescription className="text-slate-500">
+                        <CardTitle className="text-foreground text-lg">{model.name}</CardTitle>
+                        <CardDescription className="text-muted-foreground">
                           v{model.version} • {model.framework}
                         </CardDescription>
                       </div>
@@ -468,20 +468,20 @@ export default function ModelsPage() {
                 </CardHeader>
                 <CardContent>
                   {model.description && (
-                    <p className="text-slate-400 text-sm mb-4">{model.description}</p>
+                    <p className="text-muted-foreground text-sm mb-4">{model.description}</p>
                   )}
                   
                   {/* Features */}
                   <div className="mb-4">
-                    <h4 className="text-xs font-semibold text-slate-500 uppercase mb-2">Features</h4>
+                    <h4 className="text-xs font-semibold text-muted-foreground uppercase mb-2">Features</h4>
                     <div className="flex flex-wrap gap-1">
                       {model.features.slice(0, 4).map((feature, idx) => (
-                        <Badge key={idx} variant="outline" className="text-xs border-slate-700 bg-slate-800/30">
+                        <Badge key={idx} variant="outline" className="text-xs border-border bg-muted/30">
                           {feature.name}
                         </Badge>
                       ))}
                       {model.features.length > 4 && (
-                        <Badge variant="outline" className="text-xs border-slate-700 bg-slate-800/30">
+                        <Badge variant="outline" className="text-xs border-border bg-muted/30">
                           +{model.features.length - 4} more
                         </Badge>
                       )}
@@ -491,10 +491,10 @@ export default function ModelsPage() {
                   {/* Classes */}
                   {model.classes.length > 0 && (
                     <div className="mb-4">
-                      <h4 className="text-xs font-semibold text-slate-500 uppercase mb-2">Classes</h4>
+                      <h4 className="text-xs font-semibold text-muted-foreground uppercase mb-2">Classes</h4>
                       <div className="flex flex-wrap gap-1">
                         {model.classes.map((cls, idx) => (
-                          <Badge key={idx} variant="outline" className="text-xs border-cyan-500/30 bg-cyan-500/10">
+                          <Badge key={idx} variant="outline" className="text-xs border-primary/30 bg-primary/10">
                             {cls}
                           </Badge>
                         ))}
@@ -503,8 +503,8 @@ export default function ModelsPage() {
                   )}
                   
                   {/* Stats */}
-                  <div className="flex items-center justify-between pt-3 border-t border-slate-800">
-                    <div className="flex items-center gap-4 text-sm text-slate-500">
+                  <div className="flex items-center justify-between pt-3 border-t border-border/50">
+                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <Activity className="w-4 h-4" />
                         {model.predictions_count} predictions
@@ -519,7 +519,7 @@ export default function ModelsPage() {
                       size="icon"
                       aria-label={`Delete model ${model.name}`}
                       onClick={() => handleDelete(model.model_id)}
-                      className="opacity-0 group-hover:opacity-100 transition-opacity min-w-[44px] min-h-[44px] flex items-center justify-center text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                      className="opacity-0 group-hover:opacity-100 transition-opacity min-w-[44px] min-h-[44px] flex items-center justify-center text-danger hover:text-danger hover:bg-danger/10"
                     >
                       <Trash2 className="w-4 h-4" />
                     </Button>
@@ -532,39 +532,39 @@ export default function ModelsPage() {
         
         {/* How it works */}
         <div className="mt-12">
-          <h2 className="text-xl font-semibold text-white mb-6">How to Add Your ML Model</h2>
+          <h2 className="text-xl font-semibold text-foreground mb-6">How to Add Your ML Model</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card className="bg-slate-900/30 border-slate-800">
+            <Card className="bg-card/30 border-border/50">
               <CardContent className="pt-6">
-                <div className="w-10 h-10 rounded-full bg-cyan-500/20 flex items-center justify-center mb-4">
-                  <span className="text-cyan-400 font-bold">1</span>
+                <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center mb-4">
+                  <span className="text-primary font-bold">1</span>
                 </div>
-                <h3 className="text-white font-semibold mb-2">Register Your Model</h3>
-                <p className="text-slate-400 text-sm">
+                <h3 className="text-foreground font-semibold mb-2">Register Your Model</h3>
+                <p className="text-muted-foreground text-sm">
                   Add your model details including name, version, features, and classes using the form above.
                 </p>
               </CardContent>
             </Card>
             
-            <Card className="bg-slate-900/30 border-slate-800">
+            <Card className="bg-card/30 border-border/50">
               <CardContent className="pt-6">
-                <div className="w-10 h-10 rounded-full bg-violet-500/20 flex items-center justify-center mb-4">
-                  <span className="text-violet-400 font-bold">2</span>
+                <div className="w-10 h-10 rounded-full bg-secondary/20 flex items-center justify-center mb-4">
+                  <span className="text-secondary font-bold">2</span>
                 </div>
-                <h3 className="text-white font-semibold mb-2">Send Predictions</h3>
-                <p className="text-slate-400 text-sm">
+                <h3 className="text-foreground font-semibold mb-2">Send Predictions</h3>
+                <p className="text-muted-foreground text-sm">
                   Call the /predict endpoint with your model's input features. The platform will track each prediction.
                 </p>
               </CardContent>
             </Card>
             
-            <Card className="bg-slate-900/30 border-slate-800">
+            <Card className="bg-card/30 border-border/50">
               <CardContent className="pt-6">
-                <div className="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center mb-4">
-                  <span className="text-emerald-400 font-bold">3</span>
+                <div className="w-10 h-10 rounded-full bg-success/20 flex items-center justify-center mb-4">
+                  <span className="text-success font-bold">3</span>
                 </div>
-                <h3 className="text-white font-semibold mb-2">Monitor & Detect Drift</h3>
-                <p className="text-slate-400 text-sm">
+                <h3 className="text-foreground font-semibold mb-2">Monitor & Detect Drift</h3>
+                <p className="text-muted-foreground text-sm">
                   View dashboards, check drift scores, and get alerts when your model's data distribution changes.
                 </p>
               </CardContent>

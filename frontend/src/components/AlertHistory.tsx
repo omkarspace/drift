@@ -79,27 +79,27 @@ function mapApiAlertToItem(alert: AlertResponse): AlertHistoryItem {
 const severityConfig = {
   critical: {
     icon: XCircle,
-    color: "text-red-500",
-    bgColor: "bg-red-50 dark:bg-red-950",
-    borderColor: "border-red-200 dark:border-red-800"
+    color: "text-danger",
+    bgColor: "bg-danger/10",
+    borderColor: "border-danger/30"
   },
   warning: {
     icon: AlertTriangle,
-    color: "text-amber-500",
-    bgColor: "bg-amber-50 dark:bg-amber-950",
-    borderColor: "border-amber-200 dark:border-amber-800"
+    color: "text-warning",
+    bgColor: "bg-warning/10",
+    borderColor: "border-warning/30"
   },
   info: {
     icon: Info,
-    color: "text-blue-500",
-    bgColor: "bg-blue-50 dark:bg-blue-950",
-    borderColor: "border-blue-200 dark:border-blue-800"
+    color: "text-info",
+    bgColor: "bg-info/10",
+    borderColor: "border-info/30"
   },
   success: {
     icon: CheckCircle,
-    color: "text-green-500",
-    bgColor: "bg-green-50 dark:bg-green-950",
-    borderColor: "border-green-200 dark:border-green-800"
+    color: "text-success",
+    bgColor: "bg-success/10",
+    borderColor: "border-success/30"
   }
 }
 
@@ -186,17 +186,17 @@ export function AlertHistory({ className }: AlertHistoryProps) {
   return (
     <div className={cn("flex h-full gap-4", className)}>
       {/* Alert List Panel */}
-      <div className="flex-1 flex flex-col bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+      <div className="flex-1 flex flex-col bg-card rounded-xl border border-border/50 overflow-hidden">
         {/* Header */}
-        <div className="p-4 border-b border-slate-200 dark:border-slate-800">
+        <div className="p-4 border-b border-border/50">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <Bell className="w-5 h-5 text-slate-600 dark:text-slate-400" />
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+              <Bell className="w-5 h-5 text-muted-foreground" />
+              <h2 className="text-lg font-semibold text-foreground">
                 Alert History
               </h2>
               {pendingCount > 0 && (
-                <span className="px-2 py-0.5 text-xs font-medium bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300 rounded-full">
+                <span className="px-2 py-0.5 text-xs font-medium bg-warning/10 text-warning rounded-full">
                   {pendingCount} pending
                 </span>
               )}
@@ -208,13 +208,15 @@ export function AlertHistory({ className }: AlertHistoryProps) {
 
           {/* Search */}
           <div className="relative mb-3">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <label htmlFor="alert-search" className="sr-only">Search alerts</label>
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <input
+              id="alert-search"
               type="text"
               placeholder="Search alerts..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full pl-9 pr-4 py-2 text-sm bg-muted/50 border border-border/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
             />
           </div>
 
@@ -223,7 +225,7 @@ export function AlertHistory({ className }: AlertHistoryProps) {
             <select
               value={severityFilter}
               onChange={(e) => setSeverityFilter(e.target.value)}
-              className="px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="px-3 py-1.5 text-xs bg-muted/50 border border-border/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
             >
               <option value="all">All Severity</option>
               <option value="critical">Critical</option>
@@ -235,7 +237,7 @@ export function AlertHistory({ className }: AlertHistoryProps) {
             <select
               value={modelFilter}
               onChange={(e) => setModelFilter(e.target.value)}
-              className="px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="px-3 py-1.5 text-xs bg-muted/50 border border-border/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
             >
               <option value="all">All Models</option>
               {uniqueModels.map(model => (
@@ -246,7 +248,7 @@ export function AlertHistory({ className }: AlertHistoryProps) {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
-              className="px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="px-3 py-1.5 text-xs bg-muted/50 border border-border/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
             >
               <option value="all">All Status</option>
               <option value="pending">Pending</option>
@@ -258,20 +260,20 @@ export function AlertHistory({ className }: AlertHistoryProps) {
         {/* Alert List */}
         <div className="flex-1 overflow-y-auto">
           {loading ? (
-            <div className="flex flex-col items-center justify-center h-full text-slate-500">
+            <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
               <Loader2 className="w-8 h-8 mb-2 animate-spin" />
               <p>Loading alerts...</p>
             </div>
           ) : error ? (
-            <div className="flex flex-col items-center justify-center h-full text-red-500 p-4">
+            <div className="flex flex-col items-center justify-center h-full text-danger p-4">
               <XCircle className="w-8 h-8 mb-2" />
               <p className="text-center">{error}</p>
-              <button onClick={fetchAlerts} className="mt-2 text-sm text-blue-500 hover:underline">
+              <button onClick={fetchAlerts} className="mt-2 text-sm text-primary hover:underline">
                 Retry
               </button>
             </div>
           ) : filteredAlerts.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full text-slate-500">
+            <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
               <Bell className="w-12 h-12 mb-2 opacity-50" />
               <p>No alerts found</p>
             </div>
@@ -286,9 +288,9 @@ export function AlertHistory({ className }: AlertHistoryProps) {
                     key={alert.id}
                     onClick={() => setSelectedAlert(alert)}
                     className={cn(
-                      "w-full p-4 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors",
-                      selectedAlert?.id === alert.id && "bg-blue-50 dark:bg-blue-950/50",
-                      !alert.acknowledged && "border-l-4 border-l-amber-500"
+                      "w-full p-4 text-left hover:bg-muted/30 transition-colors",
+                      selectedAlert?.id === alert.id && "bg-primary/5",
+                      !alert.acknowledged && "border-l-4 border-l-warning"
                     )}
                   >
                     <div className="flex items-start gap-3">
@@ -297,25 +299,25 @@ export function AlertHistory({ className }: AlertHistoryProps) {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2 mb-1">
-                          <h3 className={cn(
-                            "font-medium text-sm truncate",
-                            alert.acknowledged 
-                              ? "text-slate-600 dark:text-slate-400" 
-                              : "text-slate-900 dark:text-white"
-                          )}>
+                        <h3 className={cn(
+                          "font-medium text-sm truncate",
+                          alert.acknowledged 
+                            ? "text-muted-foreground" 
+                            : "text-foreground"
+                        )}>
                             {alert.title}
                           </h3>
                           <span className="text-xs text-slate-400 whitespace-nowrap">
                             {formatTimeAgo(alert.timestamp)}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate mb-2">
+                        <p className="text-xs text-muted-foreground truncate mb-2">
                           {alert.message}
                         </p>
                         <div className="flex items-center gap-3 text-xs">
-                          <span className="text-slate-400">{alert.modelName}</span>
+                          <span className="text-muted-foreground">{alert.modelName}</span>
                           {alert.acknowledged && (
-                            <span className="flex items-center gap-1 text-green-600 dark:text-green-400">
+                            <span className="flex items-center gap-1 text-success">
                               <CheckCircle className="w-3 h-3" />
                               Acknowledged
                             </span>
@@ -334,9 +336,9 @@ export function AlertHistory({ className }: AlertHistoryProps) {
 
       {/* Alert Detail Panel */}
       {selectedAlert && (
-        <div className="w-96 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col">
+        <div className="w-96 bg-card rounded-xl border border-border/50 overflow-hidden flex flex-col">
           {/* Detail Header */}
-          <div className={cn("p-4 border-b border-slate-200 dark:border-slate-800", severityConfig[selectedAlert.type].bgColor)}>
+          <div className={cn("p-4 border-b border-border/50", severityConfig[selectedAlert.type].bgColor)}>
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-2">
                 {(() => {
@@ -353,15 +355,15 @@ export function AlertHistory({ className }: AlertHistoryProps) {
               </div>
               <button
                 onClick={() => setSelectedAlert(null)}
-                className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded"
+                className="p-1 hover:bg-muted rounded"
               >
-                <XCircle className="w-4 h-4 text-slate-500" />
+                <XCircle className="w-4 h-4 text-muted-foreground" />
               </button>
             </div>
-            <h3 className="font-semibold text-slate-900 dark:text-white mt-2">
+            <h3 className="font-semibold text-foreground mt-2">
               {selectedAlert.title}
             </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+            <p className="text-sm text-muted-foreground mt-1">
               {selectedAlert.message}
             </p>
           </div>
@@ -370,73 +372,73 @@ export function AlertHistory({ className }: AlertHistoryProps) {
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
             {/* Time & Model Info */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
-                <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
+              <div className="p-3 bg-muted/30 rounded-lg">
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1">
                   <Clock className="w-3 h-3" />
                   Time
                 </div>
-                <p className="text-sm font-medium text-slate-900 dark:text-white">
+                <p className="text-sm font-medium text-foreground">
                   {formatTimeAgo(selectedAlert.timestamp)}
                 </p>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-muted-foreground">
                   {selectedAlert.timestamp.toLocaleString()}
                 </p>
               </div>
-              <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
-                <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
+              <div className="p-3 bg-muted/30 rounded-lg">
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1">
                   <Activity className="w-3 h-3" />
                   Model
                 </div>
-                <p className="text-sm font-medium text-slate-900 dark:text-white">
+                <p className="text-sm font-medium text-foreground">
                   {selectedAlert.modelName}
                 </p>
               </div>
             </div>
 
             {/* Metric Details */}
-            <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
-              <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-2">
+            <div className="p-3 bg-muted/30 rounded-lg">
+              <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2">
                 <BarChart3 className="w-3 h-3" />
                 Metric Details
               </div>
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-slate-500">Metric</span>
-                  <span className="font-medium text-slate-900 dark:text-white">{selectedAlert.metric}</span>
+                  <span className="text-muted-foreground">Metric</span>
+                  <span className="font-medium text-foreground">{selectedAlert.metric}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-slate-500">Value</span>
+                  <span className="text-muted-foreground">Value</span>
                   <span className={cn(
                     "font-medium",
                     selectedAlert.value > selectedAlert.threshold 
-                      ? "text-red-600" 
-                      : "text-green-600"
+                      ? "text-danger" 
+                      : "text-success"
                   )}>
                     {selectedAlert.value.toFixed(3)}
                   </span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-slate-500">Threshold</span>
-                  <span className="font-medium text-slate-900 dark:text-white">
+                  <span className="text-muted-foreground">Threshold</span>
+                  <span className="font-medium text-foreground">
                     {selectedAlert.threshold.toFixed(3)}
                   </span>
                 </div>
                 {/* Progress bar showing value vs threshold */}
                 <div className="mt-2">
-                  <div className="h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                  <div className="h-2 bg-muted rounded-full overflow-hidden">
                     <div 
                       className={cn(
                         "h-full rounded-full transition-all",
                         selectedAlert.value > selectedAlert.threshold 
-                          ? "bg-red-500" 
-                          : "bg-green-500"
+                          ? "bg-danger" 
+                          : "bg-success"
                       )}
                       style={{ 
                         width: `${Math.min((selectedAlert.value / (selectedAlert.threshold * 1.5)) * 100, 100)}%` 
                       }}
                     />
                   </div>
-                  <div className="flex justify-between text-xs text-slate-400 mt-1">
+                  <div className="flex justify-between text-xs text-muted-foreground mt-1">
                     <span>0</span>
                     <span>Threshold: {selectedAlert.threshold}</span>
                   </div>
@@ -446,25 +448,25 @@ export function AlertHistory({ className }: AlertHistoryProps) {
 
             {/* Drift Details (if available) */}
             {selectedAlert.driftScore && selectedAlert.topDriftingFeatures && (
-               <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
-                 <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-2">
-                   <TrendingUp className="w-3 h-3" />
-                   Drift Analysis
-                 </div>
-                 <div className="space-y-2">
-                   <div className="flex justify-between text-sm">
-                     <span className="text-slate-500">Overall Drift</span>
-                     <span className="font-medium text-red-600">
+                <div className="p-3 bg-muted/30 rounded-lg">
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2">
+                    <TrendingUp className="w-3 h-3" />
+                    Drift Analysis
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Overall Drift</span>
+                      <span className="font-medium text-danger">
                        {(selectedAlert.driftScore * 100).toFixed(1)}%
                      </span>
                    </div>
-                   <div>
-                     <span className="text-xs text-slate-500">Top Drifting Features</span>
-                     <div className="flex flex-wrap gap-1 mt-1">
-                       {selectedAlert.topDriftingFeatures.map((feature, idx) => (
-                         <span 
-                           key={idx}
-                           className="px-2 py-0.5 text-xs bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded"
+                    <div>
+                      <span className="text-xs text-muted-foreground">Top Drifting Features</span>
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {selectedAlert.topDriftingFeatures.map((feature, idx) => (
+                          <span 
+                            key={idx}
+                            className="px-2 py-0.5 text-xs bg-danger/10 text-danger rounded"
                          >
                            {feature}
                          </span>
@@ -477,19 +479,19 @@ export function AlertHistory({ className }: AlertHistoryProps) {
              
              {/* Drift Report Link */}
              {selectedAlert.driftReportUrl && (
-               <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
-                 <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-2">
-                   <Eye className="w-3 h-3" />
-                   Drift Report
-                 </div>
-                 <div className="space-y-2">
-                   <div className="flex justify-between text-sm">
-                     <span className="text-slate-500">Report URL</span>
-                     <a 
-                       href={selectedAlert.driftReportUrl}
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       className="font-medium text-blue-600 hover:underline"
+                <div className="p-3 bg-muted/30 rounded-lg">
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2">
+                    <Eye className="w-3 h-3" />
+                    Drift Report
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Report URL</span>
+                      <a 
+                        href={selectedAlert.driftReportUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-primary hover:underline"
                      >
                        View Detailed Report
                      </a>
@@ -500,13 +502,13 @@ export function AlertHistory({ className }: AlertHistoryProps) {
              
              {/* Remediation Outcome */}
              {selectedAlert.remediationOutcome && (
-               <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
-                 <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-2">
-                   <Activity className="w-3 h-3" />
-                   Remediation Outcome
-                 </div>
-                 <div className="space-y-2">
-                   <p className="text-sm text-slate-500">
+                <div className="p-3 bg-muted/30 rounded-lg">
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2">
+                    <Activity className="w-3 h-3" />
+                    Remediation Outcome
+                  </div>
+                  <div className="space-y-2">
+                    <p className="text-sm text-muted-foreground">
                      {selectedAlert.remediationOutcome}
                    </p>
                  </div>
@@ -515,24 +517,24 @@ export function AlertHistory({ className }: AlertHistoryProps) {
 
             {/* Acknowledgment Info */}
             {selectedAlert.acknowledged && (
-              <div className="p-3 bg-green-50 dark:bg-green-950 rounded-lg">
-                <div className="flex items-center gap-1.5 text-xs text-green-600 dark:text-green-400 mb-2">
+              <div className="p-3 bg-success/10 rounded-lg">
+                <div className="flex items-center gap-1.5 text-xs text-success mb-2">
                   <CheckCircle className="w-3 h-3" />
                   Acknowledged
                 </div>
                 <div className="space-y-1 text-sm">
-                  <p className="text-slate-600 dark:text-slate-300">
+                  <p className="text-muted-foreground">
                     By: <span className="font-medium">{selectedAlert.acknowledgedBy}</span>
                   </p>
                   {selectedAlert.acknowledgedAt && (
-                    <p className="text-slate-500 text-xs">
+                    <p className="text-muted-foreground text-xs">
                       {selectedAlert.acknowledgedAt.toLocaleString()}
                     </p>
                   )}
                   {selectedAlert.actionTaken && (
-                    <div className="mt-2 pt-2 border-t border-green-200 dark:border-green-800">
-                      <p className="text-xs text-green-600 dark:text-green-400">Action Taken:</p>
-                      <p className="text-sm text-slate-900 dark:text-white">
+                    <div className="mt-2 pt-2 border-t border-success/20">
+                      <p className="text-xs text-success">Action Taken:</p>
+                      <p className="text-sm text-foreground">
                         {selectedAlert.actionTaken}
                       </p>
                     </div>
@@ -543,25 +545,25 @@ export function AlertHistory({ className }: AlertHistoryProps) {
           </div>
 
           {/* Actions Footer */}
-          <div className="p-4 border-t border-slate-200 dark:border-slate-800">
+          <div className="p-4 border-t border-border/50">
             {!selectedAlert.acknowledged ? (
               <div className="space-y-2">
                 <button
                   onClick={() => acknowledgeAlert(selectedAlert.id, "Reviewed - no action needed")}
-                  className="w-full py-2 px-4 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-sm font-medium transition-colors"
+                  className="w-full py-2 px-4 bg-muted hover:bg-muted/80 text-foreground rounded-lg text-sm font-medium transition-colors"
                 >
                   Acknowledge
                 </button>
                 <button
                   onClick={() => acknowledgeAlert(selectedAlert.id, "Scheduled retraining")}
-                  className="w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2"
+                  className="w-full py-2 px-4 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2"
                 >
                   <RefreshCw className="w-4 h-4" />
                   Schedule Retraining
                 </button>
               </div>
             ) : (
-              <button className="w-full py-2 px-4 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2"
+              <button className="w-full py-2 px-4 bg-muted hover:bg-muted/80 text-foreground rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2"
               onClick={() => {
                 // Navigate to drift report
               }}

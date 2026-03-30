@@ -12,6 +12,7 @@ import {
   Loader2
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { Skeleton } from "@/components/ui/skeleton"
 import { api, SliceMetricResponse } from "@/lib/api"
 
 // Slice metric data from the backend
@@ -191,28 +192,24 @@ export function SliceDashboard({ className, timeRange = "24h" }: SliceDashboardP
 
   // Get status color
   const getStatusColor = (value: number | null, threshold: number = 0.7) => {
-    if (value === null) return "text-gray-500"
-    if (value >= threshold) return "text-green-500"
-    if (value >= threshold * 0.9) return "text-yellow-500"
-    return "text-red-500"
+    if (value === null) return "text-muted-foreground"
+    if (value >= threshold) return "text-success"
+    if (value >= threshold * 0.9) return "text-warning"
+    return "text-danger"
   }
 
   // Get status icon
   const getStatusIcon = (value: number | null, threshold: number = 0.7) => {
-    if (value === null) return <XCircle className="w-4 h-4 text-gray-500" />
-    if (value >= threshold) return <CheckCircle2 className="w-4 h-4 text-green-500" />
-    if (value >= threshold * 0.9) return <AlertCircle className="w-4 h-4 text-yellow-500" />
-    return <XCircle className="w-4 h-4 text-red-500" />
+    if (value === null) return <XCircle className="w-4 h-4 text-muted-foreground" />
+    if (value >= threshold) return <CheckCircle2 className="w-4 h-4 text-success" />
+    if (value >= threshold * 0.9) return <AlertCircle className="w-4 h-4 text-warning" />
+    return <XCircle className="w-4 h-4 text-danger" />
   }
 
   if (loading) {
     return (
       <div className={cn("flex items-center justify-center p-8", className)}>
-        <div
-          aria-label="Loading"
-          role="status"
-          style={{ height: 120, width: "60%", borderRadius: 8, background: "linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.2), rgba(255,255,255,0.06))", backgroundSize: "200% 100%", animation: "skeleton-loading 1.2s linear infinite" }}
-        />
+        <Skeleton height={120} width="60%" />
       </div>
     )
   }
@@ -248,14 +245,14 @@ export function SliceDashboard({ className, timeRange = "24h" }: SliceDashboardP
         
         if (breached) {
           return (
-            <div key={sliceName} className="bg-red-50 border border-red-200 rounded-lg p-4">
-              <div className="flex items-center gap-2 text-red-700">
+            <div key={sliceName} className="bg-danger/10 border border-danger/30 rounded-lg p-4">
+              <div className="flex items-center gap-2 text-danger">
                 <AlertCircle className="w-5 h-5" />
                 <span className="font-medium">
                   Fairness Alert: {sliceName}
                 </span>
               </div>
-              <p className="text-sm text-red-600 mt-1">
+              <p className="text-sm text-danger/80 mt-1">
                 TPR gap of {(gap * 100).toFixed(1)}% exceeds threshold of {(fairnessThreshold * 100).toFixed(0)}%
               </p>
             </div>
@@ -283,7 +280,7 @@ export function SliceDashboard({ className, timeRange = "24h" }: SliceDashboardP
                   return (
                     <span className={cn(
                       "flex items-center gap-1",
-                      isFairnessBreached(gap) ? "text-red-500" : "text-green-500"
+                      isFairnessBreached(gap) ? "text-danger" : "text-success"
                     )}>
                       {isFairnessBreached(gap) ? <AlertCircle className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
                       TPR Gap: {(gap * 100).toFixed(1)}%
@@ -340,10 +337,10 @@ export function SliceDashboard({ className, timeRange = "24h" }: SliceDashboardP
                       <td className={cn("px-4 py-3 font-medium", getStatusColor(slice.tpr, 0.85))}>
                         {slice.tpr !== null ? (slice.tpr * 100).toFixed(1) + '%' : '-'}
                       </td>
-                      <td className={cn("px-4 py-3", slice.fpr !== null && slice.fpr > 0.10 ? "text-red-500" : "text-green-500")}>
+                      <td className={cn("px-4 py-3", slice.fpr !== null && slice.fpr > 0.10 ? "text-danger" : "text-success")}>
                         {slice.fpr !== null ? (slice.fpr * 100).toFixed(1) + '%' : '-'}
                       </td>
-                      <td className={cn("px-4 py-3", slice.drift_score !== null && slice.drift_score > 0.20 ? "text-red-500" : slice.drift_score !== null && slice.drift_score > 0.10 ? "text-yellow-500" : "text-green-500")}>
+                      <td className={cn("px-4 py-3", slice.drift_score !== null && slice.drift_score > 0.20 ? "text-danger" : slice.drift_score !== null && slice.drift_score > 0.10 ? "text-warning" : "text-success")}>
                         {slice.drift_score !== null ? (slice.drift_score * 100).toFixed(1) + '%' : '-'}
                       </td>
                     </tr>
@@ -371,7 +368,7 @@ export function SliceDashboard({ className, timeRange = "24h" }: SliceDashboardP
             </div>
             <div className="bg-muted/30 rounded p-3">
               <div className="text-sm text-muted-foreground">TPR</div>
-              <div className="text-2xl font-bold text-green-600">
+              <div className="text-2xl font-bold text-success">
                 {((sliceData.find(s => s.slice_value === selectedSlice)?.tpr || 0) * 100).toFixed(1)}%
               </div>
             </div>

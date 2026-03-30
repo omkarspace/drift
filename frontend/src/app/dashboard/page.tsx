@@ -1,27 +1,11 @@
 "use client"
 
-import { useEffect, useState, Suspense, useRef } from "react"
+import { useEffect, useState, Suspense, useRef, lazy } from "react"
 import { Activity, Brain, Clock, Database, Gauge, TrendingUp, Loader2, Bell, Settings, RefreshCw, Server, AlertTriangle, History } from "lucide-react"
-type Msg = { role: "user" | "ai"; text: string; id: string };
-function generateAiResponse(userInput: string, history: Msg[]): string {
-  const t = userInput.toLowerCase().trim();
-  if (!t) return "How can I assist you today?";
-  if (t.includes("hello") || t.includes("hi")) {
-    return "Hello! I’m Drift AI assistant. I can help explain drift detection, AI insights, and recommended actions.";
-  }
-  if (t.includes("drift")) {
-    return "Drift detection identifies distribution changes in data and model behavior. You can set thresholds and alerts.";
-  }
-  if (t.includes("dashboard") || t.includes("insight") ) {
-    return "From the dashboard you can view AI insights, prompts, and suggested actions.";
-  }
-  const lastUser = history.filter((m) => m.role === "user").slice(-1)[0]?.text ?? "data";
-  return `In short: ${userInput}. Context: ${lastUser}. Want a step-by-step example?`;
-}
 
 import { MetricCard } from "@/components/MetricCard"
 import { DriftChart } from "@/components/DriftChart"
-import { SliceDashboard } from "@/components/SliceDashboard"
+import { Skeleton } from "@/components/ui/skeleton"
 import { AlertDrillDown } from "@/components/AlertDrillDown"
 import { PredictionPlayground } from "@/components/PredictionPlayground"
 import { ConfusionMatrix } from "@/components/ConfusionMatrix"
@@ -34,13 +18,16 @@ import { AlertHistory } from "@/components/AlertHistory"
 import { MultiModelSelector, ModelStats } from "@/components/MultiModelSelector"
 import { PredictionTester } from "@/components/PredictionTester"
 import { AIAssistant } from "@/components/AIAssistant"
-import { CustomMetricsPanel } from "@/components/CustomMetricsPanel"
-import { ABTestDashboard } from "@/components/ABTestDashboard"
-import { PredictionDistribution } from "@/components/PredictionDistribution"
-import { FeatureAttributionChart } from "@/components/FeatureAttributionChart"
+import { DashboardTOC } from "@/components/DashboardTOC"
 import { useAuth } from "@/lib/auth-context"
 import { api, ModelInfoResponse } from "@/lib/api"
 import { useModelMetrics, useDriftDetection, useAlerts } from "@/lib/query-provider"
+
+const SliceDashboard = lazy(() => import("@/components/SliceDashboard").then(m => ({ default: m.SliceDashboard })))
+const CustomMetricsPanel = lazy(() => import("@/components/CustomMetricsPanel").then(m => ({ default: m.CustomMetricsPanel })))
+const ABTestDashboard = lazy(() => import("@/components/ABTestDashboard").then(m => ({ default: m.ABTestDashboard })))
+const PredictionDistribution = lazy(() => import("@/components/PredictionDistribution").then(m => ({ default: m.PredictionDistribution })))
+const FeatureAttributionChart = lazy(() => import("@/components/FeatureAttributionChart").then(m => ({ default: m.FeatureAttributionChart })))
 
 export default function DashboardPage() {
   const { backendHealth } = useAuth()
@@ -212,124 +199,140 @@ export default function DashboardPage() {
       </header>
 
       <main className="container mx-auto px-4 py-6">
+        <DashboardTOC />
+
         {/* Key Metrics */}
-        <section className="mb-8">
+        <section id="key-metrics" className="mb-8">
           <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
             <Gauge className="h-5 w-5" />
             Key Metrics
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <MetricCard
-              title="Data Drift"
-              value={metrics.dataDrift}
-              description="Overall data drift from reference"
-              thresholds={{ warning: 0.3, critical: 0.6 }}
-              isLoading={metricsLoading}
-            />
-            <MetricCard
-              title="Prediction Drift"
-              value={metrics.predictionDrift}
-              description="Drift in prediction distribution"
-              thresholds={{ warning: 0.3, critical: 0.6 }}
-              isLoading={metricsLoading}
-            />
-            <MetricCard
-              title="Model Accuracy"
-              value={metrics.accuracy}
-              description="Rolling accuracy (requires feedback)"
-              thresholds={{ warning: 0.7, critical: 0.85 }}
-              isLoading={metricsLoading}
-            />
-            <MetricCard
-              title="Data Quality"
-              value={metrics.dataQuality}
-              description="Missing values ratio"
-              thresholds={{ warning: 0.9, critical: 0.98 }}
-              inverse
-              isLoading={metricsLoading}
-            />
+            <div className="animate-observatory-reveal delay-100">
+              <MetricCard
+                title="Data Drift"
+                value={metrics.dataDrift}
+                description="Overall data drift from reference"
+                thresholds={{ warning: 0.3, critical: 0.6 }}
+                isLoading={metricsLoading}
+              />
+            </div>
+            <div className="animate-observatory-reveal delay-200">
+              <MetricCard
+                title="Prediction Drift"
+                value={metrics.predictionDrift}
+                description="Drift in prediction distribution"
+                thresholds={{ warning: 0.3, critical: 0.6 }}
+                isLoading={metricsLoading}
+              />
+            </div>
+            <div className="animate-observatory-reveal delay-300">
+              <MetricCard
+                title="Model Accuracy"
+                value={metrics.accuracy}
+                description="Rolling accuracy (requires feedback)"
+                thresholds={{ warning: 0.7, critical: 0.85 }}
+                isLoading={metricsLoading}
+              />
+            </div>
+            <div className="animate-observatory-reveal delay-400">
+              <MetricCard
+                title="Data Quality"
+                value={metrics.dataQuality}
+                description="Missing values ratio"
+                thresholds={{ warning: 0.9, critical: 0.98 }}
+                inverse
+                isLoading={metricsLoading}
+              />
+            </div>
           </div>
         </section>
 
          {/* Model Performance */}
-         <section className="mb-8">
+         <section id="model-performance" className="mb-8">
            <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
              <TrendingUp className="h-5 w-5" />
              Model Performance
            </h2>
            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-             <MetricCard
-               title="Precision"
-               value={metrics.precision}
-               description="Model precision score"
-               thresholds={{ warning: 0.6, critical: 0.8 }}
-               isLoading={metricsLoading}
-             />
-             <MetricCard
-               title="Recall"
-               value={metrics.recall}
-               description="Model recall score"
-               thresholds={{ warning: 0.6, critical: 0.8 }}
-               isLoading={metricsLoading}
-             />
-             <MetricCard
-               title="F1 Score"
-               value={metrics.f1}
-               description="Harmonic mean of precision and recall"
-               thresholds={{ warning: 0.6, critical: 0.8 }}
-               isLoading={metricsLoading}
-             />
+             <div className="animate-observatory-reveal delay-100">
+               <MetricCard
+                 title="Precision"
+                 value={metrics.precision}
+                 description="Model precision score"
+                 thresholds={{ warning: 0.6, critical: 0.8 }}
+                 isLoading={metricsLoading}
+               />
+             </div>
+             <div className="animate-observatory-reveal delay-200">
+               <MetricCard
+                 title="Recall"
+                 value={metrics.recall}
+                 description="Model recall score"
+                 thresholds={{ warning: 0.6, critical: 0.8 }}
+                 isLoading={metricsLoading}
+               />
+             </div>
+             <div className="animate-observatory-reveal delay-300">
+               <MetricCard
+                 title="F1 Score"
+                 value={metrics.f1}
+                 description="Harmonic mean of precision and recall"
+                 thresholds={{ warning: 0.6, critical: 0.8 }}
+                 isLoading={metricsLoading}
+               />
+             </div>
            </div>
          </section>
          
-         {/* Confusion Matrix */}
-         <section className="mb-8">
+         <section id="confusion-matrix" className="mb-8">
            <ConfusionMatrix title="Classification Confusion Matrix" modelId={selectedModel} />
          </section>
 
-        {/* Slice & Fairness Monitoring */}
-        <section className="mb-8">
-          <SliceDashboard timeRange={timeRange} />
+        <section id="slice-fairness" className="mb-8">
+          <Suspense fallback={<Skeleton height={200} />}>
+            <SliceDashboard timeRange={timeRange} />
+          </Suspense>
         </section>
 
-        {/* Alert Drill-Down */}
-        <section className="mb-8">
+        <section id="alert-drilldown" className="mb-8">
           <AlertDrillDown />
         </section>
 
-        {/* Prediction Playground */}
-        <section className="mb-8">
+        <section id="prediction-playground" className="mb-8">
           <PredictionPlayground 
             modelFeatures={modelInfo?.input_features || ['sepal_length', 'sepal_width', 'petal_length', 'petal_width']}
           />
         </section>
-             {/* AI Assistant (Live Chat) - modular component */}
-             <section className="mb-8">
-               <AIAssistant />
-             </section>
-
-        {/* Prediction Distribution */}
-        <section className="mb-8">
-          <PredictionDistribution />
+        <section id="ai-assistant" className="mb-8">
+          <AIAssistant />
         </section>
 
-        {/* Feature Attribution Drift */}
-        <section className="mb-8">
-          <FeatureAttributionChart />
+        <section id="prediction-distribution" className="mb-8">
+          <Suspense fallback={<Skeleton height={200} />}>
+            <PredictionDistribution />
+          </Suspense>
         </section>
 
-        {/* A/B Testing */}
-        <section className="mb-8">
-          <ABTestDashboard />
+        <section id="feature-attribution" className="mb-8">
+          <Suspense fallback={<Skeleton height={200} />}>
+            <FeatureAttributionChart />
+          </Suspense>
         </section>
 
-        {/* Custom Metrics */}
-        <section className="mb-8">
-          <CustomMetricsPanel />
+        <section id="ab-testing" className="mb-8">
+          <Suspense fallback={<Skeleton height={200} />}>
+            <ABTestDashboard />
+          </Suspense>
         </section>
 
-        {/* Feature Drift Analysis */}
-        <section className="mb-8">
+        <section id="custom-metrics" className="mb-8">
+          <Suspense fallback={<Skeleton height={200} />}>
+            <CustomMetricsPanel />
+          </Suspense>
+        </section>
+
+        <section id="feature-drift" className="mb-8">
           <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
             <Activity className="h-5 w-5" />
             Feature Drift Analysis
@@ -362,8 +365,7 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* API Performance */}
-        <section className="mb-8">
+        <section id="api-performance" className="mb-8">
           <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
             <Clock className="h-5 w-5" />
             API Performance
@@ -382,8 +384,7 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* Model Info */}
-        <section className="mb-8">
+        <section id="model-info" className="mb-8">
           <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
             <Database className="h-5 w-5" />
             Model Information
@@ -410,8 +411,7 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        {/* Prediction Tester */}
-        <section className="mb-8">
+        <section id="prediction-tester" className="mb-8">
           <PredictionTester 
             modelFeatures={modelInfo?.input_features || ['sepal_length', 'sepal_width', 'petal_length', 'petal_width']}
             modelClasses={modelInfo?.output_classes || ['setosa', 'versicolor', 'virginica']}
@@ -422,11 +422,11 @@ export default function DashboardPage() {
       {/* Alert History Panel */}
       {alertHistoryOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="w-full max-w-6xl h-[80vh] bg-white dark:bg-slate-950 rounded-2xl shadow-xl overflow-hidden">
+          <div className="w-full max-w-6xl h-[80vh] bg-card rounded-2xl shadow-xl overflow-hidden">
             <AlertHistory />
             <button
               onClick={() => setAlertHistoryOpen(false)}
-              className="absolute top-4 right-4 p-2 bg-white dark:bg-slate-800 rounded-full shadow-lg hover:bg-slate-100 dark:hover:bg-slate-700"
+              className="absolute top-4 right-4 p-2 bg-card rounded-full shadow-lg hover:bg-muted transition-colors"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
             </button>
