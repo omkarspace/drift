@@ -3,6 +3,7 @@ Security Module - JWT Authentication, API Key Management, and Security Utilities
 """
 
 import os
+import logging
 import hashlib
 import secrets
 import json
@@ -15,6 +16,8 @@ from fastapi import HTTPException, status, Depends, Request
 from fastapi.security import APIKeyHeader, HTTPBearer, HTTPAuthorizationCredentials
 from jose import JWTError, jwt
 from passlib.context import CryptContext
+
+logger = logging.getLogger(__name__)
 
 # Try to import optional dependencies
 try:

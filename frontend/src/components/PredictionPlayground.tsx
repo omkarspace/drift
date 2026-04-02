@@ -1,4 +1,4 @@
-"use client"
+  "use client"
 
 import { useEffect, useState, useRef } from "react"
 import { 
@@ -15,6 +15,8 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { api } from "@/lib/api"
+import { DRIFT_THRESHOLDS, IRIS_CLASSES, IRIS_SAMPLE_VALUES } from "@/lib/constants"
+import type { FeatureDrift as SampleFeatureDrift } from "@/fixtures/sample-predictions"
 
 interface FeatureDrift {
   feature_name: string
@@ -43,7 +45,6 @@ interface DriftAnalysis {
    recommendation: string
  }
 
-// Helper function to deeply compare two arrays of strings
 const isDeepEqual = (arr1: string[], arr2: string[]): boolean => {
    if (arr1.length !== arr2.length) return false
    const sorted1 = [...arr1].sort()
@@ -52,62 +53,6 @@ const isDeepEqual = (arr1: string[], arr2: string[]): boolean => {
      if (sorted1[i] !== sorted2[i]) return false
    }
    return true
- }
-
-// Sample prediction result
-const samplePrediction: PredictionResult = {
-   prediction: 1,
-   prediction_class: "versicolor",
-   probabilities: [0.02, 0.85, 0.13],
-   confidence: 0.85,
-   model_version: "1.0.0",
-   request_id: "pred-" + Math.random().toString(36).substr(2, 9),
-   timestamp: new Date().toISOString()
- }
-
-// Sample drift analysis
-const sampleDriftAnalysis: DriftAnalysis = {
-   overall_drift: 0.38,
-   feature_drift: [
-     {
-       feature_name: "sepal_length",
-       drift_score: 0.12,
-       drift_method: "KL-Divergence",
-       reference_mean: 5.84,
-       current_mean: 5.92,
-       reference_std: 0.83,
-       current_std: 0.87
-     },
-     {
-       feature_name: "sepal_width",
-       drift_score: 0.08,
-       drift_method: "KL-Divergence",
-       reference_mean: 3.05,
-       current_mean: 3.02,
-       reference_std: 0.43,
-       current_std: 0.45
-     },
-     {
-       feature_name: "petal_length",
-       drift_score: 0.45,
-       drift_method: "Wasserstein",
-       reference_mean: 3.76,
-       current_mean: 4.21,
-       reference_std: 1.76,
-       current_std: 1.89
-     },
-     {
-       feature_name: "petal_width",
-       drift_score: 0.52,
-       drift_method: "Wasserstein",
-       reference_mean: 1.20,
-       current_mean: 1.42,
-       reference_std: 0.76,
-       current_std: 0.82
-     }
-   ],
-   drifted_features: ["petal_length", "petal_width"],
-   recommendation: "Model retraining recommended. Significant drift detected in petal features."
  }
 
 interface PredictionPlaygroundProps {
@@ -164,7 +109,7 @@ export function PredictionPlayground({
       const featureArray = modelFeatures.map(f => featureValues[f] || 0)
       const result = await api.predict(featureArray)
       
-      const classes = ['setosa', 'versicolor', 'virginica']
+      const classes = [...IRIS_CLASSES]
       setPrediction({
         prediction: result.prediction,
         prediction_class: classes[result.prediction] || `class_${result.prediction}`,
@@ -183,14 +128,14 @@ export function PredictionPlayground({
   }
 
   const getDriftColor = (score: number) => {
-    if (score < 0.15) return "text-success"
-    if (score < 0.30) return "text-warning"
+    if (score < DRIFT_THRESHOLDS.HEALTHY) return "text-success"
+    if (score < DRIFT_THRESHOLDS.WARNING) return "text-warning"
     return "text-danger"
   }
 
   const getDriftBg = (score: number) => {
-    if (score < 0.15) return "bg-success/10 border-success/30"
-    if (score < 0.30) return "bg-warning/10 border-warning/30"
+    if (score < DRIFT_THRESHOLDS.HEALTHY) return "bg-success/10 border-success/30"
+    if (score < DRIFT_THRESHOLDS.WARNING) return "bg-warning/10 border-warning/30"
     return "bg-danger/10 border-danger/30"
   }
 
@@ -232,27 +177,21 @@ export function PredictionPlayground({
         <div className="flex flex-wrap gap-2">
           <span className="text-sm text-muted-foreground">Quick values:</span>
           <button
-            onClick={() => setFeatureValues({
-              sepal_length: 5.1, sepal_width: 3.5, petal_length: 1.4, petal_width: 0.2
-            })}
+            onClick={() => setFeatureValues(IRIS_SAMPLE_VALUES.setosa)}
             aria-label="Set test values for Setosa class"
             className="text-xs px-3 py-2 min-h-[44px] bg-muted rounded hover:bg-muted/80 transition-colors"
           >
             Setosa (0)
           </button>
           <button
-            onClick={() => setFeatureValues({
-              sepal_length: 6.0, sepal_width: 2.7, petal_length: 5.1, petal_width: 1.6
-            })}
+            onClick={() => setFeatureValues(IRIS_SAMPLE_VALUES.versicolor)}
             aria-label="Set test values for Versicolor class"
             className="text-xs px-3 py-2 min-h-[44px] bg-muted rounded hover:bg-muted/80 transition-colors"
           >
             Versicolor (1)
           </button>
           <button
-            onClick={() => setFeatureValues({
-              sepal_length: 6.5, sepal_width: 3.0, petal_length: 5.5, petal_width: 1.8
-            })}
+            onClick={() => setFeatureValues(IRIS_SAMPLE_VALUES.virginica)}
             aria-label="Set test values for Virginica class"
             className="text-xs px-3 py-2 min-h-[44px] bg-muted rounded hover:bg-muted/80 transition-colors"
           >
@@ -313,7 +252,7 @@ export function PredictionPlayground({
           {/* Probabilities */}
           <div className="space-y-2">
             <label className="text-sm text-muted-foreground">Class Probabilities</label>
-            {['setosa', 'versicolor', 'virginica'].map((cls, idx) => (
+            {IRIS_CLASSES.map((cls, idx) => (
               <div key={cls} className="flex items-center gap-2">
                 <span className="w-24 text-sm capitalize">{cls}</span>
                 <div className="flex-1 h-4 bg-muted rounded-full overflow-hidden">

@@ -1,20 +1,18 @@
 "use client"
 
 import { useState } from "react"
-import { 
-  Bell, 
-  Settings, 
-  Trash2, 
-  Plus, 
-  AlertTriangle, 
-  TrendingDown,
-  Activity,
+import {
+  Bell,
+  Settings,
+  Trash2,
+  Plus,
   X,
   Check,
   Menu
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { CustomAlertRuleBuilder } from "./CustomAlertRuleBuilder"
+import { sampleAlertRules } from "@/fixtures/sample-alerts"
 
 export interface AlertRule {
   id: string
@@ -25,80 +23,10 @@ export interface AlertRule {
   severity: "info" | "warning" | "critical"
   enabled: boolean
   channels: ("slack" | "email" | "webhook")[]
-  // Enhanced fields for better UX
   description?: string
   metricLabel?: string
   conditionLabel?: string
 }
-
-// Sample alert rules for demonstration
-  const sampleAlertRules: AlertRule[] = [
-    {
-      id: "1",
-      name: "High Data Drift",
-      description: "Triggers when data drift exceeds acceptable threshold",
-      metric: "model_data_drift",
-      metricLabel: "Data Drift Score",
-      condition: "gt",
-      threshold: 0.3,
-      severity: "warning",
-      enabled: true,
-      channels: ["slack", "email"],
-      conditionLabel: "Data Drift Score > 0.3"
-    },
-    {
-      id: "2",
-      name: "Critical Data Drift",
-      description: "Triggers when data drift reaches critical levels requiring immediate attention",
-      metric: "model_data_drift",
-      metricLabel: "Data Drift Score",
-      condition: "gt",
-      threshold: 0.6,
-      severity: "critical",
-      enabled: true,
-      channels: ["slack", "email", "webhook"],
-      conditionLabel: "Data Drift Score > 0.6"
-    },
-    {
-      id: "3",
-      name: "Low Accuracy",
-      description: "Triggers when model accuracy falls below acceptable threshold",
-      metric: "model_accuracy",
-      metricLabel: "Model Accuracy",
-      condition: "lt",
-      threshold: 0.7,
-      severity: "critical",
-      enabled: true,
-      channels: ["slack", "email"],
-      conditionLabel: "Model Accuracy < 0.7"
-    },
-    {
-      id: "4",
-      name: "Low Precision",
-      description: "Triggers when model precision falls below acceptable threshold",
-      metric: "model_precision",
-      metricLabel: "Model Precision",
-      condition: "lt",
-      threshold: 0.6,
-      severity: "warning",
-      enabled: false,
-      channels: ["slack"],
-      conditionLabel: "Model Precision < 0.6"
-    },
-    {
-      id: "5",
-      name: "High Latency",
-      description: "Triggers when API response time exceeds acceptable threshold",
-      metric: "model_request_latency_seconds",
-      metricLabel: "Request Latency (seconds)",
-      condition: "gt",
-      threshold: 1.0,
-      severity: "warning",
-      enabled: true,
-      channels: ["webhook"],
-      conditionLabel: "Request Latency > 1.0s"
-    },
-  ]
 
 interface AlertsConfigProps {
   isOpen: boolean

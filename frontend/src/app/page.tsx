@@ -25,7 +25,7 @@ import {
   ExternalLink,
   ChevronRight
 } from "lucide-react"
-import { PredictionPlayground } from "@/components/PredictionPlayground"
+import { PredictionPlayground } from "@/components/predictions/PredictionPlayground"
 import { MacBookFrame } from "@/components/ui/device-frame"
 
 const trustedByLogos = [

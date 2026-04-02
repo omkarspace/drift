@@ -3,31 +3,31 @@
 import { useEffect, useState, Suspense, useRef, lazy } from "react"
 import { Activity, Brain, Clock, Database, Gauge, TrendingUp, Loader2, Bell, Settings, RefreshCw, Server, AlertTriangle, History } from "lucide-react"
 
-import { MetricCard } from "@/components/MetricCard"
-import { DriftChart } from "@/components/DriftChart"
+import { MetricCard } from "@/components/dashboard/MetricCard"
+import { DriftChart } from "@/components/charts/DriftChart"
 import { Skeleton } from "@/components/ui/skeleton"
-import { AlertDrillDown } from "@/components/AlertDrillDown"
-import { PredictionPlayground } from "@/components/PredictionPlayground"
-import { ConfusionMatrix } from "@/components/ConfusionMatrix"
+import { AlertDrillDown } from "@/components/alerts/AlertDrillDown"
+import { PredictionPlayground } from "@/components/predictions/PredictionPlayground"
+import { ConfusionMatrix } from "@/components/charts/ConfusionMatrix"
 import { getMetricValue, METRICS } from "@/lib/prometheus"
 import { ErrorBoundary } from "@/components/ErrorBoundary"
 import { TimeRangeSelector, TimeRange } from "@/components/TimeRangeSelector"
 import { DataExport, sampleExportData } from "@/components/DataExport"
-import { AlertsConfig } from "@/components/AlertsConfig"
-import { AlertHistory } from "@/components/AlertHistory"
-import { MultiModelSelector, ModelStats } from "@/components/MultiModelSelector"
-import { PredictionTester } from "@/components/PredictionTester"
+import { AlertsConfig } from "@/components/alerts/AlertsConfig"
+import { AlertHistory } from "@/components/alerts/AlertHistory"
+import { MultiModelSelector, ModelStats } from "@/components/models/MultiModelSelector"
+import { PredictionTester } from "@/components/predictions/PredictionTester"
 import { AIAssistant } from "@/components/AIAssistant"
-import { DashboardTOC } from "@/components/DashboardTOC"
+import { DashboardTOC } from "@/components/dashboard/DashboardTOC"
 import { useAuth } from "@/lib/auth-context"
 import { api, ModelInfoResponse } from "@/lib/api"
 import { useModelMetrics, useDriftDetection, useAlerts } from "@/lib/query-provider"
 
-const SliceDashboard = lazy(() => import("@/components/SliceDashboard").then(m => ({ default: m.SliceDashboard })))
-const CustomMetricsPanel = lazy(() => import("@/components/CustomMetricsPanel").then(m => ({ default: m.CustomMetricsPanel })))
-const ABTestDashboard = lazy(() => import("@/components/ABTestDashboard").then(m => ({ default: m.ABTestDashboard })))
-const PredictionDistribution = lazy(() => import("@/components/PredictionDistribution").then(m => ({ default: m.PredictionDistribution })))
-const FeatureAttributionChart = lazy(() => import("@/components/FeatureAttributionChart").then(m => ({ default: m.FeatureAttributionChart })))
+const SliceDashboard = lazy(() => import("@/components/dashboard/SliceDashboard").then(m => ({ default: m.SliceDashboard })))
+const CustomMetricsPanel = lazy(() => import("@/components/dashboard/CustomMetricsPanel").then(m => ({ default: m.CustomMetricsPanel })))
+const ABTestDashboard = lazy(() => import("@/components/models/ABTestDashboard").then(m => ({ default: m.ABTestDashboard })))
+const PredictionDistribution = lazy(() => import("@/components/predictions/PredictionDistribution").then(m => ({ default: m.PredictionDistribution })))
+const FeatureAttributionChart = lazy(() => import("@/components/charts/FeatureAttributionChart").then(m => ({ default: m.FeatureAttributionChart })))
 
 export default function DashboardPage() {
   const { backendHealth } = useAuth()

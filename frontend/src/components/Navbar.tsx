@@ -6,7 +6,7 @@ import { Brain, Github, Menu, X, ChevronDown, ChevronRight, Sun, Moon, Monitor, 
 import { useState } from "react"
 import { cn } from "@/lib/utils"
 import { useTheme } from "./ThemeProvider"
-import { NotificationCenter } from "./NotificationCenter"
+import { NotificationCenter } from "./alerts/NotificationCenter"
 import { useAuth } from "@/lib/auth-context"
 
 const navigation = [

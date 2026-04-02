@@ -1,334 +1,63 @@
 /**
  * Backend API Client for ML Model Monitoring
  * Integrates frontend with FastAPI backend
+ *
+ * Types are imported from @/types/api to avoid duplication.
  */
+
+import type {
+  LoginRequest,
+  TokenResponse,
+  UserInfo,
+  APIKeyResponse,
+  HealthResponse,
+  ModelInfoResponse,
+  ModelRegisterRequest,
+  ModelRegisterResponse,
+  ModelListResponse,
+  PredictionResponse,
+  SliceMetricResponse,
+  AlertResponse,
+  AlertRuleResponse,
+  AlertRuleCreateRequest,
+  CustomMetricResponse,
+  CustomMetricCreateRequest,
+  CustomMetricEvaluation,
+  ABExperimentResponse,
+  ABExperimentCreateRequest,
+  ABResultsResponse,
+  PredictionDistributionResponse,
+  FeatureAttributionResponse,
+} from '@/types/api';
+
+export type {
+  LoginRequest,
+  TokenResponse,
+  UserInfo,
+  APIKeyResponse,
+  HealthResponse,
+  ModelInfoResponse,
+  ModelRegisterRequest,
+  ModelRegisterResponse,
+  ModelListResponse,
+  PredictionResponse,
+  SliceMetricResponse,
+  AlertResponse,
+  AlertRuleResponse,
+  AlertRuleCreateRequest,
+  CustomMetricResponse,
+  CustomMetricCreateRequest,
+  CustomMetricEvaluation,
+  ABExperimentResponse,
+  ABExperimentCreateRequest,
+  ABResultsResponse,
+  PredictionDistributionResponse,
+  FeatureAttributionResponse,
+} from '@/types/api';
 
 const API_BASE_URL = typeof window !== 'undefined'
   ? (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000')
   : 'http://localhost:8000';
-
-// ========================
-// Types
-// ========================
-
-export interface LoginRequest {
-  username: string;
-  password: string;
-}
-
-export interface TokenResponse {
-  access_token: string;
-  refresh_token: string;
-  token_type: string;
-  expires_in: number;
-}
-
-export interface UserInfo {
-  user_id: string;
-  username: string;
-  email?: string;
-  is_active: boolean;
-  created_at: string;
-}
-
-export interface APIKeyResponse {
-  id: string;
-  name: string;
-  key_prefix: string;
-  created_at: string;
-  expires_at?: string;
-  last_used_at?: string;
-}
-
-export interface APIKeyCreateRequest {
-  name: string;
-  expires_in_days?: number;
-}
-
-export interface HealthResponse {
-  status: string;
-  version: string;
-  timestamp: string;
-  services: {
-    database: string;
-    cache: string;
-    model: string;
-  };
-}
-
-export interface ModelInfoResponse {
-  name: string;
-  version: string;
-  description: string;
-  input_features: string[];
-  output_classes: string[];
-  metrics: {
-    accuracy?: number;
-    precision?: number;
-    recall?: number;
-    f1?: number;
-  };
-}
-
-export interface ModelRegisterRequest {
-  name: string;
-  version: string;
-  model_type: string;
-  framework: string;
-  description?: string;
-  features: Array<{ name: string; description: string }>;
-  classes?: string[];
-  metrics?: Record<string, number>;
-  // Hugging Face specific fields
-  hf_repo_id?: string;
-  hf_token?: string;
-}
-
-export interface ModelRegisterResponse {
-  model_id: string;
-  name: string;
-  version: string;
-  status: string;
-  message: string;
-}
-
-export interface ModelListResponse {
-  models: Array<{
-    model_id: string;
-    name: string;
-    version: string;
-    model_type: string;
-    framework: string;
-    description: string;
-    features: Array<{ name: string; description: string }>;
-    classes: string[];
-    metrics: Record<string, number>;
-    registered_at: string;
-    status: string;
-    predictions_count: number;
-  }>;
-  total: number;
-}
-
-export interface PredictionRequest {
-  features: number[];
-  model_id?: string;
-}
-
-export interface PredictionResponse {
-  prediction: number;
-  prediction_class: string;
-  probabilities: number[];
-  model_version: string;
-  request_id: string;
-  timestamp: string;
-}
-
-export interface FeedbackRequest {
-  request_id: string;
-  actual: number;
-  comment?: string;
-}
-
-export interface DriftReport {
-  data_drift: number;
-  prediction_drift: number;
-  feature_drift: Record<string, number>;
-  timestamp: string;
-}
-
-export interface SliceMetricResponse {
-  slice_name: string;
-  slice_value: string;
-  model_version: string;
-  sample_size: number;
-  accuracy: number | null;
-  precision: number | null;
-  recall: number | null;
-  f1: number | null;
-  tpr: number | null;
-  fpr: number | null;
-  drift_score: number | null;
-  calculated_at: string | null;
-}
-
-export interface AlertResponse {
-  id: number;
-  alert_name: string;
-  severity: string;
-  message: string;
-  metric_name: string | null;
-  metric_value: number | null;
-  threshold: number | null;
-  status: string;
-  fired_at: string;
-  acknowledged_at: string | null;
-  resolved_at: string | null;
-  notified_channels: string | null;
-}
-
-export interface AlertCreateRequest {
-  alert_name: string;
-  severity: string;
-  message: string;
-  metric_name?: string;
-  metric_value?: number;
-  threshold?: number;
-  notified_channels?: string;
-}
-
-export interface AlertRuleResponse {
-  id: number;
-  name: string;
-  description: string | null;
-  metric_name: string;
-  condition: string;
-  threshold: number;
-  severity: string;
-  channels: string | null;
-  is_active: boolean;
-  created_at: string;
-}
-
-export interface AlertRuleCreateRequest {
-  name: string;
-  description?: string;
-  metric_name: string;
-  condition: string;
-  threshold: number;
-  severity?: string;
-  channels?: string;
-}
-
-export interface CustomMetricResponse {
-  name: string;
-  query: string;
-  threshold: number;
-  direction: string;
-  description: string | null;
-  value: number | null;
-  triggered: boolean | null;
-}
-
-export interface CustomMetricCreateRequest {
-  name: string;
-  query: string;
-  threshold: number;
-  direction?: string;
-  description?: string;
-}
-
-export interface CustomMetricEvaluation {
-  name: string;
-  value: number;
-  threshold: number;
-  direction: string;
-  triggered: boolean;
-  query: string;
-  description: string;
-}
-
-export interface ABExperimentResponse {
-  id: number;
-  name: string;
-  model_a: string;
-  model_b: string;
-  traffic_split: number;
-  status: string;
-  created_at: string;
-  total_predictions_a: number;
-  total_predictions_b: number;
-  accuracy_a: number | null;
-  accuracy_b: number | null;
-  p_value: number | null;
-  winner: string | null;
-  confidence: number | null;
-}
-
-export interface ABExperimentCreateRequest {
-  name: string;
-  model_a: string;
-  model_b: string;
-  traffic_split?: number;
-}
-
-export interface ABResultsResponse {
-  experiment: { name: string; model_a: string; model_b: string; status: string };
-  model_a: { total_predictions: number; with_feedback: number; accuracy: number | null };
-  model_b: { total_predictions: number; with_feedback: number; accuracy: number | null };
-  winner: string | null;
-  significance: any;
-}
-
-export interface PredictionDistributionResponse {
-  reference_distribution: Record<string, number>;
-  current_distribution: Record<string, number>;
-  reference_probabilities: Record<string, number>;
-  current_probabilities: Record<string, number>;
-  classes: string[];
-  kl_divergence: number;
-  entropy: number;
-  class_imbalance_ratio: number;
-  total_current: number;
-  total_reference: number;
-  imbalance_warning: boolean;
-}
-
-export interface FeatureAttributionResponse {
-  feature_drift: Record<string, number>;
-  stability: Record<string, { variance: number; unstable: boolean; runs_tracked: number }>;
-  unstable_features: string[];
-  most_drifted: string | null;
-  avg_drift: number;
-  drift_threshold: number;
-  features_above_threshold: string[];
-}
-
-// ========================
-// Advanced Types - Discriminated Unions for Type Safety
-// ========================
-
-/** Result type for handling success/error states */
-export type Result<T, E = Error> = 
-  | { success: true; data: T }
-  | { success: false; error: E };
-
-/** API Error with code for better error handling */
-export interface APIError {
-  code: string;
-  message: string;
-  details?: Record<string, unknown>;
-  status_code: number;
-}
-
-/** Paginated response wrapper */
-export interface PaginatedResponse<T> {
-  data: T[];
-  total: number;
-  page: number;
-  page_size: number;
-  has_more: boolean;
-}
-
-/** Model status for discriminated unions */
-export type ModelStatus = 'loading' | 'active' | 'inactive' | 'error';
-
-/** Alert severity levels */
-export type AlertSeverity = 'info' | 'warning' | 'critical';
-
-/** Alert status */
-export type AlertStatus = 'firing' | 'resolved' | 'acknowledged';
-
-/** Alert with discriminated union */
-export interface Alert {
-  id: string;
-  name: string;
-  severity: AlertSeverity;
-  status: AlertStatus;
-  message: string;
-  fired_at: string;
-  resolved_at?: string;
-}
 
 // ========================
 // Auth Token Management
@@ -394,7 +123,7 @@ class APIClient {
     this.token = getAuthToken();
   }
 
-  async get<T = any>(endpoint: string): Promise<T> {
+  async get<T = unknown>(endpoint: string): Promise<T> {
     return this.request<T>(endpoint);
   }
 
@@ -529,7 +258,11 @@ class APIClient {
   // ========================
 
   async getMetrics(): Promise<string> {
-    const response = await fetch(`${this.baseURL}/metrics`);
+    const url = `${this.baseURL}/metrics`;
+    const token = getAuthToken();
+    const headers: HeadersInit = {};
+    if (token) (headers as Record<string, string>)['Authorization'] = `Bearer ${token}`;
+    const response = await fetch(url, { headers });
     return response.text();
   }
 

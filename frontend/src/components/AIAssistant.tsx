@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState, useRef } from "react"
-import { Activity, Brain, Clock, Database, Gauge, TrendingUp, Loader2, Bell, Settings, RefreshCw, Server, AlertTriangle, History, MessageSquare } from "lucide-react"
+import { MessageSquare } from "lucide-react"
 import { Skeleton } from "@/components/ui/skeleton"
 type Msg = { role: "user" | "ai"; text: string; id: string };
 
