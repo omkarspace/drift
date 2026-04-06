@@ -33,23 +33,30 @@ A production-ready ML monitoring platform built with FastAPI, Evidently AI, Prom
 
 ---
 
-## ✨ What's New (v2.0)
+## ✨ What's New (v2.1)
 
-- ✅ Health check endpoints for container orchestration
-- ✅ Per-feature drift tracking
-- ✅ Precision, Recall, F1 score metrics
-- ✅ Enhanced Grafana dashboard with latency percentiles
-- ✅ 14 Prometheus alerting rules
-- ✅ Sample data generator script
-- ✅ Multi-model selector support
-- ✅ Prediction tester component
-- ✅ JWT authentication with API keys
-- ✅ Redis caching support
-- ✅ Production-ready nginx reverse proxy
-- ✅ Kubernetes manifests
-- ✅ A/B testing support
-- ✅ Model registry integration (MLflow)
-- ✅ Automated retraining triggers
+- ✅ **Python SDK** - `drift-sdk` pip package with `@monitor` decorator
+- ✅ **Health View** - Non-technical dashboard with plain English explanations
+- ✅ **Onboarding Wizard** - 3-step guided setup for first-time users
+- ✅ **LLM Monitoring** - Track OpenAI/Anthropic costs, latency, and quality
+- ✅ **Recommendations Engine** - AI-powered health score and action items
+- ✅ **Demo Mode** - Try with pre-loaded Iris classifier
+- ✅ **Health check endpoints** for container orchestration
+- ✅ **Per-feature drift tracking**
+- ✅ **Precision, Recall, F1 score metrics**
+- ✅ **Enhanced Grafana dashboard** with latency percentiles
+- ✅ **14 Prometheus alerting rules**
+- ✅ **Sample data generator script**
+- ✅ **Multi-model selector support**
+- ✅ **Prediction tester component**
+- ✅ **JWT authentication** with API keys
+- ✅ **Redis caching** support
+- ✅ **Production-ready nginx** reverse proxy
+- ✅ **Kubernetes manifests**
+- ✅ **A/B testing support**
+- ✅ **Model registry integration** (MLflow)
+- ✅ **Automated retraining triggers**
+- 🚧 **SHAP Explainability** - Coming soon (feature importance visualization)
 
 ---
 
@@ -62,6 +69,24 @@ A production-ready ML monitoring platform built with FastAPI, Evidently AI, Prom
 - **Data Quality Checks** - Missing values, type mismatches, anomalies
 - **Per-Feature Analysis** - Individual drift scores for each input feature
 
+### Health & Recommendations
+- **Health Score (0-100)** - Composite metric with drift/accuracy/alert deductions
+- **Plain English Dashboard** - Non-technical view with simple status messages
+- **Automated Recommendations** - Action items ranked by priority and impact
+- **Prediction Distribution Shift** - KL divergence with friendly labels
+
+### LLM Monitoring (NEW)
+- **Cost Tracking** - Monitor and project LLM usage costs
+- **Latency Metrics** - P50, P95, P99 response times
+- **Quality Indicators** - User feedback, flagging rates
+- **Provider Support** - OpenAI, Anthropic, Google, Azure OpenAI
+
+### Onboarding
+- **3-Step Wizard** - Connect model → Upload reference → View dashboard
+- **Demo Mode** - Pre-loaded Iris classifier for quick evaluation
+- **Connection Test** - Verify SDK/API connectivity before proceeding
+- **Auto-detection** - Analyze CSV files for feature types
+
 ### Observability
 - **Prometheus Metrics** - Full observability with custom metrics
 - **Grafana Dashboards** - Pre-configured monitoring dashboards
@@ -70,6 +95,7 @@ A production-ready ML monitoring platform built with FastAPI, Evidently AI, Prom
 
 ### API & Security
 - **RESTful API** - FastAPI with OpenAPI documentation
+- **Python SDK** - `pip install drift-sdk` for seamless integration
 - **JWT Authentication** - Token-based authentication
 - **API Key Management** - Programmatic access with scoped keys
 - **Rate Limiting** - Protect against abuse
@@ -81,6 +107,11 @@ A production-ready ML monitoring platform built with FastAPI, Evidently AI, Prom
 - **Kubernetes Ready** - Production manifests included
 - **Database Migrations** - Alembic support
 - **Comprehensive Tests** - Unit, integration, and load tests
+
+### Explainability (Coming Soon)
+- **SHAP Values** - Feature importance for every prediction
+- **Visualizations** - Bar charts and waterfall diagrams
+- **Global Attribution** - Aggregate feature importance across predictions
 
 ---
 
@@ -202,12 +233,48 @@ curl -X POST http://localhost:8000/feedback \
   -H 'Content-Type: application/json' \
   -d '{"prediction_id": "<prediction_id>", "actual": 0}'
 
-# Check health
+# Check health (platform status)
 curl http://localhost:8000/health
+
+# Get health score for a model (0-100)
+curl http://localhost:8000/model/iris-classifier/health-score
+
+# Get recommendations
+curl http://localhost:8000/model/iris-classifier/recommendations
+
+# Get all models health (simple view)
+curl http://localhost:8000/health/models
+
+# Log a prediction using SDK
+curl -X POST http://localhost:8000/predict/log \
+  -H 'Content-Type: application/json' \
+  -d '{"model_id":"test-model","features":{"x":1.0,"y":2.0},"prediction":1}'
+
+# Log an LLM request
+curl -X POST http://localhost:8000/llm/log \
+  -H 'Content-Type: application/json' \
+  -d '{"model_id":"gpt4-cs","provider":"openai","prompt":"hello","response":"hi","prompt_tokens":5,"completion_tokens":3,"latency_ms":450}'
+
+# Get LLM metrics
+curl "http://localhost:8000/llm/gpt4-cs/metrics?window=24h"
+
+# Get onboarding status
+curl http://localhost:8000/onboarding/status
 
 # Get model info
 curl http://localhost:8000/model/info
 ```
+
+### 6. Access Frontend Pages
+
+| Page | URL | Description |
+|------|-----|-------------|
+| Dashboard | http://localhost:3000/dashboard | Main monitoring dashboard |
+| Health View | http://localhost:3000/health | Non-technical view |
+| Onboarding | http://localhost:3000/onboarding | First-time setup wizard |
+| LLM Monitoring | http://localhost:3000/llm | LLM cost & quality tracking |
+| Models | http://localhost:3000/models | Model management |
+| Login | http://localhost:3000/login | User authentication |
 
 ---
 
@@ -229,6 +296,17 @@ curl http://localhost:8000/model/info
 │   │   ├── middleware.py      # Custom middleware
 │   │   ├── model_registry.py  # Model loading & versioning
 │   │   ├── observability.py   # Metrics & logging setup
+│   │   ├── recommendations.py  # AI recommendations engine
+│   │   ├── routers/           # API route handlers
+│   │   │   ├── health.py       # Health check endpoints
+│   │   │   ├── health_view.py  # Health view (non-technical)
+│   │   │   ├── models.py       # Model management
+│   │   │   ├── prediction.py   # Prediction endpoints
+│   │   │   ├── metrics.py     # Metrics endpoints
+│   │   │   ├── alerts.py      # Alert management
+│   │   │   ├── llm_monitoring.py # LLM monitoring
+│   │   │   ├── ingest.py       # SDK prediction ingestion
+│   │   │   └── ab_testing.py   # A/B testing
 │   │   ├── db/
 │   │   │   ├── models.py      # SQLAlchemy models
 │   │   │   ├── database.py    # Database connection
@@ -254,8 +332,25 @@ curl http://localhost:8000/model/info
 │   │   │   ├── dashboard/    # Dashboard page
 │   │   │   ├── login/        # Login page
 │   │   │   ├── layout.tsx   # Root layout
-│   │   │   └── globals.css   # Global styles
-│   │   ├── components/       # React components
+│   │   │   ├── globals.css   # Global styles
+│   │   │   ├── health/       # Health View (plain English)
+│   │   │   ├── onboarding/   # Onboarding wizard
+│   │   │   └── llm/          # LLM Monitoring
+│   │   ├── components/
+│   │   │   ├── health/       # Health view components
+│   │   │   │   ├── PlatformHealthHeader.tsx
+│   │   │   │   ├── ModelHealthCard.tsx
+│   │   │   │   └── HealthToggle.tsx
+│   │   │   ├── onboarding/   # Onboarding components
+│   │   │   │   ├── OnboardingProgress.tsx
+│   │   │   │   ├── ConnectionStep.tsx
+│   │   │   │   ├── ReferenceDataStep.tsx
+│   │   │   │   └── CompletionStep.tsx
+│   │   │   ├── dashboard/    # Dashboard components
+│   │   │   │   ├── ModelHealthRing.tsx
+│   │   │   │   ├── TimeRangePicker.tsx
+│   │   │   │   ├── DriftTimeline.tsx
+│   │   │   │   └── AnimatedMetricCard.tsx
 │   │   │   ├── MetricCard.tsx
 │   │   │   ├── DriftChart.tsx
 │   │   │   ├── Navbar.tsx
@@ -277,6 +372,21 @@ curl http://localhost:8000/model/info
 │   ├── tailwind.config.ts
 │   ├── next.config.js
 │   └── Dockerfile
+│
+├── sdk/                        # Python SDK package
+│   ├── drift_sdk/             # Main package
+│   │   ├── __init__.py
+│   │   ├── client.py          # DriftClient
+│   │   ├── decorators.py      # @monitor decorator
+│   │   ├── utils.py           # Feature serialization
+│   │   └── integrations/      # Framework wrappers
+│   │       ├── __init__.py
+│   │       ├── sklearn.py
+│   │       ├── xgboost.py
+│   │       ├── pytorch.py
+│   │       └── huggingface.py
+│   ├── setup.py
+│   └── README.md
 │
 ├── prometheus/                 # Prometheus configuration
 │   ├── prometheus.yml         # Scrape configuration
@@ -489,11 +599,23 @@ The database is initialized automatically using [`postgres/init/01-init.sql`](po
 | Endpoint | Method | Description |
 |----------|--------|-------------|
 | `/` | GET | API root info |
-| `/health` | GET | Health check |
+| `/health` | GET | Health check (platform status) |
 | `/health/ready` | GET | Readiness probe |
 | `/health/live` | GET | Liveness probe |
+| `/health/models` | GET | All models health (simple) |
 | `/model/info` | GET | Model metadata and version |
 | `/model/predict` | POST | Make a prediction |
+| `/model/{model_id}/health-score` | GET | Health score (0-100) |
+| `/model/{model_id}/health-simple` | GET | Simple health (plain English) |
+| `/model/{model_id}/recommendations` | GET | AI recommendations |
+| `/model/{model_id}/reference` | POST | Upload reference data |
+| `/predict/log` | POST | Log prediction (SDK) |
+| `/predict/log/batch` | POST | Log batch predictions (SDK) |
+| `/llm/log` | POST | Log LLM request |
+| `/llm/{model_id}/metrics` | GET | LLM metrics (cost, latency) |
+| `/llm/models` | GET | List LLM models |
+| `/onboarding/status` | GET | Onboarding progress |
+| `/metrics/plain` | GET | Metrics with plain English labels |
 | `/metrics` | GET | Prometheus metrics |
 | `/feedback` | POST | Submit ground truth |
 | `/auth/login` | POST | User login (JWT) |

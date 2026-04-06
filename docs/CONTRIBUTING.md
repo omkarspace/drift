@@ -65,13 +65,24 @@ See [Architecture](ARCHITECTURE.md) for the full structure. Key directories:
 | Directory | Purpose |
 |-----------|---------|
 | `frontend/src/app/` | Next.js routes (pages) |
+| `frontend/src/app/health/` | Health view (non-technical) |
+| `frontend/src/app/onboarding/` | Onboarding wizard |
+| `frontend/src/app/llm/` | LLM monitoring |
 | `frontend/src/components/` | React components grouped by domain |
+| `frontend/src/components/health/` | Health view components |
+| `frontend/src/components/onboarding/` | Onboarding wizard components |
+| `frontend/src/components/dashboard/` | Dashboard redesign components |
 | `frontend/src/lib/` | API client, auth, utilities |
 | `frontend/src/types/` | Shared TypeScript interfaces |
 | `frontend/src/fixtures/` | Mock/sample data for development |
 | `model_api/app/routers/` | FastAPI route handlers |
+| `model_api/app/routers/health_view.py` | Health view endpoints |
+| `model_api/app/routers/ingest.py` | SDK prediction ingestion |
+| `model_api/app/routers/llm_monitoring.py` | LLM monitoring |
 | `model_api/app/schemas/` | Pydantic models (request/response) |
+| `model_api/app/recommendations.py` | AI recommendations engine |
 | `model_api/app/config.py` | Shared config and mutable state |
+| `sdk/` | Python SDK package |
 | `monitoring/` | Evidently monitoring service |
 | `postgres/init/` | Database schema SQL |
 | `prometheus/` | Prometheus config and alert rules |

@@ -65,6 +65,18 @@ User / App
 - **Feature attribution** — Per-feature drift scores with stability analysis
 - **Prediction distribution** — Class imbalance, entropy, reference vs current comparison
 
+### Health & Recommendations
+- **Health Score (0-100)** — Composite metric with drift/accuracy/alert deductions
+- **Plain English Dashboard** — Non-technical view with simple status messages
+- **Automated Recommendations** — Action items ranked by priority and impact
+- **Metric Label Mappings** — KL divergence → "Prediction distribution shift", etc.
+
+### Onboarding
+- **3-Step Wizard** — Connect model → Upload reference → View dashboard
+- **Demo Mode** — Pre-loaded Iris classifier for quick evaluation
+- **Connection Test** — Verify SDK/API connectivity before proceeding
+- **Auto-detection** — Analyze CSV files for feature types
+
 ### Alerting
 - **24 Prometheus alert rules** — SLO burn-rate, drift, accuracy, latency, data quality
 - **Multi-channel** — Slack, Email, PagerDuty, Microsoft Teams, Webhooks
@@ -75,6 +87,17 @@ User / App
 - **Experiment management** — Create experiments with traffic split control
 - **Statistical significance** — Chi-squared test with p-value and confidence
 - **Accuracy comparison** — Side-by-side model performance
+
+### LLM Monitoring (NEW)
+- **Cost Tracking** — Monitor and project LLM usage costs
+- **Latency Metrics** — P50, P95, P99 response times
+- **Quality Indicators** — User feedback, flagging rates
+- **Provider Support** — OpenAI, Anthropic, Google, Azure OpenAI
+
+### Explainability (Coming Soon)
+- **SHAP Values** — Feature importance for every prediction
+- **Visualizations** — Horizontal bar charts and waterfall diagrams
+- **Global Attribution** — Aggregate feature importance across predictions
 
 ### Observability
 - **Prometheus metrics** — Request count, latency histograms, prediction class counters
@@ -119,36 +142,77 @@ User / App
 drift/
 ├── frontend/                    # Next.js application
 │   └── src/
-│       ├── app/                 # Routes (/, /dashboard, /models, /login)
+│       ├── app/                 # Routes (/, /dashboard, /health, /onboarding, /llm, /models, /login)
+│       │   ├── dashboard/      # Main dashboard
+│       │   ├── health/          # Health view (plain English)
+│       │   ├── onboarding/      # 3-step onboarding wizard
+│       │   ├── llm/             # LLM monitoring
+│       │   └── login/           # Authentication
 │       ├── components/
-│       │   ├── alerts/          # Alert configuration, history, drilldown
-│       │   ├── dashboard/       # Metric cards, slice dashboard, TOC
-│       │   ├── predictions/     # Playground, distribution, tester
-│       │   ├── models/          # Model selector, A/B testing
-│       │   ├── charts/          # Drift chart, confusion matrix, attribution
-│       │   └── ui/              # shadcn/ui primitives
-│       ├── types/               # Shared TypeScript interfaces
-│       ├── fixtures/            # Mock/sample data
-│       └── lib/                 # API client, auth, constants, utilities
+│       │   ├── health/          # Health view components
+│       │   │   ├── PlatformHealthHeader.tsx
+│       │   │   ├── ModelHealthCard.tsx
+│       │   │   └── HealthToggle.tsx
+│       │   ├── onboarding/      # Onboarding components
+│       │   │   ├── OnboardingProgress.tsx
+│       │   │   ├── ConnectionStep.tsx
+│       │   │   ├── ReferenceDataStep.tsx
+│       │   │   └── CompletionStep.tsx
+│       │   ├── dashboard/      # Dashboard components (new)
+│       │   │   ├── ModelHealthRing.tsx
+│       │   │   ├── TimeRangePicker.tsx
+│       │   │   ├── DriftTimeline.tsx
+│       │   │   └── AnimatedMetricCard.tsx
+│       │   ├── alerts/         # Alert configuration, history, drilldown
+│       │   ├── predictions/    # Playground, distribution, tester
+│       │   ├── models/         # Model selector, A/B testing
+│       │   ├── charts/         # Drift chart, confusion matrix, attribution
+│       │   └── ui/             # shadcn/ui primitives
+│       ├── types/              # Shared TypeScript interfaces
+│       ├── fixtures/           # Mock/sample data
+│       └── lib/                # API client, auth, constants, utilities
 │
 ├── model_api/                   # FastAPI backend
 │   └── app/
-│       ├── main.py              # App entry, middleware, router wiring
-│       ├── config.py            # Shared config and mutable state
-│       ├── database.py          # PostgreSQL connection helpers
-│       ├── cache.py             # Redis helpers
-│       ├── security.py          # JWT auth, API key management
-│       ├── security_config.py   # Production security config, Vault
-│       ├── security_headers.py  # Security headers middleware
-│       ├── middleware.py         # Trace context, CSRF
-│       ├── observability.py     # OpenTelemetry, structured logging
-│       ├── supabase_auth.py     # Supabase JWT + RBAC
-│       ├── drift_api.py         # Async drift detection (Celery)
-│       ├── model_registry.py    # Dynamic model loading
-│       ├── routers/             # API route handlers (8 files)
-│       └── schemas/             # Pydantic models (6 files)
+│       ├── main.py             # App entry, middleware, router wiring
+│       ├── config.py           # Shared config and mutable state
+│       ├── database.py         # PostgreSQL connection helpers
+│       ├── cache.py            # Redis helpers
+│       ├── security.py         # JWT auth, API key management
+│       ├── security_config.py  # Production security config, Vault
+│       ├── security_headers.py # Security headers middleware
+│       ├── middleware.py       # Trace context, CSRF
+│       ├── observability.py   # OpenTelemetry, structured logging
+│       ├── supabase_auth.py   # Supabase JWT + RBAC
+│       ├── drift_api.py       # Async drift detection (Celery)
+│       ├── model_registry.py  # Dynamic model loading
+│       ├── recommendations.py  # AI recommendations engine
+│       ├── routers/           # API route handlers
+│       │   ├── health.py      # Health check endpoints
+│       │   ├── health_view.py # Health view (non-technical)
+│       │   ├── models.py      # Model management
+│       │   ├── prediction.py  # Prediction endpoints
+│       │   ├── metrics.py     # Metrics endpoints
+│       │   ├── alerts.py      # Alert management
+│       │   ├── llm_monitoring.py # LLM monitoring
+│       │   ├── ingest.py     # SDK prediction ingestion
+│       │   └── ab_testing.py # A/B testing
+│       └── schemas/            # Pydantic models
 │
-├── monitoring/                  # Evidently monitoring service
+├── sdk/                       # Python SDK package
+│   ├── drift_sdk/            # Main package
+│   │   ├── __init__.py
+│   │   ├── client.py         # DriftClient
+│   │   ├── decorators.py     # @monitor decorator
+│   │   ├── utils.py         # Feature serialization
+│   │   └── integrations/    # Framework wrappers
+│   │       ├── sklearn.py
+│   │       ├── xgboost.py
+│   │       ├── pytorch.py
+│   │       └── huggingface.py
+│   └── setup.py
+│
+├── monitoring/                # Evidently monitoring service
 │   ├── evidently_job.py         # Core monitoring loop
 │   ├── drift_detector.py        # Multi-test drift detection
 │   ├── online_drift_detector.py # Streaming drift (ADWIN, DDM)

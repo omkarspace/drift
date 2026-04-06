@@ -62,7 +62,23 @@ Both are optional unless `REQUIRE_AUTH=true`.
 | 32 | `POST` | `/ab/experiments/{exp_id}/record` | Optional | Record prediction |
 | 33 | `GET` | `/ab/experiments/{exp_id}/results` | Optional | Get results |
 | 34 | `PUT` | `/ab/experiments/{exp_id}/status` | Optional | Update status |
-| 35 | `POST` | `/api/v1/drift/detect` | Optional | Trigger drift detection |
+| 35 | `POST` | `/predict/log` | Optional | Log prediction (SDK) |
+| 36 | `POST` | `/predict/log/batch` | Optional | Log batch predictions (SDK) |
+| 37 | `GET` | `/predictions/list` | Optional | List predictions (SDK) |
+| 38 | `GET` | `/health` | Optional | Health check |
+| 39 | `GET` | `/health/models` | Optional | All models health (simple) |
+| 40 | `GET` | `/model/{model_id}/health-score` | Optional | Health score (0-100) |
+| 41 | `GET` | `/model/{model_id}/health-simple` | Optional | Simple health (plain English) |
+| 42 | `GET` | `/model/{model_id}/recommendations` | Optional | AI recommendations |
+| 43 | `POST` | `/llm/log` | Optional | Log LLM request |
+| 44 | `GET` | `/llm/{model_id}/metrics` | Optional | LLM metrics (cost, latency) |
+| 45 | `GET` | `/llm/models` | Optional | List LLM models |
+| 46 | `GET` | `/onboarding/status` | Optional | Onboarding progress |
+| 47 | `GET` | `/metrics/plain` | Optional | Metrics with plain English labels |
+| 48 | `GET` | `/api/v1/drift/status/{task_id}` | Optional | Drift task status |
+| 49 | `GET` | `/api/v1/drift/latest/{model_name}` | Optional | Latest drift result |
+| 50 | `POST` | `/api/v1/drift/batch` | Optional | Batch drift detection |
+| 51 | `GET` | `/api/v1/drift/history/{model_name}` | Optional | Drift history |
 | 36 | `GET` | `/api/v1/drift/status/{task_id}` | Optional | Drift task status |
 | 37 | `GET` | `/api/v1/drift/latest/{model_name}` | Optional | Latest drift result |
 | 38 | `POST` | `/api/v1/drift/batch` | Optional | Batch drift detection |
@@ -556,6 +572,226 @@ Trigger batch drift detection for multiple models.
 
 #### `GET /api/v1/drift/history/{model_name}?limit=50`
 Get drift detection history for a model.
+
+---
+
+### SDK Ingestion (Python SDK)
+
+#### `POST /predict/log`
+Log a prediction from the Python SDK.
+
+**Request:**
+```json
+{
+  "model_id": "my-churn-model",
+  "features": {"age": 34, "balance": 1200, "tenure": 12},
+  "prediction": 1,
+  "prediction_proba": [0.15, 0.85],
+  "timestamp": "2024-01-15T10:30:00"
+}
+```
+
+**Response:**
+```json
+{
+  "status": "logged",
+  "prediction_id": "uuid",
+  "cached": false
+}
+```
+
+#### `POST /predict/log/batch`
+Log multiple predictions in batch.
+
+**Request:**
+```json
+{
+  "predictions": [
+    {"model_id": "my-model", "features": {"x": 1}, "prediction": 0},
+    {"model_id": "my-model", "features": {"x": 2}, "prediction": 1}
+  ]
+}
+```
+
+#### `GET /predictions/list`
+List logged predictions with optional filtering.
+
+---
+
+### Health View (Non-Technical)
+
+#### `GET /health`
+Overall platform health status.
+
+**Response:**
+```json
+{
+  "status": "healthy",
+  "overall_health": "good",
+  "models_count": 3,
+  "active_alerts": 0,
+  "uptime_today": 99.2,
+  "last_updated": "2024-01-15T10:30:00"
+}
+```
+
+#### `GET /health/models`
+All models health in simple format.
+
+**Response:**
+```json
+[
+  {
+    "model_id": "iris-classifier",
+    "model_name": "Iris Classifier",
+    "health_score": 94,
+    "status": "healthy",
+    "status_message": "Model is performing normally. No action needed.",
+    "accuracy": 96,
+    "drift_level": "low",
+    "predictions_today": 1247
+  }
+]
+```
+
+---
+
+### Model Health & Recommendations
+
+#### `GET /model/{model_id}/health-score`
+Get health score (0-100) with breakdown.
+
+**Response:**
+```json
+{
+  "model_id": "iris-classifier",
+  "health_score": 87,
+  "breakdown": {
+    "drift_score": 15,
+    "accuracy_score": 10,
+    "alert_score": 0
+  },
+  "alerts_count": 1,
+  "last_prediction": "2024-01-15T10:30:00"
+}
+```
+
+#### `GET /model/{model_id}/health-simple`
+Get simplified health with plain English messages.
+
+**Response:**
+```json
+{
+  "model_id": "iris-classifier",
+  "health_score": 87,
+  "status": "healthy",
+  "status_message": "Model is performing normally. No action needed.",
+  "accuracy": 96,
+  "drift": "low",
+  "predictions_today": 1247,
+  "metric_labels": {
+    "kl_divergence": "Prediction distribution shift",
+    "ks_test_p_value": "Data similarity score"
+  }
+}
+```
+
+#### `GET /model/{model_id}/recommendations`
+Get prioritized action items.
+
+**Response:**
+```json
+[
+  {
+    "priority": "medium",
+    "category": "monitor",
+    "title": "Slight drift detected in petal_width",
+    "description": "Feature petal_width has drifted 0.15 above baseline.",
+    "evidence": {"feature": "petal_width", "drift_score": 0.45},
+    "action_items": ["Monitor petal_width for 24h", "Check data pipeline for changes"]
+  }
+]
+```
+
+---
+
+### Onboarding
+
+#### `GET /onboarding/status`
+Get onboarding progress.
+
+**Response:**
+```json
+{
+  "model_registered": true,
+  "reference_data_uploaded": true,
+  "first_prediction_received": true,
+  "first_monitoring_run_complete": true,
+  "onboarding_complete": true
+}
+```
+
+---
+
+### LLM Monitoring
+
+#### `POST /llm/log`
+Log an LLM request.
+
+**Request:**
+```json
+{
+  "model_id": "gpt4-cs",
+  "provider": "openai",
+  "prompt": "How do I reset my password?",
+  "response": "To reset your password, click...",
+  "prompt_tokens": 15,
+  "completion_tokens": 45,
+  "latency_ms": 450,
+  "cost_usd": 0.002,
+  "user_id": "user-123"
+}
+```
+
+#### `GET /llm/{model_id}/metrics?window=24h`
+Get LLM metrics for a model.
+
+**Response:**
+```json
+{
+  "model_id": "gpt4-cs",
+  "window": "24h",
+  "total_requests": 1523,
+  "total_cost_usd": 4.52,
+  "total_tokens": 45678,
+  "avg_latency_ms": 450,
+  "p50_latency_ms": 380,
+  "p95_latency_ms": 890,
+  "p99_latency_ms": 1200,
+  "error_rate": 0.02,
+  "cost_projection_monthly": 135.60
+}
+```
+
+#### `GET /llm/models`
+List all monitored LLM models.
+
+---
+
+### Metrics (Plain English)
+
+#### `GET /metrics/plain`
+Get metrics with plain English labels instead of technical terms.
+
+**Response:**
+```json
+{
+  "model_data_drift": {"value": 0.25, "label": "Input data drift: Low"},
+  "model_prediction_drift": {"value": 0.08, "label": "Prediction distribution shift: Minimal"},
+  "model_accuracy": {"value": 0.96, "label": "Balanced accuracy: Excellent"},
+  "model_f1": {"value": 0.94, "label": "Balanced accuracy: Excellent"}
+}
+```
 
 ---
 

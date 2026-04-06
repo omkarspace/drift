@@ -67,6 +67,10 @@ y_pred = wrapped_model.predict(X_test)
 - PyTorch
 - HuggingFace Transformers
 
+## Explainability (Coming Soon)
+
+SHAP-based feature importance is coming soon. Stay tuned!
+
 ## Decorator Usage
 
 ```python

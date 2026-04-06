@@ -57,8 +57,29 @@ Drift is a monorepo containing three services, a PostgreSQL database, Redis cach
 |-------|---------|
 | `/` | Marketing landing page |
 | `/dashboard` | Main monitoring dashboard (metrics, charts, A/B testing) |
+| `/health` | Non-technical health view with plain English |
+| `/onboarding` | 3-step onboarding wizard for new users |
+| `/llm` | LLM monitoring (cost, latency, quality) |
 | `/models` | Model registry management |
 | `/login` | Auth (OAuth, magic link, credentials) |
+
+**Key components:**
+| Component | Purpose |
+|-----------|---------|
+| `components/health/` | Health view components |
+| │ ├── `PlatformHealthHeader.tsx` | Overall platform health header |
+| │ ├── `ModelHealthCard.tsx` | Per-model health card |
+| │ └── `HealthToggle.tsx` | Technical/Health view toggle |
+| `components/onboarding/` | Onboarding wizard components |
+| │ ├── `OnboardingProgress.tsx` | 3-step progress indicator |
+| │ ├── `ConnectionStep.tsx` | Model connection (SDK/API) |
+| │ ├── `ReferenceDataStep.tsx` | CSV upload & schema detection |
+| │ └── `CompletionStep.tsx` | Success & confetti |
+| `components/dashboard/` | Dashboard redesign components |
+| │ ├── `ModelHealthRing.tsx` | SVG circular progress ring |
+| │ ├── `TimeRangePicker.tsx` | Time range selector (1h/6h/24h/7d/30d) |
+| │ ├── `DriftTimeline.tsx` | Drift events timeline |
+| │ └── `AnimatedMetricCard.tsx` | Count-up animation cards |
 
 ### Model API (FastAPI)
 
@@ -83,15 +104,19 @@ main.py
   ├── security_config.py (production config, Vault)
   ├── middleware.py       (trace context, CSRF)
   ├── observability.py   (OpenTelemetry, logging)
+  ├── recommendations.py (AI recommendations engine)
   ├── routers/
-  │   ├── health.py      → config, database, cache
-  │   ├── prediction.py  → config, database, cache, exceptions, schemas
-  │   ├── metrics.py     → config, database, schemas
-  │   ├── alerts.py      → config, database, schemas
-  │   ├── ab_testing.py  → config, database
-  │   ├── models.py      → config
-  │   └── distribution.py → config, database
-  └── schemas/           (pure Pydantic models, no dependencies)
+  │   ├── health.py       → config, database, cache
+  │   ├── health_view.py  → Health view (non-technical)
+  │   ├── prediction.py   → config, database, cache, exceptions, schemas
+  │   ├── metrics.py      → config, database, schemas
+  │   ├── alerts.py       → config, database, schemas
+  │   ├── models.py       → config (health-score, recommendations)
+  │   ├── distribution.py  → config, database
+  │   ├── ab_testing.py    → config, database
+  │   ├── ingest.py        → SDK prediction ingestion
+  │   └── llm_monitoring.py → LLM cost/latency tracking
+  └── schemas/            (pure Pydantic models, no dependencies)
 ```
 
 ### Monitoring Job (Evidently AI)

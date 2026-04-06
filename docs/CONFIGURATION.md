@@ -188,6 +188,15 @@ All configuration is via environment variables. Copy `.env.example` to `.env` an
 
 ---
 
+## Explainability (Coming Soon)
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `SHAP_ENABLED` | `true` | Enable SHAP explainability |
+| `SHAP_MAX_SAMPLES` | `100` | Background dataset size for SHAP |
+
+---
+
 ## Docker Compose Overrides
 
 ### Development (`docker-compose.yml`)
