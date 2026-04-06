@@ -285,6 +285,24 @@ app.include_router(ab_testing.router)
 app.include_router(prediction.router)
 app.include_router(distribution.router)
 
+try:
+    from app.routers.llm_monitoring import router as llm_router
+    app.include_router(llm_router)
+except ImportError:
+    pass
+
+try:
+    from app.routers.ingest import router as ingest_router
+    app.include_router(ingest_router)
+except ImportError:
+    pass
+
+try:
+    from app.routers.health_view import router as health_view_router
+    app.include_router(health_view_router)
+except ImportError:
+    pass
+
 # Drift detection router (optional)
 try:
     from app.drift_api import router as drift_router

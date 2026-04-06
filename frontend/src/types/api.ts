@@ -339,3 +339,102 @@ export interface Alert {
   fired_at: string;
   resolved_at?: string;
 }
+
+// ========================
+// Health Score & Recommendations (Task 4)
+// ========================
+
+export interface HealthScoreResponse {
+  score: number;
+  breakdown: {
+    drift_deduction: number;
+    accuracy_deduction: number;
+    alert_deduction: number;
+    total_deductions: number;
+  };
+  trend: 'improving' | 'stable' | 'degrading';
+  status: string;
+  model_id: string;
+  computed_at: string;
+}
+
+export interface RecommendationResponse {
+  priority: 'critical' | 'high' | 'medium' | 'low';
+  category: 'retrain' | 'investigate' | 'data_pipeline' | 'model_config' | 'monitor';
+  title: string;
+  description: string;
+  evidence: Record<string, unknown>;
+  action_items: string[];
+  estimated_impact?: string;
+  docs_link?: string;
+}
+
+// ========================
+// LLM Monitoring (Task 7)
+// ========================
+
+export interface LLMLogRequest {
+  model_id: string;
+  provider: string;
+  prompt: string;
+  response: string;
+  prompt_tokens: number;
+  completion_tokens: number;
+  latency_ms: number;
+  cost_usd?: number;
+  session_id?: string;
+  metadata?: Record<string, unknown>;
+  user_feedback?: 'thumbs_up' | 'thumbs_down';
+  flagged?: boolean;
+}
+
+export interface LLMMetricsResponse {
+  model_id: string;
+  window: string;
+  total_requests: number;
+  total_cost_usd: number;
+  avg_latency_ms: number;
+  p95_latency_ms: number;
+  avg_prompt_tokens: number;
+  avg_completion_tokens: number;
+  thumbs_up_rate?: number;
+  flagged_rate?: number;
+  cost_trend: string;
+  latency_trend: string;
+  quality_trend: string;
+}
+
+// ========================
+// Health View (Task 5)
+// ========================
+
+export interface PlatformHealthResponse {
+  overall_status: 'good' | 'warning' | 'critical';
+  models_count: number;
+  active_alerts: number;
+  uptime_today: number;
+  last_updated: string;
+}
+
+export interface SimpleModelHealthResponse {
+  model_id: string;
+  model_name: string;
+  health_score: number;
+  status_message: string;
+  status_color: 'green' | 'yellow' | 'orange' | 'red';
+  trend: 'improving' | 'stable' | 'degrading';
+  metrics: {
+    accuracy: string;
+    drift: string;
+    predictions_today: number;
+  };
+  recommendations_count: number;
+}
+
+export interface OnboardingStatusResponse {
+  model_registered: boolean;
+  reference_data_uploaded: boolean;
+  first_prediction_received: boolean;
+  first_monitoring_run_complete: boolean;
+  onboarding_complete: boolean;
+}

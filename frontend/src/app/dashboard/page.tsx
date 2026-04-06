@@ -22,6 +22,8 @@ import { DashboardTOC } from "@/components/dashboard/DashboardTOC"
 import { useAuth } from "@/lib/auth-context"
 import { api, ModelInfoResponse } from "@/lib/api"
 import { useModelMetrics, useDriftDetection, useAlerts } from "@/lib/query-provider"
+import { ModelHealthScore } from "@/components/dashboard/ModelHealthScore"
+import { RecommendationPanel } from "@/components/alerts/RecommendationPanel"
 
 const SliceDashboard = lazy(() => import("@/components/dashboard/SliceDashboard").then(m => ({ default: m.SliceDashboard })))
 const CustomMetricsPanel = lazy(() => import("@/components/dashboard/CustomMetricsPanel").then(m => ({ default: m.CustomMetricsPanel })))
@@ -297,6 +299,13 @@ export default function DashboardPage() {
 
         <section id="alert-drilldown" className="mb-8">
           <AlertDrillDown />
+        </section>
+
+        <section id="health-score" className="mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <ModelHealthScore modelId="iris-classifier" />
+            <RecommendationPanel modelId="iris-classifier" />
+          </div>
         </section>
 
         <section id="prediction-playground" className="mb-8">

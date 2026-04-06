@@ -28,6 +28,13 @@ import type {
   ABResultsResponse,
   PredictionDistributionResponse,
   FeatureAttributionResponse,
+  HealthScoreResponse,
+  RecommendationResponse,
+  LLMMetricsResponse,
+  LLMLogRequest,
+  PlatformHealthResponse,
+  SimpleModelHealthResponse,
+  OnboardingStatusResponse,
 } from '@/types/api';
 
 export type {
@@ -53,6 +60,13 @@ export type {
   ABResultsResponse,
   PredictionDistributionResponse,
   FeatureAttributionResponse,
+  HealthScoreResponse,
+  RecommendationResponse,
+  LLMMetricsResponse,
+  LLMLogRequest,
+  PlatformHealthResponse,
+  SimpleModelHealthResponse,
+  OnboardingStatusResponse,
 } from '@/types/api';
 
 const API_BASE_URL = typeof window !== 'undefined'
@@ -430,6 +444,68 @@ class APIClient {
 
   async getUnstableFeatures(): Promise<{ unstable_features: Array<{ feature: string; variance: number; mean_drift: number; latest_drift: number }>; total_features_tracked: number }> {
     return this.request('/metrics/unstable-features');
+  }
+
+  // ========================
+  // Health Score & Recommendations (Task 4)
+  // ========================
+
+  async getModelHealthScore(modelId: string): Promise<HealthScoreResponse> {
+    return this.request<HealthScoreResponse>(`/model/${modelId}/health-score`);
+  }
+
+  async getModelRecommendations(modelId: string): Promise<RecommendationResponse[]> {
+    return this.request<RecommendationResponse[]>(`/model/${modelId}/recommendations`);
+  }
+
+  async setModelReferenceData(modelId: string, targetColumn?: string): Promise<{ model_id: string; file_path: string; row_count: number; columns: string[]; uploaded_at: string }> {
+    return this.request(`/model/${modelId}/reference`, {
+      method: 'POST',
+      body: JSON.stringify({ target_column: targetColumn }),
+    });
+  }
+
+  // ========================
+  // LLM Monitoring (Task 7)
+  // ========================
+
+  async logLLM(log: LLMLogRequest): Promise<{ log_id: number; model_id: string; received: boolean }> {
+    return this.request('/llm/log', {
+      method: 'POST',
+      body: JSON.stringify(log),
+    });
+  }
+
+  async getLLMMetrics(modelId: string, window: string = '24h'): Promise<LLMMetricsResponse> {
+    return this.request<LLMMetricsResponse>(`/llm/${modelId}/metrics?window=${window}`);
+  }
+
+  async listLLMModels(): Promise<{ models: string[]; total: number }> {
+    return this.request('/llm/models');
+  }
+
+  // ========================
+  // Health View (Task 5)
+  // ========================
+
+  async getPlatformHealth(): Promise<PlatformHealthResponse> {
+    return this.request<PlatformHealthResponse>('/health');
+  }
+
+  async getAllModelsHealth(): Promise<SimpleModelHealthResponse[]> {
+    return this.request<SimpleModelHealthResponse[]>('/health/models');
+  }
+
+  async getModelHealthSimple(modelId: string): Promise<SimpleModelHealthResponse> {
+    return this.request<SimpleModelHealthResponse>(`/model/${modelId}/health-simple`);
+  }
+
+  async getOnboardingStatus(): Promise<OnboardingStatusResponse> {
+    return this.request<OnboardingStatusResponse>('/onboarding/status');
+  }
+
+  async getPlainMetrics(): Promise<{ metrics: Array<{ technical: string; plain: string; value: number }> }> {
+    return this.request('/metrics/plain');
   }
 }
 

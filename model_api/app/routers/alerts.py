@@ -37,6 +37,7 @@ class AlertResponse(BaseModel):
     acknowledged_at: Optional[str] = None
     resolved_at: Optional[str] = None
     notified_channels: Optional[str] = None
+    recommendations: Optional[List[Dict[str, Any]]] = None
 
 
 class AlertCreateRequest(BaseModel):

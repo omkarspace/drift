@@ -23,7 +23,9 @@ const heroNavigation = [
 
 const dashboardNavigation = [
   { name: "Dashboard", href: "/dashboard" },
+  { name: "Health", href: "/health" },
   { name: "Models", href: "/models" },
+  { name: "LLM", href: "/llm" },
 ]
 
 export function Navbar() {
@@ -38,7 +40,11 @@ export function Navbar() {
   const isDashboard = pathname === "/dashboard"
   const isLogin = pathname === "/login"
   const isModelPage = pathname === "/models"
+  const isLLMPage = pathname === "/llm"
+  const isHealthPage = pathname === "/health"
   const isHome = pathname === "/"
+
+  const isInApp = isDashboard || isModelPage || isLLMPage || isHealthPage
 
   const handleLogout = () => {
     logout()
@@ -93,7 +99,7 @@ export function Navbar() {
                     </button>
                   ))}
                 </>
-              ) : (isDashboard || isModelPage) ? (
+              ) : (isInApp) ? (
                 <>
                   {dashboardNavigation.map((item) => (
                     <Link
@@ -279,7 +285,7 @@ export function Navbar() {
                       Sign Up
                     </button>
                   </>
-                ) : (isDashboard || isModelPage) ? (
+                ) : (isInApp) ? (
                   <>
                     {dashboardNavigation.map((item) => (
                       <Link
