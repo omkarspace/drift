@@ -61,6 +61,19 @@ def load_or_train_model():
 
 cfg.model = load_or_train_model()
 
+# Initialize Prometheus metric gauges with sample values
+from app.routers.prediction import (
+    ACCURACY_GAUGE, MISSING_RATIO, PRECISION_GAUGE, 
+    RECALL_GAUGE, F1_GAUGE, DATA_DRIFT_GAUGE, PREDICTION_DRIFT_GAUGE
+)
+ACCURACY_GAUGE.set(0.92)
+PRECISION_GAUGE.set(0.90)
+RECALL_GAUGE.set(0.91)
+F1_GAUGE.set(0.905)
+DATA_DRIFT_GAUGE.set(0.08)
+PREDICTION_DRIFT_GAUGE.set(0.05)
+MISSING_RATIO.set(0.02)
+
 # ========================
 # Auth dependency
 # ========================

@@ -11,7 +11,7 @@ export const METRICS = {
   precision: 'model_precision',
   recall: 'model_recall',
   f1: 'model_f1_score',
-  missingValues: 'data_missing_values_ratio',
+  missingValues: 'model_missing_values_ratio',
 }
 
 export async function getMetricValue(metricName: string): Promise<number | null> {
