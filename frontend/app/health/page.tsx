@@ -6,6 +6,7 @@ import { PlatformHealthHeader } from "@/components/health/PlatformHealthHeader"
 import { ModelHealthCard } from "@/components/health/ModelHealthCard"
 import { HealthToggle } from "@/components/health/HealthToggle"
 import { Loader2 } from "lucide-react"
+import { AppHeader } from "@/components/app-header"
 
 export default function HealthPage() {
   const [platformHealth, setPlatformHealth] = useState<PlatformHealthResponse | null>(null)
@@ -48,18 +49,23 @@ export default function HealthPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold">Health Overview</h1>
-        <HealthToggle />
-      </div>
-      
-      {platformHealth && <PlatformHealthHeader health={platformHealth} />}
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {modelsHealth.map((model) => (
-          <ModelHealthCard key={model.model_id} model={model} />
-        ))}
+    <div className="min-h-screen bg-background">
+      <AppHeader />
+      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 pt-16 sm:pt-20">
+        <div className="glass-strong rounded-2xl border border-border/30 p-4 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
+            <h1 className="text-2xl sm:text-3xl font-bold gradient-text">Health Overview</h1>
+            <HealthToggle />
+          </div>
+          
+          {platformHealth && <PlatformHealthHeader health={platformHealth} />}
+          
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 mt-4 sm:mt-6">
+            {modelsHealth.map((model) => (
+              <ModelHealthCard key={model.model_id} model={model} />
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   )

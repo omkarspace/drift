@@ -15,6 +15,7 @@ import {
 import { 
   Plus, Trash2, Brain, Cpu, Database, Activity, Clock, AlertCircle, CheckCircle, XCircle, Loader2 
 } from 'lucide-react';
+import { AppHeader } from "@/components/app-header";
 
 interface Model {
   model_id: string;
@@ -176,11 +177,12 @@ export default function ModelsPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="container mx-auto px-3 sm:px-4 py-6 sm:py-8">
+      <AppHeader />
+      <div className="container mx-auto px-3 sm:px-4 py-6 sm:py-8 pt-20">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6 sm:mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-foreground mb-2">Model Registry</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-2">Model Registry</h1>
             <p className="text-muted-foreground">Manage your ML models for monitoring</p>
           </div>
           
@@ -191,7 +193,7 @@ export default function ModelsPage() {
                 Add Model
               </Button>
             </DialogTrigger>
-            <DialogContent className="bg-card border-border text-foreground max-w-2xl max-h-[90vh] overflow-y-auto sm:max-h-[80vh]">
+            <DialogContent className="bg-card border-border text-foreground w-[95vw] max-w-2xl max-h-[90vh] overflow-y-auto sm:max-h-[80vh]">
               <DialogHeader>
                 <DialogTitle className="text-xl">Register New Model</DialogTitle>
                 <DialogDescription className="text-muted-foreground">
@@ -445,7 +447,7 @@ export default function ModelsPage() {
         
         {/* Model Grid */}
         {!loading && !error && models.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {models.map((model) => (
               <Card key={model.model_id} className="bg-card/50 border-border/50 hover:border-primary/30 transition-all duration-300 group">
                 <CardHeader className="pb-3">
@@ -531,9 +533,9 @@ export default function ModelsPage() {
         )}
         
         {/* How it works */}
-        <div className="mt-12">
-          <h2 className="text-xl font-semibold text-foreground mb-6">How to Add Your ML Model</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="mt-10 sm:mt-12">
+          <h2 className="text-lg sm:text-xl font-semibold text-foreground mb-4 sm:mb-6">How to Add Your ML Model</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
             <Card className="bg-card/30 border-border/50">
               <CardContent className="pt-6">
                 <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center mb-4">

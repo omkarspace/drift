@@ -10,17 +10,17 @@ groups:
         expr: sum by (model_name) (rate(model_requests_total[5m]))
       
       - record: agg:model_accuracy:avg1h
-        expr: avg by (model_name) (model_accuracy[1h])
+        expr: avg_over_time(model_accuracy[1h])
       
       - record: agg:model_data_drift:max1h
-        expr: max by (model_name) (model_data_drift[1h])
+        expr: max_over_time(model_data_drift[1h])
 
       # Global aggregates (no per-model label)
       - record: global:model_requests_total:rate5m
         expr: sum(rate(model_requests_total[5m]))
       
       - record: global:model_accuracy:avg1h
-        expr: avg(model_accuracy[1h])
+        expr: avg_over_time(model_accuracy[1h])
 
       # ============================================
       # CARDINALITY ALERTS - Detect metric explosion
@@ -33,7 +33,7 @@ groups:
           severity: warning
         annotations:
           summary: "High cardinality detected - may cause OOM"
-          description: "Symbol table size is {{ $value | humanizeSize }}. Review high-cardinality labels."
+          description: "Symbol table size is {{ $value }} bytes. Review high-cardinality labels."
 
       - alert: TargetScrapeDurationSlow
         expr: rate(prometheus_target_scrapes_exceeded_sample_limit_total[5m]) > 0.1
@@ -42,7 +42,7 @@ groups:
           severity: warning
         annotations:
           summary: "Target scrape exceeding sample limit"
-          description: "{{ $value | humanizePercentage }} of scrapes exceed sample limit"
+          description: "{{ $value }} of scrapes exceed sample limit"
 
       # ============================================
       # SLO BURN-RATE ALERTS (Multi-Window)
@@ -63,7 +63,7 @@ groups:
           slo: "true"
         annotations:
           summary: "Fast error budget burning - Critical"
-          description: "Error budget is burning at >10%/hour. Error rate: {{ $value | humanizePercentage }}"
+          description: "Error budget is burning at >10%/hour. Error rate: {{ $value }}"
 
       # Slow burn rate: >1% error budget burned in 24 hours
       # Warning: Monitor but not critical
@@ -79,7 +79,7 @@ groups:
           slo: "true"
         annotations:
           summary: "Slow error budget burning - Warning"
-          description: "Error budget is burning at >1%/day. Error rate: {{ $value | humanizePercentage }}"
+          description: "Error budget is burning at >1%/day. Error rate: {{ $value }}"
 
       # Latency SLO: p99 latency > 1s
       - alert: MLModelSLOLatencyP99
@@ -90,7 +90,7 @@ groups:
           slo: "true"
         annotations:
           summary: "SLOviolation: p99 latency"
-          description: "p99 latency is {{ $value | humanizeDuration }} (> 1s)"
+          description: "p99 latency is {{ $value }}s (> 1s)"
 
       # ============================================
       # LEGACY THRESHOLD ALERTS (Gradual Migration)
@@ -237,7 +237,7 @@ groups:
           severity: critical
         annotations:
           summary: "Monitoring job hasn't run in over an hour"
-          description: "Last run was {{ $value | humanizeDuration }} ago. Check monitoring service."
+          description: "Last run was {{ $value }} ago. Check monitoring service."
 
       - alert: MonitoringJobDurationHigh
         expr: monitoring_run_duration_seconds > 60

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { Bot, Clock, DollarSign, ThumbsUp, ThumbsDown, AlertTriangle, TrendingUp, TrendingDown, Minus } from "lucide-react"
 import { api, type LLMMetricsResponse } from "@/lib/api"
+import { AppHeader } from "@/components/app-header"
 
 export default function LLMPage() {
   const [selectedModel, setSelectedModel] = useState<string>("gpt-4-customer-support")
@@ -70,24 +71,28 @@ export default function LLMPage() {
   const displayModels = models.length > 0 ? models : sampleModels
 
   return (
-    <div className="min-h-screen bg-background pt-16">
-      <header className="border-b bg-card">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center gap-3 mb-4">
-            <Bot className="h-8 w-8 text-primary" />
+    <div className="min-h-screen bg-background">
+      <AppHeader />
+      
+      <main className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 pt-16 sm:pt-20">
+        <div className="glass-strong rounded-2xl border border-border/30 p-4 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-border/30">
+              <Bot className="h-6 w-6 text-emerald-400" />
+            </div>
             <div>
-              <h1 className="text-2xl font-bold">LLM Monitoring</h1>
+              <h1 className="text-xl sm:text-2xl font-bold gradient-text">LLM Monitoring</h1>
               <p className="text-sm text-muted-foreground">
                 Track LLM performance, costs, and quality
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-4">
+          <div className="flex flex-wrap gap-4 mb-6">
             <select
               value={selectedModel}
               onChange={(e) => setSelectedModel(e.target.value)}
-              className="px-3 py-2 rounded-lg border bg-background"
+              className="px-4 py-2.5 rounded-lg border bg-card border-border/50 text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
             >
               {displayModels.map((model) => (
                 <option key={model} value={model}>
@@ -99,7 +104,7 @@ export default function LLMPage() {
             <select
               value={selectedWindow}
               onChange={(e) => setSelectedWindow(e.target.value)}
-              className="px-3 py-2 rounded-lg border bg-background"
+              className="px-4 py-2.5 rounded-lg border bg-card border-border/50 text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
             >
               <option value="1h">Last Hour</option>
               <option value="6h">Last 6 Hours</option>
@@ -108,11 +113,8 @@ export default function LLMPage() {
               <option value="30d">Last 30 Days</option>
             </select>
           </div>
-        </div>
-      </header>
 
-      <main className="container mx-auto px-4 py-6">
-        {loading && (
+          {loading && (
           <div className="flex items-center justify-center py-12">
             <div className="h-8 w-8 border-2 border-primary/30 border-t-primary animate-spin rounded-full" />
           </div>
@@ -126,7 +128,7 @@ export default function LLMPage() {
 
         {!loading && !error && metrics && (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 sm:mb-8">
               <div className="rounded-lg border p-4">
                 <div className="flex items-center gap-2 text-muted-foreground mb-2">
                   <DollarSign className="h-4 w-4" />
@@ -251,6 +253,7 @@ export default function LLMPage() {
             </div>
           </>
         )}
+        </div>
       </main>
     </div>
   )

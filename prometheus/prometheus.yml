@@ -2,33 +2,15 @@
 global:
   scrape_interval: 15s
   evaluation_interval: 15s
-  # Cardinality limits to prevent metric explosion
-  # These help prevent running out of memory with high-cardinality labels
 
 rule_files:
   - /etc/prometheus/rules.yml
 
-# Cardinality protection - limits on scrape samples
-# Reduces risk of OOM from high-cardinality metrics
 scrape_configs:
   - job_name: 'model_api'
     static_configs:
       - targets: ['model_api:8000']
     metrics_path: /metrics
-    # Limit samples per scrape to prevent cardinality explosion
-    # Adjust based on your cardinality - more labels = lower limit
     sample_limit: 10000
-    label_limit: 50  # Max labels per metric
-    label_value_length_limit: 128  # Max length per label value
-
-  # NEW: Scrape monitoring service (replaces Pushgateway approach)
-  - job_name: 'monitoring_service'
-    scrape_interval: 30s
-    static_configs:
-      - targets: ['monitoring_job:8001']
-    metrics_path: /metrics
-    sample_limit: 5000
-
-  - job_name: 'alertmanager'
-    static_configs:
-      - targets: ['alertmanager:9093']
+    label_limit: 50
+    label_value_length_limit: 128

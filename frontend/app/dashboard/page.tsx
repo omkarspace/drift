@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useState, Suspense, useRef, lazy } from "react"
-import { Activity, Brain, Clock, Database, Gauge, TrendingUp, Loader2, Bell, Settings, RefreshCw, Server, AlertTriangle, History } from "lucide-react"
+import { useEffect, useState, Suspense, lazy } from "react"
+import { Activity, Clock, Database, Gauge, TrendingUp, Loader2, Bell, RefreshCw, Server, AlertTriangle, History } from "lucide-react"
 import { useApi } from "@/hooks/use-api"
 import { DriftChart } from "@/components/charts/DriftChart"
 import { MetricCard } from "@/components/dashboard/MetricCard"
@@ -9,7 +9,6 @@ import { AlertDrillDown } from "@/components/alerts/AlertDrillDown"
 import { PredictionPlayground } from "@/components/predictions/PredictionPlayground"
 import { ConfusionMatrix } from "@/components/charts/ConfusionMatrix"
 import { getMetricValue, METRICS } from "@/lib/prometheus"
-import { ErrorBoundary } from "@/components/ErrorBoundary"
 import { TimeRangeSelector, TimeRange } from "@/components/TimeRangeSelector"
 import { DataExport, sampleExportData } from "@/components/DataExport"
 import { AlertsConfig } from "@/components/alerts/AlertsConfig"
@@ -20,6 +19,7 @@ import { AIAssistant } from "@/components/AIAssistant"
 import { DashboardTOC } from "@/components/dashboard/DashboardTOC"
 import { ModelHealthScore } from "@/components/dashboard/ModelHealthScore"
 import { RecommendationPanel } from "@/components/alerts/RecommendationPanel"
+import { AppHeader } from "@/components/app-header"
 
 const SliceDashboard = lazy(() => import("@/components/dashboard/SliceDashboard").then(m => ({ default: m.SliceDashboard })))
 const CustomMetricsPanel = lazy(() => import("@/components/dashboard/CustomMetricsPanel").then(m => ({ default: m.CustomMetricsPanel })))
@@ -95,34 +95,35 @@ export default function DashboardPage() {
   }, [selectedModel, timeRange])
 
   return (
-    <div className="min-h-screen bg-background pt-16">
-      {/* Header */}
-      <header className="border-b bg-card">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="min-h-screen bg-background">
+      <AppHeader />
+      
+      <main className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 pt-16 sm:pt-20">
+        <div className="glass-strong rounded-2xl border border-border/30 p-3 sm:p-4 mb-4 sm:mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-3">
-              <Brain className="h-8 w-8 text-primary" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-border/30">
+                <Gauge className="h-5 w-5 text-emerald-400" />
+              </div>
               <div>
-                <h1 className="text-2xl font-bold">Model Performance Dashboard</h1>
+                <h1 className="text-lg sm:text-xl font-bold gradient-text">Model Performance Dashboard</h1>
                 <p className="text-sm text-muted-foreground">
                   Real-time ML model performance tracking
                 </p>
               </div>
             </div>
             
-            {/* Model Selector */}
-            <div className="flex items-center gap-3">
-              {/* Backend Status */}
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted">
+            <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+              <div className="flex items-center gap-2 px-2 sm:px-3 py-1.5 rounded-lg bg-muted/50 border border-border/30 text-xs sm:text-sm">
                 {backendHealth ? (
                   <>
                     <Server className="h-4 w-4 text-green-500" />
-                    <span className="text-sm text-green-500">API Online</span>
+                    <span className="text-green-500 hidden sm:inline">API Online</span>
                   </>
                 ) : (
                   <>
                     <AlertTriangle className="h-4 w-4 text-yellow-500" />
-                    <span className="text-sm text-yellow-500">API Offline</span>
+                    <span className="text-yellow-500 hidden sm:inline">API Offline</span>
                   </>
                 )}
               </div>
@@ -134,8 +135,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* Toolbar */}
-          <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="mt-3 sm:mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <ModelStats modelId={selectedModel} />
             
             <div className="flex items-center gap-2 flex-wrap">
@@ -147,7 +147,7 @@ export default function DashboardPage() {
               <button
                 onClick={handleRefresh}
                 disabled={isRefreshing}
-                className="p-2 text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-muted/50 disabled:opacity-50"
+                className="p-2 sm:p-2.5 text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-muted/50 disabled:opacity-50 min-w-[44px] min-h-[44px] flex items-center justify-center"
                 title="Refresh data"
               >
                 <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
@@ -155,7 +155,7 @@ export default function DashboardPage() {
               
               <button
                 onClick={() => setAlertHistoryOpen(true)}
-                className="p-2 text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-muted/50"
+                className="p-2 sm:p-2.5 text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-muted/50 min-w-[44px] min-h-[44px] flex items-center justify-center"
                 title="Alert History"
               >
                 <History className="h-4 w-4" />
@@ -163,7 +163,7 @@ export default function DashboardPage() {
               
               <button
                 onClick={() => setAlertsOpen(true)}
-                className="p-2 text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-muted/50"
+                className="p-2 sm:p-2.5 text-muted-foreground hover:text-foreground transition-colors rounded-lg hover:bg-muted/50 min-w-[44px] min-h-[44px] flex items-center justify-center"
                 title="Configure alerts"
               >
                 <Bell className="h-4 w-4" />
@@ -173,18 +173,16 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
-      </header>
 
-      <main className="container mx-auto px-4 py-6">
         <DashboardTOC />
 
         {/* Key Metrics */}
-        <section id="key-metrics" className="mb-8">
-          <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+        <section id="key-metrics" className="mb-6 sm:mb-8">
+          <h2 className="text-base sm:text-lg font-semibold mb-3 sm:mb-4 flex items-center gap-2">
             <Gauge className="h-5 w-5" />
             Key Metrics
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div className="animate-observatory-reveal delay-100">
               <MetricCard
                 title="Data Drift"
@@ -226,12 +224,12 @@ export default function DashboardPage() {
         </section>
 
          {/* Model Performance */}
-         <section id="model-performance" className="mb-8">
-           <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+         <section id="model-performance" className="mb-6 sm:mb-8">
+           <h2 className="text-base sm:text-lg font-semibold mb-3 sm:mb-4 flex items-center gap-2">
              <TrendingUp className="h-5 w-5" />
              Model Performance
            </h2>
-           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
              <div className="animate-observatory-reveal delay-100">
                <MetricCard
                  title="Precision"
@@ -262,66 +260,66 @@ export default function DashboardPage() {
            </div>
          </section>
          
-         <section id="confusion-matrix" className="mb-8">
-           <ConfusionMatrix title="Classification Confusion Matrix" modelId={selectedModel} />
-         </section>
+<section id="confusion-matrix" className="mb-6 sm:mb-8">
+            <ConfusionMatrix title="Classification Confusion Matrix" modelId={selectedModel} />
+          </section>
 
-        <section id="slice-fairness" className="mb-8">
+        <section id="slice-fairness" className="mb-6 sm:mb-8">
           <Suspense fallback={<div className="h-[200px] bg-muted animate-pulse rounded-lg" />}>
             <SliceDashboard timeRange={timeRange} />
           </Suspense>
         </section>
 
-        <section id="alert-drilldown" className="mb-8">
+        <section id="alert-drilldown" className="mb-6 sm:mb-8">
           <AlertDrillDown />
         </section>
 
-        <section id="health-score" className="mb-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <section id="health-score" className="mb-6 sm:mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <ModelHealthScore modelId="iris-classifier" />
             <RecommendationPanel modelId="iris-classifier" />
           </div>
         </section>
 
-        <section id="prediction-playground" className="mb-8">
+        <section id="prediction-playground" className="mb-6 sm:mb-8">
           <PredictionPlayground 
             modelFeatures={modelInfo?.input_features || ['sepal_length', 'sepal_width', 'petal_length', 'petal_width']}
           />
         </section>
-        <section id="ai-assistant" className="mb-8">
+        <section id="ai-assistant" className="mb-6 sm:mb-8">
           <AIAssistant />
         </section>
 
-        <section id="prediction-distribution" className="mb-8">
+        <section id="prediction-distribution" className="mb-6 sm:mb-8">
           <Suspense fallback={<div className="h-[200px] bg-muted animate-pulse rounded-lg" />}>
             <PredictionDistribution />
           </Suspense>
         </section>
 
-        <section id="feature-attribution" className="mb-8">
+        <section id="feature-attribution" className="mb-6 sm:mb-8">
           <Suspense fallback={<div className="h-[200px] bg-muted animate-pulse rounded-lg" />}>
             <FeatureAttributionChart />
           </Suspense>
         </section>
 
-        <section id="ab-testing" className="mb-8">
+        <section id="ab-testing" className="mb-6 sm:mb-8">
           <Suspense fallback={<div className="h-[200px] bg-muted animate-pulse rounded-lg" />}>
             <ABTestDashboard />
           </Suspense>
         </section>
 
-        <section id="custom-metrics" className="mb-8">
+        <section id="custom-metrics" className="mb-6 sm:mb-8">
           <Suspense fallback={<div className="h-[200px] bg-muted animate-pulse rounded-lg" />}>
             <CustomMetricsPanel />
           </Suspense>
         </section>
 
-        <section id="feature-drift" className="mb-8">
-          <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+        <section id="feature-drift" className="mb-6 sm:mb-8">
+          <h2 className="text-base sm:text-lg font-semibold mb-3 sm:mb-4 flex items-center gap-2">
             <Activity className="h-5 w-5" />
             Feature Drift Analysis
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <DriftChart
               title="Sepal Length Drift"
               metric={METRICS.dataDrift}
@@ -349,12 +347,12 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        <section id="api-performance" className="mb-8">
-          <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+        <section id="api-performance" className="mb-6 sm:mb-8">
+          <h2 className="text-base sm:text-lg font-semibold mb-3 sm:mb-4 flex items-center gap-2">
             <Clock className="h-5 w-5" />
             API Performance
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <DriftChart
               title="Request Latency (p50)"
               metric="histogram_quantile(0.50, rate(model_request_latency_seconds_bucket[5m]))"
@@ -368,13 +366,13 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        <section id="model-info" className="mb-8">
-          <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+        <section id="model-info" className="mb-6 sm:mb-8">
+          <h2 className="text-base sm:text-lg font-semibold mb-3 sm:mb-4 flex items-center gap-2">
             <Database className="h-5 w-5" />
             Model Information
           </h2>
-          <div className="bg-card rounded-lg border p-4">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+          <div className="bg-card rounded-lg border p-3 sm:p-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 text-sm">
               <div>
                 <p className="text-muted-foreground">Model Type</p>
                 <p className="font-medium">{modelInfo?.name || 'Iris Classifier'}</p>
@@ -395,7 +393,7 @@ export default function DashboardPage() {
           </div>
         </section>
 
-        <section id="prediction-tester" className="mb-8">
+        <section id="prediction-tester" className="mb-6 sm:mb-8">
           <PredictionTester 
             modelFeatures={modelInfo?.input_features || ['sepal_length', 'sepal_width', 'petal_length', 'petal_width']}
             modelClasses={modelInfo?.output_classes || ['setosa', 'versicolor', 'virginica']}
@@ -405,12 +403,12 @@ export default function DashboardPage() {
 
       {/* Alert History Panel */}
       {alertHistoryOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-          <div className="w-full max-w-6xl h-[80vh] bg-card rounded-2xl shadow-xl overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-2 sm:p-4">
+          <div className="w-[95vw] sm:max-w-6xl h-[80vh] bg-card rounded-2xl shadow-xl overflow-hidden">
             <AlertHistory />
             <button
               onClick={() => setAlertHistoryOpen(false)}
-              className="absolute top-4 right-4 p-2 bg-card rounded-full shadow-lg hover:bg-muted transition-colors"
+              className="absolute top-2 sm:top-4 right-2 sm:right-4 p-2 bg-card rounded-full shadow-lg hover:bg-muted transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
             </button>

@@ -38,6 +38,11 @@ REQUEST_LATENCY = Histogram('model_request_latency_seconds', 'Latency for predic
 CLASS_COUNTER = Counter('model_prediction_class_count', 'Count of predictions per class', ['class'])
 ACCURACY_GAUGE = Gauge('model_accuracy', 'Rolling model accuracy from feedback')
 MISSING_RATIO = Gauge('model_missing_values_ratio', 'Share of missing values in recent inputs')
+PRECISION_GAUGE = Gauge('model_precision', 'Model precision score')
+RECALL_GAUGE = Gauge('model_recall', 'Model recall score')
+F1_GAUGE = Gauge('model_f1_score', 'Model F1 score')
+DATA_DRIFT_GAUGE = Gauge('drift_data_drift_score', 'Data drift score')
+PREDICTION_DRIFT_GAUGE = Gauge('drift_prediction_drift_score', 'Prediction drift score')
 
 
 async def _verify_api_key():

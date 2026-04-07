@@ -104,6 +104,17 @@ _custom_metrics_store: Dict[str, Dict[str, Any]] = {
     }
 }
 
-metrics_history: List[Dict[str, Any]] = []
+metrics_history: List[Dict[str, Any]] = [
+    {
+        "timestamp": datetime.now().isoformat(),
+        "model_accuracy": 0.92,
+        "model_precision": 0.90,
+        "model_recall": 0.91,
+        "model_f1_score": 0.905,
+        "drift_data_drift_score": 0.08,
+        "drift_prediction_drift_score": 0.05,
+        "data_missing_values_ratio": 0.02,
+    }
+]
 
 _feature_drift_history: List[Dict[str, float]] = []

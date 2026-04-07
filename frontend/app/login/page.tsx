@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Brain, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -26,13 +28,37 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden">
+    <div className="min-h-screen flex flex-col relative overflow-hidden">
+      {/* Mini header */}
+      <header className="fixed top-0 left-0 right-0 z-50">
+        <div className="glass-strong mx-auto border-b border-border/30">
+          <div className="mx-auto flex max-w-6xl items-center justify-between px-3 sm:px-4 py-3">
+            <div className="flex items-center gap-2">
+              <Link href="/" className="flex items-center gap-2">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-500 shadow-sm">
+                  <span className="text-xs font-bold text-white">D</span>
+                </div>
+                <span className="text-sm font-semibold tracking-tight">Drift</span>
+              </Link>
+            </div>
+            <div className="flex items-center gap-2 sm:gap-4">
+              <ThemeToggle />
+              <Link href="/onboarding">
+                <button className="rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 px-4 py-1.5 text-sm font-medium text-white shadow-sm shadow-emerald-500/20 hover:shadow-md hover:shadow-emerald-500/25 transition-all">
+                  Get Started
+                </button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </header>
+
       <div 
         className="absolute inset-0 bg-background"
         style={{
           backgroundImage: `
-            radial-gradient(ellipse 80% 50% at 50% -20%, hsl(190 100% 60% / 0.08) 0%, transparent 50%),
-            radial-gradient(ellipse 60% 40% at 80% 100%, hsl(270 70% 65% / 0.06) 0%, transparent 50%)
+            radial-gradient(ellipse 80% 50% at 50% -20%, hsl(160 70% 55% / 0.08) 0%, transparent 50%),
+            radial-gradient(ellipse 60% 40% at 80% 100%, hsl(230 70% 65% / 0.06) 0%, transparent 50%)
           `
         }}
       />
@@ -44,7 +70,7 @@ export default function LoginPage() {
         backgroundSize: '40px 40px'
       }} />
       
-      <div className="relative w-full max-w-md px-4">
+      <div className="relative w-full max-w-md px-4 flex items-center justify-center min-h-screen pt-16">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary/60 shadow-lg shadow-primary/30 mb-4">
             <Brain className="w-8 h-8 text-background" />
