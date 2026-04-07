@@ -1,0 +1,516 @@
+/**
+ * Backend API Client for ML Model Monitoring
+ * Integrates frontend with FastAPI backend
+ *
+ * Types are imported from @/types/api to avoid duplication.
+ */
+
+import type {
+  LoginRequest,
+  TokenResponse,
+  UserInfo,
+  APIKeyResponse,
+  HealthResponse,
+  ModelInfoResponse,
+  ModelRegisterRequest,
+  ModelRegisterResponse,
+  ModelListResponse,
+  PredictionResponse,
+  SliceMetricResponse,
+  AlertResponse,
+  AlertRuleResponse,
+  AlertRuleCreateRequest,
+  CustomMetricResponse,
+  CustomMetricCreateRequest,
+  CustomMetricEvaluation,
+  ABExperimentResponse,
+  ABExperimentCreateRequest,
+  ABResultsResponse,
+  PredictionDistributionResponse,
+  FeatureAttributionResponse,
+  HealthScoreResponse,
+  RecommendationResponse,
+  LLMMetricsResponse,
+  LLMLogRequest,
+  PlatformHealthResponse,
+  SimpleModelHealthResponse,
+  OnboardingStatusResponse,
+} from '@/types/api';
+
+export type {
+  LoginRequest,
+  TokenResponse,
+  UserInfo,
+  APIKeyResponse,
+  HealthResponse,
+  ModelInfoResponse,
+  ModelRegisterRequest,
+  ModelRegisterResponse,
+  ModelListResponse,
+  PredictionResponse,
+  SliceMetricResponse,
+  AlertResponse,
+  AlertRuleResponse,
+  AlertRuleCreateRequest,
+  CustomMetricResponse,
+  CustomMetricCreateRequest,
+  CustomMetricEvaluation,
+  ABExperimentResponse,
+  ABExperimentCreateRequest,
+  ABResultsResponse,
+  PredictionDistributionResponse,
+  FeatureAttributionResponse,
+  HealthScoreResponse,
+  RecommendationResponse,
+  LLMMetricsResponse,
+  LLMLogRequest,
+  PlatformHealthResponse,
+  SimpleModelHealthResponse,
+  OnboardingStatusResponse,
+} from '@/types/api';
+
+const API_BASE_URL = typeof window !== 'undefined'
+  ? (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000')
+  : 'http://localhost:8000';
+
+// ========================
+// Auth Token Management
+// ========================
+
+const TOKEN_KEY = 'auth_token';
+const REFRESH_TOKEN_KEY = 'refresh_token';
+const USER_KEY = 'user_info';
+
+export function getAuthToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+export function setAuthToken(token: string): void {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
+export function getRefreshToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  return localStorage.getItem(REFRESH_TOKEN_KEY);
+}
+
+export function setRefreshToken(token: string): void {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(REFRESH_TOKEN_KEY, token);
+}
+
+export function getStoredUser(): UserInfo | null {
+  if (typeof window === 'undefined') return null;
+  const userStr = localStorage.getItem(USER_KEY);
+  if (!userStr) return null;
+  try {
+    return JSON.parse(userStr);
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredUser(user: UserInfo): void {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
+}
+
+export function clearAuth(): void {
+  if (typeof window === 'undefined') return;
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(REFRESH_TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+}
+
+// ========================
+// API Client
+// ========================
+
+class APIClient {
+  private baseURL: string;
+  private token: string | null = null;
+
+  constructor(baseURL: string = API_BASE_URL) {
+    this.baseURL = baseURL;
+    this.token = getAuthToken();
+  }
+
+  async get<T = unknown>(endpoint: string): Promise<T> {
+    return this.request<T>(endpoint);
+  }
+
+  private async request<T>(
+    endpoint: string,
+    options: RequestInit = {}
+  ): Promise<T> {
+    const url = `${this.baseURL}${endpoint}`;
+    
+    const headers: HeadersInit = {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    };
+
+    // Add auth token if available
+    const token = this.token || getAuthToken();
+    if (token) {
+      (headers as Record<string, string>)['Authorization'] = `Bearer ${token}`;
+    }
+
+    const response = await fetch(url, {
+      ...options,
+      headers,
+    }).catch((networkError) => {
+      // Provide more helpful error message for network failures
+      throw new Error(
+        `Failed to connect to API. Please check that the backend server is running. ` +
+        `(Network error: ${networkError.message})`
+      );
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ detail: 'Request failed' }));
+      throw new Error(error.detail || `HTTP ${response.status}`);
+    }
+
+    return response.json();
+  }
+
+  // ========================
+  // Authentication
+  // ========================
+
+  async login(username: string, password: string): Promise<TokenResponse> {
+    const response = await this.request<TokenResponse>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    });
+    
+    this.token = response.access_token;
+    setAuthToken(response.access_token);
+    setRefreshToken(response.refresh_token);
+    
+    return response;
+  }
+
+  async refreshToken(refreshToken?: string): Promise<TokenResponse> {
+    const token = refreshToken || getRefreshToken();
+    if (!token) {
+      throw new Error('No refresh token available');
+    }
+
+    const response = await this.request<TokenResponse>('/auth/refresh', {
+      method: 'POST',
+      body: JSON.stringify(token),
+    });
+
+    this.token = response.access_token;
+    setAuthToken(response.access_token);
+    setRefreshToken(response.refresh_token);
+
+    return response;
+  }
+
+  async getCurrentUser(): Promise<UserInfo> {
+    return this.request<UserInfo>('/auth/me');
+  }
+
+  // ========================
+  // API Keys
+  // ========================
+
+  async createAPIKey(name: string, expiresInDays?: number): Promise<APIKeyResponse> {
+    return this.request<APIKeyResponse>('/auth/api-keys', {
+      method: 'POST',
+      body: JSON.stringify({ name, expires_in_days: expiresInDays }),
+    });
+  }
+
+  async listAPIKeys(): Promise<APIKeyResponse[]> {
+    return this.request<APIKeyResponse[]>('/auth/api-keys');
+  }
+
+  async revokeAPIKey(keyId: string): Promise<void> {
+    await this.request(`/auth/api-keys/${keyId}`, {
+      method: 'DELETE',
+    });
+  }
+
+  // ========================
+  // Health & Model Info
+  // ========================
+
+  async getHealth(): Promise<HealthResponse> {
+    return this.request<HealthResponse>('/health');
+  }
+
+  async getModelInfo(): Promise<ModelInfoResponse> {
+    return this.request<ModelInfoResponse>('/model/info');
+  }
+
+  // ========================
+  // Predictions
+  // ========================
+
+  async predict(features: number[], modelId?: string): Promise<PredictionResponse> {
+    return this.request<PredictionResponse>('/predict', {
+      method: 'POST',
+      body: JSON.stringify({ features, model_id: modelId }),
+    });
+  }
+
+  async submitFeedback(requestId: string, actual: number, comment?: string): Promise<void> {
+    await this.request('/feedback', {
+      method: 'POST',
+      body: JSON.stringify({ request_id: requestId, actual, comment }),
+    });
+  }
+
+  // ========================
+  // Metrics (from Prometheus)
+  // ========================
+
+  async getMetrics(): Promise<string> {
+    const url = `${this.baseURL}/metrics`;
+    const token = getAuthToken();
+    const headers: HeadersInit = {};
+    if (token) (headers as Record<string, string>)['Authorization'] = `Bearer ${token}`;
+    const response = await fetch(url, { headers });
+    return response.text();
+  }
+
+  // ========================
+  // Slice/Fairness Metrics
+  // ========================
+
+  async getSliceMetrics(modelVersion?: string, sliceName?: string): Promise<SliceMetricResponse[]> {
+    const params = new URLSearchParams();
+    if (modelVersion) params.append('model_version', modelVersion);
+    if (sliceName) params.append('slice_name', sliceName);
+    
+    const queryString = params.toString();
+    const url = queryString ? `/metrics/slices?${queryString}` : '/metrics/slices';
+    
+    return this.request<SliceMetricResponse[]>(url);
+  }
+
+  // ========================
+  // Model Management
+  // ========================
+
+  async registerModel(model: ModelRegisterRequest): Promise<ModelRegisterResponse> {
+    return this.request<ModelRegisterResponse>('/model/register', {
+      method: 'POST',
+      body: JSON.stringify(model),
+    });
+  }
+
+  async listModels(): Promise<ModelListResponse> {
+    return this.request<ModelListResponse>('/model/list');
+  }
+
+  async getModelDetails(modelId: string): Promise<ModelRegisterResponse> {
+    return this.request<ModelRegisterResponse>(`/model/${modelId}`);
+  }
+
+  async deleteModel(modelId: string): Promise<void> {
+    await this.request(`/model/${modelId}`, {
+      method: 'DELETE',
+    });
+  }
+
+  // ========================
+  // Alerts
+  // ========================
+
+  async getAlerts(filters?: { status?: string; severity?: string; limit?: number }): Promise<AlertResponse[]> {
+    const params = new URLSearchParams();
+    if (filters?.status) params.append('status_filter', filters.status);
+    if (filters?.severity) params.append('severity', filters.severity);
+    if (filters?.limit) params.append('limit', String(filters.limit));
+    
+    const queryString = params.toString();
+    const url = queryString ? `/alerts?${queryString}` : '/alerts';
+    
+    return this.request<AlertResponse[]>(url);
+  }
+
+  async acknowledgeAlert(alertId: number): Promise<AlertResponse> {
+    return this.request<AlertResponse>(`/alerts/${alertId}/acknowledge`, {
+      method: 'PUT',
+    });
+  }
+
+  async resolveAlert(alertId: number): Promise<AlertResponse> {
+    return this.request<AlertResponse>(`/alerts/${alertId}/resolve`, {
+      method: 'PUT',
+    });
+  }
+
+  // ========================
+  // Alert Rules
+  // ========================
+
+  async getAlertRules(): Promise<AlertRuleResponse[]> {
+    return this.request<AlertRuleResponse[]>('/alerts/rules');
+  }
+
+  async createAlertRule(rule: AlertRuleCreateRequest): Promise<AlertRuleResponse> {
+    return this.request<AlertRuleResponse>('/alerts/rules', {
+      method: 'POST',
+      body: JSON.stringify(rule),
+    });
+  }
+
+  async deleteAlertRule(ruleId: number): Promise<void> {
+    await this.request(`/alerts/rules/${ruleId}`, {
+      method: 'DELETE',
+    });
+  }
+
+  // ========================
+  // Custom Metrics
+  // ========================
+
+  async getCustomMetrics(): Promise<CustomMetricResponse[]> {
+    return this.request<CustomMetricResponse[]>('/metrics/custom');
+  }
+
+  async createCustomMetric(metric: CustomMetricCreateRequest): Promise<CustomMetricResponse> {
+    return this.request<CustomMetricResponse>('/metrics/custom', {
+      method: 'POST',
+      body: JSON.stringify(metric),
+    });
+  }
+
+  async deleteCustomMetric(name: string): Promise<void> {
+    await this.request(`/metrics/custom/${encodeURIComponent(name)}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async evaluateCustomMetrics(): Promise<CustomMetricEvaluation[]> {
+    return this.request<CustomMetricEvaluation[]>('/metrics/custom/evaluate');
+  }
+
+  // ========================
+  // A/B Testing
+  // ========================
+
+  async getABExperiments(): Promise<ABExperimentResponse[]> {
+    return this.request<ABExperimentResponse[]>('/ab/experiments');
+  }
+
+  async createABExperiment(experiment: ABExperimentCreateRequest): Promise<ABExperimentResponse> {
+    return this.request<ABExperimentResponse>('/ab/experiments', {
+      method: 'POST',
+      body: JSON.stringify(experiment),
+    });
+  }
+
+  async recordABPrediction(experimentId: number, data: { model_version: string; prediction: number; actual?: number }): Promise<void> {
+    await this.request(`/ab/experiments/${experimentId}/record`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async getABResults(experimentId: number): Promise<ABResultsResponse> {
+    return this.request<ABResultsResponse>(`/ab/experiments/${experimentId}/results`);
+  }
+
+  async updateABStatus(experimentId: number, status: string): Promise<void> {
+    await this.request(`/ab/experiments/${experimentId}/status?status=${status}`, {
+      method: 'PUT',
+    });
+  }
+
+  // ========================
+  // Prediction Distribution
+  // ========================
+
+  async getPredictionDistribution(): Promise<PredictionDistributionResponse> {
+    return this.request<PredictionDistributionResponse>('/metrics/prediction-distribution');
+  }
+
+  // ========================
+  // Feature Intelligence
+  // ========================
+
+  async getFeatureAttribution(): Promise<FeatureAttributionResponse> {
+    return this.request<FeatureAttributionResponse>('/metrics/feature-attribution');
+  }
+
+  async getUnstableFeatures(): Promise<{ unstable_features: Array<{ feature: string; variance: number; mean_drift: number; latest_drift: number }>; total_features_tracked: number }> {
+    return this.request('/metrics/unstable-features');
+  }
+
+  // ========================
+  // Health Score & Recommendations (Task 4)
+  // ========================
+
+  async getModelHealthScore(modelId: string): Promise<HealthScoreResponse> {
+    return this.request<HealthScoreResponse>(`/model/${modelId}/health-score`);
+  }
+
+  async getModelRecommendations(modelId: string): Promise<RecommendationResponse[]> {
+    return this.request<RecommendationResponse[]>(`/model/${modelId}/recommendations`);
+  }
+
+  async setModelReferenceData(modelId: string, targetColumn?: string): Promise<{ model_id: string; file_path: string; row_count: number; columns: string[]; uploaded_at: string }> {
+    return this.request(`/model/${modelId}/reference`, {
+      method: 'POST',
+      body: JSON.stringify({ target_column: targetColumn }),
+    });
+  }
+
+  // ========================
+  // LLM Monitoring (Task 7)
+  // ========================
+
+  async logLLM(log: LLMLogRequest): Promise<{ log_id: number; model_id: string; received: boolean }> {
+    return this.request('/llm/log', {
+      method: 'POST',
+      body: JSON.stringify(log),
+    });
+  }
+
+  async getLLMMetrics(modelId: string, window: string = '24h'): Promise<LLMMetricsResponse> {
+    return this.request<LLMMetricsResponse>(`/llm/${modelId}/metrics?window=${window}`);
+  }
+
+  async listLLMModels(): Promise<{ models: string[]; total: number }> {
+    return this.request('/llm/models');
+  }
+
+  // ========================
+  // Health View (Task 5)
+  // ========================
+
+  async getPlatformHealth(): Promise<PlatformHealthResponse> {
+    return this.request<PlatformHealthResponse>('/health');
+  }
+
+  async getAllModelsHealth(): Promise<SimpleModelHealthResponse[]> {
+    return this.request<SimpleModelHealthResponse[]>('/health/models');
+  }
+
+  async getModelHealthSimple(modelId: string): Promise<SimpleModelHealthResponse> {
+    return this.request<SimpleModelHealthResponse>(`/model/${modelId}/health-simple`);
+  }
+
+  async getOnboardingStatus(): Promise<OnboardingStatusResponse> {
+    return this.request<OnboardingStatusResponse>('/onboarding/status');
+  }
+
+  async getPlainMetrics(): Promise<{ metrics: Array<{ technical: string; plain: string; value: number }> }> {
+    return this.request('/metrics/plain');
+  }
+}
+
+// Export singleton instance
+export const api = new APIClient();
+
+// Export default for convenience
+export default api;
