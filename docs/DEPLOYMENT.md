@@ -64,7 +64,7 @@ cd monitoring
 pip install -r requirements.txt
 export PROM_PUSHGATEWAY_URL=http://localhost:9091
 export REFERENCE_DATA=../data/reference.csv
-export PREDICTIONS_LOG=../data/predictions.py
+export PREDICTIONS_LOG=../data/predictions.csv
 python monitor_loop.py
 ```
 

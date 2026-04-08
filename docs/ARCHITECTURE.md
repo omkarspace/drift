@@ -104,6 +104,7 @@ main.py
   ├── security_config.py (production config, Vault)
   ├── middleware.py       (trace context, CSRF)
   ├── observability.py   (OpenTelemetry, logging)
+  ├── drift_api.py       (Celery-based drift detection)
   ├── recommendations.py (AI recommendations engine)
   ├── routers/
   │   ├── health.py       → config, database, cache

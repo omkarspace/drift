@@ -45,7 +45,7 @@ A production-ready ML monitoring platform built with FastAPI, Evidently AI, Prom
 - ✅ **Per-feature drift tracking**
 - ✅ **Precision, Recall, F1 score metrics**
 - ✅ **Enhanced Grafana dashboard** with latency percentiles
-- ✅ **14 Prometheus alerting rules**
+- ✅ **21 Prometheus alerting rules**
 - ✅ **Sample data generator script**
 - ✅ **Multi-model selector support**
 - ✅ **Prediction tester component**
@@ -289,6 +289,7 @@ curl http://localhost:8000/model/info
 │
 ├── model_api/                  # FastAPI backend service
 │   ├── app/
+│   │   ├── drift_api.py       # Drift detection endpoints (Celery)
 │   │   ├── main.py            # Main application & endpoints
 │   │   ├── security.py        # JWT, API keys, authentication
 │   │   ├── security_config.py # Security configuration
@@ -617,6 +618,14 @@ The database is initialized automatically using [`postgres/init/01-init.sql`](po
 | `/onboarding/status` | GET | Onboarding progress |
 | `/metrics/plain` | GET | Metrics with plain English labels |
 | `/metrics` | GET | Prometheus metrics |
+| `/metrics/prediction-distribution` | GET | Distribution comparison |
+| `/metrics/feature-attribution` | GET | Feature drift scores |
+| `/metrics/unstable-features` | GET | Unstable features |
+| `/api/v1/drift/detect` | POST | Trigger drift detection |
+| `/api/v1/drift/status/{task_id}` | GET | Drift task status |
+| `/api/v1/drift/latest/{model_name}` | GET | Latest drift result |
+| `/api/v1/drift/batch` | POST | Batch drift detection |
+| `/api/v1/drift/history/{model_name}` | GET | Drift history |
 | `/feedback` | POST | Submit ground truth |
 | `/auth/login` | POST | User login (JWT) |
 | `/auth/register` | POST | User registration |

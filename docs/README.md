@@ -78,7 +78,7 @@ User / App
 - **Auto-detection** — Analyze CSV files for feature types
 
 ### Alerting
-- **24 Prometheus alert rules** — SLO burn-rate, drift, accuracy, latency, data quality
+- **21 Prometheus alert rules** — SLO burn-rate, drift, accuracy, latency, data quality
 - **Multi-channel** — Slack, Email, PagerDuty, Microsoft Teams, Webhooks
 - **Custom alert rules** — User-defined metric/condition/threshold via UI
 - **Alert lifecycle** — Firing → Acknowledged → Resolved
@@ -219,7 +219,7 @@ drift/
 │   └── celery_tasks.py          # Async Celery tasks
 │
 ├── postgres/init/               # Database schema (10 tables)
-├── prometheus/                  # Prometheus config + 24 alert rules
+├── prometheus/                  # Prometheus config + 21 alert rules
 ├── alertmanager/                # Alertmanager config (6 receivers)
 ├── grafana/                     # Grafana provisioning + dashboards
 ├── tempo/                       # Tempo tracing config
@@ -238,7 +238,7 @@ drift/
 
 | Document | Description |
 |----------|-------------|
-| [API Reference](API.md) | All 39 endpoints with request/response schemas |
+| [API Reference](API.md) | All 52 endpoints with request/response schemas |
 | [Architecture](ARCHITECTURE.md) | System design, data flow, component relationships |
 | [Deployment](DEPLOYMENT.md) | Docker, Kubernetes, production deployment |
 | [Configuration](CONFIGURATION.md) | 100+ environment variables with defaults |

@@ -75,14 +75,11 @@ Both are optional unless `REQUIRE_AUTH=true`.
 | 45 | `GET` | `/llm/models` | Optional | List LLM models |
 | 46 | `GET` | `/onboarding/status` | Optional | Onboarding progress |
 | 47 | `GET` | `/metrics/plain` | Optional | Metrics with plain English labels |
-| 48 | `GET` | `/api/v1/drift/status/{task_id}` | Optional | Drift task status |
-| 49 | `GET` | `/api/v1/drift/latest/{model_name}` | Optional | Latest drift result |
-| 50 | `POST` | `/api/v1/drift/batch` | Optional | Batch drift detection |
-| 51 | `GET` | `/api/v1/drift/history/{model_name}` | Optional | Drift history |
-| 36 | `GET` | `/api/v1/drift/status/{task_id}` | Optional | Drift task status |
-| 37 | `GET` | `/api/v1/drift/latest/{model_name}` | Optional | Latest drift result |
-| 38 | `POST` | `/api/v1/drift/batch` | Optional | Batch drift detection |
-| 39 | `GET` | `/api/v1/drift/history/{model_name}` | Optional | Drift history |
+| 48 | `POST` | `/api/v1/drift/detect` | Optional | Trigger drift detection |
+| 49 | `GET` | `/api/v1/drift/status/{task_id}` | Optional | Drift task status |
+| 50 | `GET` | `/api/v1/drift/latest/{model_name}` | Optional | Latest drift result |
+| 51 | `POST` | `/api/v1/drift/batch` | Optional | Batch drift detection |
+| 52 | `GET` | `/api/v1/drift/history/{model_name}` | Optional | Drift history |
 
 ---
 

@@ -24,6 +24,7 @@ All configuration is via environment variables. Copy `.env.example` to `.env` an
 | `ADMIN_API_KEYS` | `""` | Comma-separated admin API keys with elevated permissions |
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | `30` | JWT access token lifetime |
 | `REFRESH_TOKEN_EXPIRE_DAYS` | `7` | JWT refresh token lifetime |
+| `JWT_ALGORITHM` | `HS256` | JWT signing algorithm |
 | `JWT_ISSUER` | `ml-model-api` | JWT issuer claim |
 | `JWT_AUDIENCE` | `ml-model-api` | JWT audience claim |
 | `API_KEY_PREFIX` | `mlapi_` | Prefix for generated API keys |
