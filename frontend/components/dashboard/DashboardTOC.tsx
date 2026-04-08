@@ -18,21 +18,21 @@ const sections = [
 
 export function DashboardTOC() {
   return (
-    <nav aria-label="Dashboard sections" className="sticky top-16 z-30 -mx-4 px-4 mb-6">
-      <div className="flex items-center gap-1 overflow-x-auto pb-2">
+    <nav aria-label="Dashboard sections" className="sticky top-16 z-30 -mx-4 px-4 mb-8">
+      <div className="flex items-center gap-3 overflow-x-auto pb-4 no-scrollbar">
         {sections.map(({ id, label }) => (
           <button
             key={id}
             onClick={() => {
               const el = document.getElementById(id)
               if (el) {
-                const top = el.offsetTop - 80
+                const top = el.offsetTop - 100
                 window.scrollTo({ top, behavior: "smooth" })
               }
             }}
             className={cn(
-              "flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full whitespace-nowrap transition-all shrink-0",
-              "text-muted-foreground hover:text-foreground hover:bg-muted/50 border border-transparent"
+              "flex items-center gap-2 px-5 py-2.5 text-[10px] font-black uppercase tracking-[0.2em] rounded-xl whitespace-nowrap transition-all duration-300 shrink-0",
+              "glass-mild border border-border/10 text-muted-foreground hover:text-primary hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 active:scale-95"
             )}
           >
             {label}

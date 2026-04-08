@@ -22,6 +22,9 @@ X-API-Key: mlapi_<key>
 
 Both are optional unless `REQUIRE_AUTH=true`.
 
+> [!TIP]
+> **Interactive Management**: While the underlying API supports these features, we recommend using the **Settings Hub** (`/settings`) in the Drift UI for managing **API Keys** and **Webhook** alerting pipelines. This provides real-time validation and a simplified management interface.
+
 ---
 
 ## Endpoints Overview

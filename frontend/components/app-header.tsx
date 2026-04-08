@@ -24,9 +24,9 @@ export function AppHeader() {
   const pathname = usePathname();
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50">
-      <div className="glass-strong mx-auto border-b border-border/30">
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 sm:py-3.5">
+    <header className="fixed top-2 sm:top-4 left-0 right-0 z-50 px-2 sm:px-4">
+      <div className="glass-strong mx-auto rounded-2xl border border-white/10 dark:border-white/5 shadow-premium max-w-6xl overflow-hidden">
+        <nav className="mx-auto flex items-center justify-between px-4 py-2 sm:px-6 sm:py-3">
           <div className="flex items-center gap-x-6 lg:gap-x-10">
             <Link href="/" className="flex items-center gap-2">
               <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-500 shadow-sm sm:h-8 sm:w-8">
@@ -39,13 +39,21 @@ export function AppHeader() {
                 <Link
                   key={item.name}
                   href={item.href}
-                  className={`text-sm transition-colors hover:text-foreground ${
+                  className={`relative text-sm transition-all duration-300 hover:text-foreground group py-1 ${
                     pathname === item.href
-                      ? "text-foreground font-medium"
-                      : "text-muted-foreground"
+                      ? "text-foreground font-semibold"
+                      : "text-muted-foreground/80"
                   }`}
                 >
                   {item.name}
+                  {pathname === item.href && (
+                    <motion.div
+                      layoutId="nav-active"
+                      className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-full"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    />
+                  )}
+                  <div className="absolute -bottom-1 left-0 right-0 h-0.5 bg-foreground/10 rounded-full transition-all duration-300 scale-x-0 group-hover:scale-x-100 origin-left" />
                 </Link>
               ))}
               {externalLinks.map((item) => (

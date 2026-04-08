@@ -45,41 +45,34 @@ Drift is a monorepo containing three services, a PostgreSQL database, Redis cach
 
 | Responsibility | Implementation |
 |----------------|----------------|
-| Routing | App Router with `page.tsx` files under `src/app/` |
-| Auth | Supabase Auth + custom JWT context provider |
-| State | React Context (auth, theme) + local state (components) |
-| Data fetching | `APIClient` singleton → `fetch()` with auto-retry and token refresh |
-| Styling | Tailwind CSS with custom design tokens from `design/tokens.json` |
-| Charts | Recharts with LTTB downsampling for large datasets |
+| Routing | App Router with App Shell strategy (`(app)` layout) |
+| Layout | Persistent `AppSidebar` + Global `ActivityFeed` drawer |
+| UX Standards | Glassmorphism, Premium high-contrast containers, OKLCH colors |
+| Auth | Supabase Auth + JWT Context with real-time session recovery |
+| State | Modularized Dashboard State (Tabs) + React Context |
+| Data fetching | `APIClient` singleton with `useApi` custom hooks |
+| Styling | Tailwind CSS v3/v4 + Framer Motion for micro-animations |
+| Content | Dynamic Onboarding Checklist + Fleet Health Summaries |
 
 **Key routes:**
 | Route | Purpose |
 |-------|---------|
-| `/` | Marketing landing page |
-| `/dashboard` | Main monitoring dashboard (metrics, charts, A/B testing) |
-| `/health` | Non-technical health view with plain English |
-| `/onboarding` | 3-step onboarding wizard for new users |
-| `/llm` | LLM monitoring (cost, latency, quality) |
-| `/models` | Model registry management |
-| `/login` | Auth (OAuth, magic link, credentials) |
+| `/` | Modern marketing landing page (animated hero, integrations) |
+| `/dashboard` | Reformatted tabbed dashboard (Overview, Performance, Data, Inference) |
+| `/health` | Visual-first fleet health overview |
+| `/settings` | **[NEW]** Configuration Hub (API Keys, Webhooks, Notifications) |
+| `/models` | Fleet management with real-time health summary |
+| `/llm` | **[UPGRADED]** Lexicon Observability (Cost, Quality, Performance) |
+| `/design-system`| **[NEW]** UX Primitives & Design guidelines for developers |
 
 **Key components:**
 | Component | Purpose |
 |-----------|---------|
-| `components/health/` | Health view components |
-| │ ├── `PlatformHealthHeader.tsx` | Overall platform health header |
-| │ ├── `ModelHealthCard.tsx` | Per-model health card |
-| │ └── `HealthToggle.tsx` | Technical/Health view toggle |
-| `components/onboarding/` | Onboarding wizard components |
-| │ ├── `OnboardingProgress.tsx` | 3-step progress indicator |
-| │ ├── `ConnectionStep.tsx` | Model connection (SDK/API) |
-| │ ├── `ReferenceDataStep.tsx` | CSV upload & schema detection |
-| │ └── `CompletionStep.tsx` | Success & confetti |
-| `components/dashboard/` | Dashboard redesign components |
-| │ ├── `ModelHealthRing.tsx` | SVG circular progress ring |
-| │ ├── `TimeRangePicker.tsx` | Time range selector (1h/6h/24h/7d/30d) |
-| │ ├── `DriftTimeline.tsx` | Drift events timeline |
-| │ └── `AnimatedMetricCard.tsx` | Count-up animation cards |
+| `components/dashboard/tabs/` | Modularized dashboard view controllers |
+| `components/layout/` | App shell components (`AppSidebar`, `ActivityFeed`) |
+| `components/settings/` | Interactive configuration widgets (Webhooks, API Keys) |
+| `components/onboarding/` | High-fidelity configuration wizard and dashboard widgets |
+| `components/ui/` | Premium primitives (`MetricCard`, `PremiumCard`, `EmptyState`, `Skeleton`) |
 
 ### Model API (FastAPI)
 

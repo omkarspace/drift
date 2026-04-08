@@ -30,13 +30,13 @@ export function ModelHealthCard({ model }: ModelHealthCardProps) {
 
   const data = model || defaultModel
 
-  const getStatusColor = (color: string) => {
+  const getStatusColors = (color: string) => {
     switch (color) {
-      case "green": return "text-green-500 bg-green-500/10 border-green-500/30"
-      case "yellow": return "text-yellow-500 bg-yellow-500/10 border-yellow-500/30"
-      case "orange": return "text-orange-500 bg-orange-500/10 border-orange-500/30"
-      case "red": return "text-red-500 bg-red-500/10 border-red-500/30"
-      default: return "text-gray-500 bg-gray-500/10 border-gray-500/30"
+      case "green": return "border-emerald-500/20 from-emerald-500/5 to-transparent text-emerald-400"
+      case "yellow": return "border-amber-500/20 from-amber-500/5 to-transparent text-amber-400"
+      case "orange": return "border-orange-500/20 from-orange-500/5 to-transparent text-orange-400"
+      case "red": return "border-rose-500/20 from-rose-500/5 to-transparent text-rose-400"
+      default: return "border-slate-500/20 from-slate-500/5 to-transparent text-slate-400"
     }
   }
 
@@ -52,71 +52,81 @@ export function ModelHealthCard({ model }: ModelHealthCardProps) {
 
   const getTrendIcon = (trend: string) => {
     switch (trend) {
-      case "improving": return <TrendingUp className="h-4 w-4 text-green-500" />
-      case "degrading": return <TrendingDown className="h-4 w-4 text-red-500" />
-      default: return <Minus className="h-4 w-4 text-muted-foreground" />
+      case "improving": return <TrendingUp className="h-4 w-4 text-emerald-400" />
+      case "degrading": return <TrendingDown className="h-4 w-4 text-rose-400" />
+      default: return <Minus className="h-4 w-4 text-muted-foreground/50" />
     }
   }
 
-  const circumference = 2 * Math.PI * 45
+  const radius = 38
+  const circumference = 2 * Math.PI * radius
   const strokeDashoffset = circumference - (data.health_score / 100) * circumference
 
   return (
-    <div className={cn("rounded-xl border p-6", getStatusColor(data.status_color))}>
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-background/50">
-            {getStatusIcon(data.status_color)}
-          </div>
-          <div>
-            <h3 className="font-semibold text-lg">{data.model_name}</h3>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span>Health score: {data.health_score}</span>
-              {getTrendIcon(data.trend)}
+    <div className={cn(
+      "premium-card glass-strong p-6 bg-gradient-to-br border transition-all duration-500 hover:scale-[1.02] group",
+      getStatusColors(data.status_color)
+    )}>
+      <div className="flex items-start justify-between mb-6">
+        <div className="space-y-3">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-background/40 border border-current shadow-lg shadow-current/10 group-hover:scale-110 transition-transform duration-500">
+              {getStatusIcon(data.status_color)}
+            </div>
+            <div>
+              <h3 className="font-bold text-lg text-foreground group-hover:translate-x-1 transition-transform duration-500">{data.model_name}</h3>
+              <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground/60">
+                <span>Fleet Asset</span>
+                <span className="h-1 w-1 rounded-full bg-border" />
+                {getTrendIcon(data.trend)}
+              </div>
             </div>
           </div>
         </div>
         
-        <div className="relative w-20 h-20">
-          <svg className="w-20 h-20 transform -rotate-90">
-            <circle cx="40" cy="40" r="45" stroke="currentColor" strokeWidth="8" fill="none" className="text-muted/20" />
+        <div className="relative w-20 h-20 -mr-2">
+          <svg className="w-20 h-20 transform -rotate-90 drop-shadow-[0_0_8px_rgba(0,0,0,0.2)]">
+            <circle cx="40" cy="40" r={radius} stroke="currentColor" strokeWidth="6" fill="none" className="opacity-10" />
             <circle
-              cx="40" cy="40" r="45" stroke="currentColor" strokeWidth="8" fill="none"
+              cx="40" cy="40" r={radius} stroke="currentColor" strokeWidth="6" fill="none"
               strokeDasharray={circumference}
               strokeDashoffset={strokeDashoffset}
               strokeLinecap="round"
-              className={data.status_color === "green" ? "text-green-500" : data.status_color === "yellow" ? "text-yellow-500" : "text-red-500"}
+              className="transition-all duration-1000 ease-out"
             />
           </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-2xl font-bold">{data.health_score}</span>
+          <div className="absolute inset-0 flex flex-col items-center justify-center pt-0.5">
+            <span className="text-xl font-black text-foreground">{data.health_score}</span>
+            <span className="text-[8px] font-bold text-muted-foreground/40 uppercase tracking-tighter">Score</span>
           </div>
         </div>
       </div>
 
-      <p className="text-sm mb-4">{data.status_message}</p>
-
-      <div className="grid grid-cols-3 gap-4 mb-4">
-        <div className="text-center p-3 rounded-lg bg-background/50">
-          <p className="text-xs text-muted-foreground mb-1">Accuracy</p>
-          <p className="font-semibold">{data.metrics.accuracy}</p>
-        </div>
-        <div className="text-center p-3 rounded-lg bg-background/50">
-          <p className="text-xs text-muted-foreground mb-1">Drift</p>
-          <p className="font-semibold">{data.metrics.drift}</p>
-        </div>
-        <div className="text-center p-3 rounded-lg bg-background/50">
-          <p className="text-xs text-muted-foreground mb-1">Predictions</p>
-          <p className="font-semibold">{data.metrics.predictions_today.toLocaleString()}</p>
-        </div>
+      <div className="glass-mild rounded-xl p-4 mb-6 border border-border/10">
+        <p className="text-xs text-muted-foreground/80 leading-relaxed font-medium">
+          {data.status_message}
+        </p>
       </div>
 
-      <div className="flex gap-2">
-        <button className="flex-1 py-2 px-4 text-sm font-medium rounded-lg bg-background/50 hover:bg-background transition-colors">
-          View Details
+      <div className="grid grid-cols-3 gap-3 mb-6">
+        {[
+          { label: "Accuracy", value: data.metrics.accuracy },
+          { label: "Drift", value: data.metrics.drift },
+          { label: "Predicts", value: data.metrics.predictions_today.toLocaleString() }
+        ].map((m, i) => (
+          <div key={i} className="text-center p-2.5 rounded-xl bg-background/30 border border-border/5 group-hover:bg-background/40 transition-colors duration-500">
+            <p className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest mb-1">{m.label}</p>
+            <p className="font-bold text-sm text-foreground">{m.value}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex gap-3">
+        <button className="flex-1 py-2.5 px-4 text-xs font-bold rounded-xl bg-foreground/5 hover:bg-foreground/10 border border-foreground/5 text-foreground transition-all duration-500 hover:shadow-lg">
+          ANALYZE
         </button>
-        <button className="flex-1 py-2 px-4 text-sm font-medium rounded-lg bg-background/50 hover:bg-background transition-colors">
-          See Alerts
+        <button className="flex-1 py-2.5 px-4 text-xs font-bold rounded-xl bg-primary text-primary-foreground hover:shadow-[0_0_20px_rgba(var(--primary),0.3)] transition-all duration-500">
+          ALERTS
         </button>
       </div>
     </div>

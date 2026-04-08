@@ -189,6 +189,26 @@ All configuration is via environment variables. Copy `.env.example` to `.env` an
 
 ---
 
+## Interactive Configuration (v2.1+)
+
+Many settings can now be managed directly via the Drift UI in the **Settings Hub**, persisting across sessions without requiring environment variable updates or service restarts.
+
+### 🔑 Authentication & Access
+- **API Keys**: Generate and track SDK/CLI keys from `/settings`. These act as `X-API-Key` headers for model registry and prediction ingestion.
+- **Key Prefixing**: Customizable (default `mlapi_`) for organization-wide identification.
+
+### 🔔 Alert Pipelines (Webhooks)
+Outbound notifications can be configured in `/settings` with support for:
+- **Global Webhooks**: POST payloads to external endpoints on drift detection.
+- **Event Filtering**: Toggle alerts for Drift, Performance degradation, and Data Quality issues.
+- **Notification Channels**: Switch between Slack, Email, and System alerts.
+
+### 🧪 LLM & Registry Status
+- **LLM Monitoring**: Configure model-specific monitoring windows (1h, 24h, 7d) interactively from `/llm`.
+- **Fleet Summaries**: Real-time aggregate health calculation for all registered models.
+
+---
+
 ## Explainability (Coming Soon)
 
 | Variable | Default | Description |

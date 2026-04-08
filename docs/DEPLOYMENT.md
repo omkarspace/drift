@@ -29,13 +29,13 @@ docker-compose logs -f model_api
 
 | Service | URL | Notes |
 |---------|-----|-------|
-| Frontend | http://localhost:3000 | Next.js dev server |
-| API | http://localhost:8000 | FastAPI with hot reload |
-| API Docs | http://localhost:8000/docs | Swagger UI |
+| Frontend | http://localhost:3000 | Next.js App Shell |
+| API | http://localhost:8000 | FastAPI Gateway |
+| Dashboard | http://localhost:3000/dashboard | Tabbed Monitoring Hub |
+| **Settings** | http://localhost:3000/settings | Interactive Config Hub |
+| **Design Sys** | http://localhost:3000/design-system | UX Primitives Showcase |
 | Prometheus | http://localhost:9090 | Metrics query UI |
 | Grafana | http://localhost:3001 | admin/admin |
-| Tempo | http://localhost:16686 | Jaeger trace UI |
-| Alertmanager | http://localhost:9093 | Alert management |
 
 ### Local Development (Without Docker)
 
@@ -200,6 +200,8 @@ vault token create -policy=ml-monitoring -ttl=8760h
 ### Monitoring
 - [ ] Prometheus retention set to 15 days
 - [ ] Alertmanager configured with Slack webhook
+- [ ] **Webhooks**: Validated external endpoints in `/settings`
+- [ ] **Onboarding**: Checklist completed for first model deployment
 - [ ] Grafana dashboards auto-provisioned
 - [ ] Tempo tracing endpoint configured
 

@@ -39,14 +39,14 @@ export function MetricCard({
     const { warning, critical } = thresholds
 
     if (inverse) {
-      if (value >= critical) return "text-green-500"
-      if (value >= warning) return "text-yellow-500"
-      return "text-red-500"
+      if (value >= critical) return "text-emerald-500 dark:text-emerald-400"
+      if (value >= warning) return "text-amber-500 dark:text-amber-400"
+      return "text-rose-500 dark:text-rose-400"
     }
 
-    if (value >= critical) return "text-green-500"
-    if (value >= warning) return "text-yellow-500"
-    return "text-red-500"
+    if (value >= critical) return "text-emerald-500 dark:text-emerald-400"
+    if (value >= warning) return "text-amber-500 dark:text-amber-400"
+    return "text-rose-500 dark:text-rose-400"
   }
 
   const getStatusIcon = () => {
@@ -54,12 +54,12 @@ export function MetricCard({
     if (!thresholds) return null
 
     const { warning, critical } = thresholds
-    const isGood = inverse ? value < warning : value >= critical
-    const isWarning = inverse ? value >= warning && value < critical : value >= warning && value < critical
+    const isGood = inverse ? value >= critical : value >= critical
+    const isWarning = inverse ? (value < critical && value >= warning) : (value < critical && value >= warning)
 
-    if (isGood) return <CheckCircle2 className="h-4 w-4 text-green-500" aria-label="Good" />
-    if (isWarning) return <AlertTriangle className="h-4 w-4 text-yellow-500" aria-label="Warning" />
-    return <XCircle className="h-4 w-4 text-red-500" aria-label="Critical" />
+    if (isGood) return <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+    if (isWarning) return <AlertTriangle className="h-4 w-4 text-amber-500" />
+    return <XCircle className="h-4 w-4 text-rose-500" />
   }
 
   const formatValue = (val: number | null) => {
@@ -68,39 +68,44 @@ export function MetricCard({
   }
 
   return (
-    <Card className={isLive ? "relative overflow-hidden" : ""} aria-live={isLive ? "polite" : undefined}>
+    <Card className={cn(
+      "premium-card glass-strong hover:border-primary/30 transition-all duration-300",
+      isLive ? "relative overflow-hidden" : ""
+    )} aria-live={isLive ? "polite" : undefined}>
       {isLive && (
         <div className="absolute top-0 right-0 w-16 h-16">
           <div className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary animate-pulse" />
         </div>
       )}
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">
+        <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
           {title}
         </CardTitle>
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <div className="space-y-2">
-            <div className="h-9 w-24 bg-muted animate-pulse rounded" />
-            <div className="h-3 w-32 bg-muted/50 animate-pulse rounded" />
+          <div className="space-y-3">
+            <div className="h-10 w-24 bg-muted/30 animate-pulse rounded-lg" />
+            <div className="h-3 w-32 bg-muted/20 animate-pulse rounded-md" />
           </div>
         ) : (
-          <>
-            <div className="flex items-center gap-2">
+          <div className="animate-scale-in">
+            <div className="flex items-end gap-2">
               <div 
-                className={cn("text-3xl font-bold font-mono", getStatusColor())}
+                className={cn("text-4xl font-bold tracking-tight", getStatusColor())}
                 title={value !== null ? `${(value * 100).toFixed(2)}${unit}` : undefined}
               >
                 {formatValue(value)}
               </div>
-              {getStatusIcon()}
+              <div className="mb-1.5 opacity-60">
+                {getStatusIcon()}
+              </div>
             </div>
             {description && (
-              <p className="text-xs text-muted-foreground mt-1">{description}</p>
+              <p className="text-sm text-muted-foreground/80 mt-2 leading-relaxed">{description}</p>
             )}
             <span className="sr-only">{value === null ? "No data" : "Normal"}</span>
-          </>
+          </div>
         )}
       </CardContent>
     </Card>

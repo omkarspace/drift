@@ -35,28 +35,17 @@ A production-ready ML monitoring platform built with FastAPI, Evidently AI, Prom
 
 ## ✨ What's New (v2.1)
 
-- ✅ **Python SDK** - `drift-sdk` pip package with `@monitor` decorator
-- ✅ **Health View** - Non-technical dashboard with plain English explanations
-- ✅ **Onboarding Wizard** - 3-step guided setup for first-time users
-- ✅ **LLM Monitoring** - Track OpenAI/Anthropic costs, latency, and quality
-- ✅ **Recommendations Engine** - AI-powered health score and action items
-- ✅ **Demo Mode** - Try with pre-loaded Iris classifier
-- ✅ **Health check endpoints** for container orchestration
-- ✅ **Per-feature drift tracking**
-- ✅ **Precision, Recall, F1 score metrics**
-- ✅ **Enhanced Grafana dashboard** with latency percentiles
-- ✅ **21 Prometheus alerting rules**
-- ✅ **Sample data generator script**
-- ✅ **Multi-model selector support**
-- ✅ **Prediction tester component**
-- ✅ **JWT authentication** with API keys
-- ✅ **Redis caching** support
-- ✅ **Production-ready nginx** reverse proxy
-- ✅ **Kubernetes manifests**
-- ✅ **A/B testing support**
-- ✅ **Model registry integration** (MLflow)
-- ✅ **Automated retraining triggers**
-- 🚧 **SHAP Explainability** - Coming soon (feature importance visualization)
+- ✅ **Professional App Shell** - SaaS-grade sidebar with persistent observability
+- ✅ **Modular Dashboard** - Tabbed monitoring with specialized views
+- ✅ **Settings Hub** - Interactive Webhook and API Key management
+- ✅ **Lexicon Observability** - Upgraded LLM cost, latency, and quality tracking
+- ✅ **Fleet Intelligence** - Aggregate health scores across all monitored models
+- ✅ **Activity Feed** - Real-time system events and alert notifications
+- ✅ **Onboarding Checklist** - Guided setup status directly on the dashboard
+- ✅ **Design System** - Centralized UX primitives for visual consistency (/design-system)
+- ✅ **Python SDK** - `drift-sdk` with auto-ingestion capabilities
+- ✅ **A/B Testing** - Side-by-side performance evaluation pipeline
+- ✅ **Terraform & K8s** - Full infrastructure-as-code support (v1.x manifests included)
 
 ---
 
@@ -269,12 +258,12 @@ curl http://localhost:8000/model/info
 
 | Page | URL | Description |
 |------|-----|-------------|
-| Dashboard | http://localhost:3000/dashboard | Main monitoring dashboard |
-| Health View | http://localhost:3000/health | Non-technical view |
-| Onboarding | http://localhost:3000/onboarding | First-time setup wizard |
-| LLM Monitoring | http://localhost:3000/llm | LLM cost & quality tracking |
-| Models | http://localhost:3000/models | Model management |
-| Login | http://localhost:3000/login | User authentication |
+| Dashboard | http://localhost:3000/dashboard | Tabbed Monitoring Hub |
+| **Settings** | http://localhost:3000/settings | API Keys & Webhooks Hub |
+| **LLM Tracking**| http://localhost:3000/llm | Lexicon cost & quality |
+| **Fleet Registry**| http://localhost:3000/models | Asset management |
+| **Health View** | http://localhost:3000/health | Non-technical visual view |
+| **UX Primitives**| http://localhost:3000/design-system| Component library showcase |
 
 ---
 
@@ -326,53 +315,22 @@ curl http://localhost:8000/model/info
 │   ├── requirements.txt       # Python dependencies
 │   └── Dockerfile             # Container image
 │
-├── frontend/                   # Next.js dashboard
-│   ├── src/
-│   │   ├── app/              # Next.js app router
-│   │   │   ├── page.tsx      # Landing page
-│   │   │   ├── dashboard/    # Dashboard page
-│   │   │   ├── login/        # Login page
-│   │   │   ├── layout.tsx   # Root layout
-│   │   │   ├── globals.css   # Global styles
-│   │   │   ├── health/       # Health View (plain English)
-│   │   │   ├── onboarding/   # Onboarding wizard
-│   │   │   └── llm/          # LLM Monitoring
-│   │   ├── components/
-│   │   │   ├── health/       # Health view components
-│   │   │   │   ├── PlatformHealthHeader.tsx
-│   │   │   │   ├── ModelHealthCard.tsx
-│   │   │   │   └── HealthToggle.tsx
-│   │   │   ├── onboarding/   # Onboarding components
-│   │   │   │   ├── OnboardingProgress.tsx
-│   │   │   │   ├── ConnectionStep.tsx
-│   │   │   │   ├── ReferenceDataStep.tsx
-│   │   │   │   └── CompletionStep.tsx
-│   │   │   ├── dashboard/    # Dashboard components
-│   │   │   │   ├── ModelHealthRing.tsx
-│   │   │   │   ├── TimeRangePicker.tsx
-│   │   │   │   ├── DriftTimeline.tsx
-│   │   │   │   └── AnimatedMetricCard.tsx
-│   │   │   ├── MetricCard.tsx
-│   │   │   ├── DriftChart.tsx
-│   │   │   ├── Navbar.tsx
-│   │   │   ├── ThemeProvider.tsx
-│   │   │   ├── ErrorBoundary.tsx
-│   │   │   ├── NotificationCenter.tsx
-│   │   │   ├── TimeRangeSelector.tsx
-│   │   │   ├── DataExport.tsx
-│   │   │   ├── AlertsConfig.tsx
-│   │   │   ├── MultiModelSelector.tsx
-│   │   │   ├── PredictionTester.tsx
-│   │   │   └── ui/           # UI primitives
-│   │   └── lib/              # Utilities
-│   │       ├── api.ts        # API client
-│   │       ├── prometheus.ts # Prometheus queries
-│   │       ├── auth-context.tsx
-│   │       └── utils.ts
-│   ├── package.json
-│   ├── tailwind.config.ts
-│   ├── next.config.js
-│   └── Dockerfile
+├── frontend/                   # Next.js 14 App Shell
+│   ├── app/                    # Next.js App Router (v2.1 strategy)
+│   │   ├── (app)/              # Modernized application logic
+│   │   │   ├── dashboard/      # Tabbed monitoring hub
+│   │   │   ├── settings/       # Configuration hub
+│   │   │   ├── models/         # Model registry
+│   │   │   └── llm/            # Lexicon observability
+│   │   ├── design-system/      # UX Primitives showcase
+│   │   └── ...
+│   ├── components/
+│   │   ├── dashboard/          # Modular tab components
+│   │   ├── layout/             # Shell components (Sidebar, Activity)
+│   │   ├── settings/           # Interactive config widgets
+│   │   └── ui/                 # Premium design system primitives
+│   ├── lib/                    # API client and hooks
+│   └── ...
 │
 ├── sdk/                        # Python SDK package
 │   ├── drift_sdk/             # Main package

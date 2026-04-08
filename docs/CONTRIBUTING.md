@@ -141,6 +141,14 @@ print("debug")  # use logger instead
 
 Do not add code comments unless explicitly asked. Code should be self-documenting through clear naming.
 
+### Visual & UX Standards (v2.1+)
+
+All new features must adhere to the **Drift Premium Design Language**:
+- **Design System Showcase:** Visit `/design-system` in the app to preview available primitives (`MetricCard`, `PremiumCard`, `EmptyState`, etc.).
+- **Styling:** Use `oklch` for color definitions to ensure perceptual uniformity.
+- **Glassmorphism:** Use the `glass` or `glass-strong` utility classes for container backgrounds.
+- **Animations:** Use `animate-fade-in-up` or `animate-scale-in` for entering elements.
+
 ---
 
 ## API Development

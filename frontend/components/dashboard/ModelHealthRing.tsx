@@ -83,9 +83,12 @@ export function ModelHealthRing({
             }}
           />
         </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className={cn("text-3xl font-bold", colorClass)}>
+        <div className="absolute inset-0 flex flex-col items-center justify-center pt-1">
+          <span className={cn("text-3xl font-black tracking-tighter", colorClass)}>
             {animatedScore}
+          </span>
+          <span className="text-[10px] font-bold text-muted-foreground/30 uppercase tracking-widest -mt-1">
+            Status
           </span>
         </div>
       </div>

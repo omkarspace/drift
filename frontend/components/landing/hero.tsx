@@ -1,8 +1,9 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Activity, Play, Terminal } from "lucide-react";
+import { ArrowRight, Activity, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
+import { MockDashboard } from "./mock-dashboard";
 
 export function Hero() {
   return (
@@ -75,7 +76,7 @@ export function Hero() {
             Grafana dashboards and Slack alerts included.
           </motion.p>
 
-          {/* CTA Buttons */}
+          {/* Mini trust stats */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -84,18 +85,24 @@ export function Hero() {
           >
             <Button 
               size="lg" 
+              asChild
               className="group h-11 w-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 px-6 text-sm font-medium text-white shadow-lg shadow-emerald-500/20 transition-all hover:shadow-xl hover:shadow-emerald-500/30 sm:h-12 sm:w-auto sm:px-7"
             >
-              Start Monitoring
-              <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              <a href="/dashboard">
+                Start Monitoring
+                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </a>
             </Button>
             <Button
               size="lg"
               variant="outline"
+              asChild
               className="glass group h-11 w-full rounded-full border-border/50 px-6 text-sm font-medium sm:h-12 sm:w-auto"
             >
-              <Play className="mr-2 h-4 w-4" />
-              Try Demo Mode
+              <a href="#features">
+                See Features
+                <ChevronRight className="ml-2 h-4 w-4 opacity-60" />
+              </a>
             </Button>
           </motion.div>
 
@@ -120,75 +127,8 @@ export function Hero() {
             </div>
           </motion.div>
 
-          {/* Code preview */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-12 w-full max-w-3xl px-4 sm:mt-16 sm:px-0"
-          >
-            <div className="glass-strong relative overflow-hidden rounded-xl border border-border/40 shadow-2xl shadow-black/10 sm:rounded-2xl dark:shadow-black/30">
-              {/* Gradient line at top */}
-              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-500/60 to-transparent" />
-              
-              {/* Window chrome */}
-              <div className="flex items-center justify-between border-b border-border/40 px-3 py-2.5 sm:px-4 sm:py-3">
-                <div className="flex gap-1.5">
-                  <div className="h-2 w-2 rounded-full bg-foreground/20 sm:h-2.5 sm:w-2.5" />
-                  <div className="h-2 w-2 rounded-full bg-foreground/20 sm:h-2.5 sm:w-2.5" />
-                  <div className="h-2 w-2 rounded-full bg-foreground/20 sm:h-2.5 sm:w-2.5" />
-                </div>
-                <div className="flex items-center gap-1.5 font-mono text-[10px] text-muted-foreground/60 sm:text-xs">
-                  <Terminal className="h-3 w-3" />
-                  monitor.py
-                </div>
-                <div className="w-10 sm:w-12" />
-              </div>
-              
-              {/* Code content */}
-              <div className="overflow-x-auto p-4 sm:p-5">
-                <pre className="font-mono text-xs leading-relaxed sm:text-sm">
-                  <code>
-                    <span className="text-muted-foreground/50">{"# pip install drift-sdk"}</span>
-                    {"\n\n"}
-                    <span className="text-cyan-600 dark:text-cyan-400">from</span>
-                    <span className="text-foreground/90"> drift_sdk </span>
-                    <span className="text-cyan-600 dark:text-cyan-400">import</span>
-                    <span className="text-foreground/80"> DriftClient, monitor</span>
-                    {"\n\n"}
-                    <span className="text-foreground/90">client </span>
-                    <span className="text-foreground/50">= </span>
-                    <span className="text-foreground/90">DriftClient</span>
-                    <span className="text-foreground/50">(</span>
-                    <span className="text-emerald-600 dark:text-emerald-400">{'"http://localhost:8000"'}</span>
-                    <span className="text-foreground/50">)</span>
-                    {"\n\n"}
-                    <span className="text-cyan-600 dark:text-cyan-400">@monitor</span>
-                    <span className="text-foreground/50">(</span>
-                    <span className="text-foreground/70">model_id</span>
-                    <span className="text-foreground/50">=</span>
-                    <span className="text-emerald-600 dark:text-emerald-400">{'"iris-classifier"'}</span>
-                    <span className="text-foreground/50">)</span>
-                    {"\n"}
-                    <span className="text-cyan-600 dark:text-cyan-400">def</span>
-                    <span className="text-foreground/90"> predict</span>
-                    <span className="text-foreground/50">(</span>
-                    <span className="text-foreground/70">features</span>
-                    <span className="text-foreground/50">):</span>
-                    {"\n"}
-                    <span className="text-foreground/50">{"    "}</span>
-                    <span className="text-cyan-600 dark:text-cyan-400">return</span>
-                    <span className="text-foreground/90"> model</span>
-                    <span className="text-foreground/50">.</span>
-                    <span className="text-foreground/90">predict</span>
-                    <span className="text-foreground/50">(</span>
-                    <span className="text-foreground/70">features</span>
-                    <span className="text-foreground/50">)</span>
-                  </code>
-                </pre>
-              </div>
-            </div>
-          </motion.div>
+          {/* Mock Dashboard Preview */}
+          <MockDashboard />
         </div>
       </div>
     </section>

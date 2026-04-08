@@ -108,6 +108,12 @@ export function AlertDrillDown({ className, alertname }: AlertDrillDownProps) {
     fetchAlerts()
   }, [alertname])
 
+  useEffect(() => {
+    if (selectedAlert?.generatorURL) {
+      setQueryResults([])
+    }
+  }, [selectedAlert])
+
   if (loading) {
     return (
       <div className={cn("space-y-4", className)}>
@@ -116,12 +122,6 @@ export function AlertDrillDown({ className, alertname }: AlertDrillDownProps) {
       </div>
     )
   }
-
-  useEffect(() => {
-    if (selectedAlert?.generatorURL) {
-      setQueryResults([])
-    }
-  }, [selectedAlert])
 
   const extractPromQL = (url?: string): string => {
     if (!url) return ""

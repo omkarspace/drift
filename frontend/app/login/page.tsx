@@ -70,92 +70,95 @@ export default function LoginPage() {
         backgroundSize: '40px 40px'
       }} />
       
-      <div className="relative w-full max-w-md px-4 flex items-center justify-center min-h-screen pt-16">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-primary/60 shadow-lg shadow-primary/30 mb-4">
-            <Brain className="w-8 h-8 text-background" />
+      <div className="relative flex-1 flex items-center justify-center p-4">
+        <div className="w-full max-w-md animate-scale-in">
+          <div className="text-center mb-10">
+            <div className="inline-flex items-center justify-center w-20 h-20 rounded-[2rem] bg-gradient-to-br from-emerald-500 to-cyan-500 shadow-2xl shadow-emerald-500/20 mb-6 group hover:scale-110 transition-transform duration-500">
+              <Brain className="w-10 h-10 text-white" />
+            </div>
+            <h1 className="text-4xl font-black tracking-tighter gradient-text">Drift</h1>
+            <p className="text-muted-foreground mt-3 font-medium">
+              Sign in to your dashboard
+            </p>
           </div>
-          <h1 className="text-3xl font-bold text-foreground">Drift</h1>
-          <p className="text-muted-foreground mt-2">
-            Sign in to your dashboard
-          </p>
-        </div>
 
-        <div className="bg-card/60 backdrop-blur-xl rounded-2xl border border-border/50 shadow-2xl p-8">
-          {localError && (
-            <div className="flex items-center gap-2 p-4 rounded-lg bg-destructive/20 border border-destructive/30 text-destructive-foreground mb-6">
-              <AlertCircle className="w-5 h-5 flex-shrink-0" />
-              <span className="text-sm">{localError}</span>
+          <div className="premium-card glass-strong p-8 sm:p-10">
+            {localError && (
+              <div className="flex items-center gap-3 p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 mb-8 animate-shake">
+                <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                <span className="text-sm font-semibold">{localError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="space-y-2">
+                <label htmlFor="email" className="text-xs font-bold text-muted-foreground/60 uppercase tracking-widest px-1">
+                  Email Address
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  className="w-full px-5 py-4 bg-background/40 border border-border/20 rounded-xl text-foreground placeholder:text-muted-foreground/30 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all duration-300"
+                  placeholder="name@company.com"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="password" title="Password" className="text-xs font-bold text-muted-foreground/60 uppercase tracking-widest px-1">
+                  Password
+                </label>
+                <input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  className="w-full px-5 py-4 bg-background/40 border border-border/20 rounded-xl text-foreground placeholder:text-muted-foreground/30 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/40 transition-all duration-300"
+                  placeholder="••••••••"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full py-4 px-6 bg-primary text-primary-foreground font-black rounded-xl transition-all duration-500 hover:shadow-2xl hover:shadow-primary/20 hover:scale-[1.02] active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-widest text-xs"
+              >
+                {isSubmitting ? (
+                  <div className="flex items-center justify-center gap-2">
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>AUTHORIZING...</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-center gap-2">
+                    <span>SIGN IN</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </div>
+                )}
+              </button>
+            </form>
+
+            <div className="mt-8 text-center pt-6 border-t border-border/10">
+              <button
+                onClick={() => router.push('/dashboard')}
+                className="text-muted-foreground hover:text-primary text-xs font-black tracking-widest transition-all duration-300 uppercase underline-offset-4 hover:underline"
+              >
+                ACCESS DEMO MODE
+              </button>
             </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-foreground mb-2">
-                Email
-              </label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="w-full px-4 py-3 bg-card/50 border border-border/60 rounded-lg text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/30 transition-all"
-                placeholder="Enter your email"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-foreground mb-2">
-                Password
-              </label>
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="w-full px-4 py-3 bg-card/50 border border-border/60 rounded-lg text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/30 transition-all"
-                placeholder="Enter your password"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full flex items-center justify-center gap-2 py-4 px-4 min-h-[44px] bg-primary text-primary-foreground font-semibold rounded-lg transition-all duration-200 hover:bg-primary/90 hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  Signing in...
-                </>
-              ) : (
-                <>
-                  Sign In
-                  <ArrowRight className="w-5 h-5" />
-                </>
-              )}
-            </button>
-          </form>
-
-          <div className="mt-4 text-center">
-            <button
-              onClick={() => router.push('/dashboard')}
-              className="text-primary hover:text-primary/80 text-sm transition-colors"
-            >
-              Continue without login (Demo)
-            </button>
           </div>
-        </div>
 
-        <div className="text-center mt-6">
-          <a
-            href="/"
-            className="text-muted-foreground hover:text-foreground transition-colors text-sm"
-          >
-            ← Back to Home
-          </a>
+          <div className="text-center mt-12 pb-8">
+            <Link
+              href="/"
+              className="group inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-all duration-300 text-xs font-bold tracking-widest uppercase"
+            >
+              <span className="group-hover:-translate-x-1 transition-transform">←</span>
+              BACK TO HOME
+            </Link>
+          </div>
         </div>
       </div>
     </div>
