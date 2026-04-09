@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Gauge, RefreshCw, Server, AlertTriangle, History, Bell, LayoutDashboard, TrendingUp, ShieldCheck, Activity } from "lucide-react"
+import { Gauge, RefreshCw, Server, AlertTriangle, History, Bell, LayoutDashboard, TrendingUp, ShieldCheck, Activity, Brain } from "lucide-react"
 import { useApi } from "@/hooks/use-api"
 import { getMetricValue, METRICS } from "@/lib/prometheus"
 import { TimeRangeSelector, TimeRange } from "@/components/TimeRangeSelector"
@@ -16,6 +16,7 @@ import { OverviewTab } from "@/components/dashboard/tabs/overview-tab"
 import { PerformanceTab } from "@/components/dashboard/tabs/performance-tab"
 import { DataQualityTab } from "@/components/dashboard/tabs/data-quality-tab"
 import { InferenceTab } from "@/components/dashboard/tabs/inference-tab"
+import { AnalyticsTab } from "@/components/dashboard/tabs/analytics-tab"
 
 export default function DashboardPage() {
   const { backendHealth, modelInfo } = useApi()
@@ -147,25 +148,33 @@ export default function DashboardPage() {
 
       {/* Main Content Tabs */}
       <Tabs defaultValue="overview" className="space-y-6">
-        <div className="glass rounded-2xl p-1.5 border border-border/40 inline-flex shadow-sm">
-          <TabsList className="bg-transparent border-none gap-1">
-            <TabsTrigger value="overview" className="rounded-xl data-[state=active]:glass-strong data-[state=active]:shadow-md gap-2 px-4">
-              <Gauge className="w-4 h-4" />
-              <span className="font-bold text-xs uppercase tracking-widest">Overview</span>
-            </TabsTrigger>
-            <TabsTrigger value="performance" className="rounded-xl data-[state=active]:glass-strong data-[state=active]:shadow-md gap-2 px-4">
-              <TrendingUp className="w-4 h-4" />
-              <span className="font-bold text-xs uppercase tracking-widest">Performance</span>
-            </TabsTrigger>
-            <TabsTrigger value="quality" className="rounded-xl data-[state=active]:glass-strong data-[state=active]:shadow-md gap-2 px-4">
-              <Activity className="w-4 h-4" />
-              <span className="font-bold text-xs uppercase tracking-widest">Data Quality</span>
-            </TabsTrigger>
-            <TabsTrigger value="inference" className="rounded-xl data-[state=active]:glass-strong data-[state=active]:shadow-md gap-2 px-4">
-              <Server className="w-4 h-4" />
-              <span className="font-bold text-xs uppercase tracking-widest">Inference</span>
-            </TabsTrigger>
-          </TabsList>
+        <div className="relative">
+          <div className="overflow-x-auto hide-scrollbar glass-mask-edge pb-1">
+            <div className="glass rounded-2xl p-1.5 border border-border/40 inline-flex shadow-sm min-w-max ml-1">
+              <TabsList className="bg-transparent border-none gap-1">
+                <TabsTrigger value="overview" className="rounded-xl data-[state=active]:glass-strong data-[state=active]:shadow-md gap-2 px-4 whitespace-nowrap">
+                  <Gauge className="w-4 h-4" />
+                  <span className="font-bold text-[10px] sm:text-xs uppercase tracking-widest">Overview</span>
+                </TabsTrigger>
+                <TabsTrigger value="performance" className="rounded-xl data-[state=active]:glass-strong data-[state=active]:shadow-md gap-2 px-4 whitespace-nowrap">
+                  <TrendingUp className="w-4 h-4" />
+                  <span className="font-bold text-[10px] sm:text-xs uppercase tracking-widest">Performance</span>
+                </TabsTrigger>
+                <TabsTrigger value="quality" className="rounded-xl data-[state=active]:glass-strong data-[state=active]:shadow-md gap-2 px-4 whitespace-nowrap">
+                  <Activity className="w-4 h-4" />
+                  <span className="font-bold text-[10px] sm:text-xs uppercase tracking-widest">Quality</span>
+                </TabsTrigger>
+                <TabsTrigger value="inference" className="rounded-xl data-[state=active]:glass-strong data-[state=active]:shadow-md gap-2 px-4 whitespace-nowrap">
+                  <Server className="w-4 h-4" />
+                  <span className="font-bold text-[10px] sm:text-xs uppercase tracking-widest">Inference</span>
+                </TabsTrigger>
+                <TabsTrigger value="analytics" className="rounded-xl data-[state=active]:glass-strong data-[state=active]:shadow-md gap-2 px-4 whitespace-nowrap">
+                  <Brain className="w-4 h-4" />
+                  <span className="font-bold text-[10px] sm:text-xs uppercase tracking-widest">Analytics</span>
+                </TabsTrigger>
+              </TabsList>
+            </div>
+          </div>
         </div>
 
         <TabsContent value="overview">
@@ -182,6 +191,10 @@ export default function DashboardPage() {
 
         <TabsContent value="inference">
           <InferenceTab modelInfo={modelInfo} selectedModel={selectedModel} />
+        </TabsContent>
+
+        <TabsContent value="analytics">
+          <AnalyticsTab selectedModel={selectedModel} />
         </TabsContent>
       </Tabs>
 

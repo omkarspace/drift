@@ -47,7 +47,16 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <TransitionsProvider>
-            {children}
+            <div className="relative isolate min-h-screen overflow-hidden selection:bg-primary/20 bg-background">
+              {/* Premium Background Elements */}
+              <div className="fixed inset-0 -z-10 noise-texture pointer-events-none opacity-[0.03]" aria-hidden="true" />
+              <div className="fixed inset-0 -z-20 grid-texture pointer-events-none opacity-[0.02]" aria-hidden="true" />
+              
+              <div className="fixed top-[-10%] left-[-10%] -z-30 h-[40%] w-[40%] rounded-full bg-gradient-to-tr from-primary/20 to-transparent blur-[120px] animate-blob" aria-hidden="true" />
+              <div className="fixed bottom-[-10%] right-[-10%] -z-30 h-[40%] w-[40%] rounded-full bg-gradient-to-br from-primary/15 to-transparent blur-[120px] animate-blob [animation-delay:2s]" aria-hidden="true" />
+              
+              {children}
+            </div>
           </TransitionsProvider>
           <CommandPalette />
         </ThemeProvider>

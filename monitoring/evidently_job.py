@@ -28,6 +28,16 @@ import pandas as pd
 import numpy as np
 import requests
 
+try:
+    from app.retraining_trigger import retraining_service
+    RETRAINING_SERVICE_AVAILABLE = True
+except ImportError:
+    try:
+        from retraining_trigger import retraining_service
+        RETRAINING_SERVICE_AVAILABLE = True
+    except ImportError:
+        RETRAINING_SERVICE_AVAILABLE = False
+
 from evidently.report import Report
 from evidently.metrics import (
     ColumnDriftMetric,
@@ -101,8 +111,13 @@ CUSTOM_METRICS_CONFIG = os.getenv('CUSTOM_METRICS_CONFIG', '/app/config/custom_m
 
 os.makedirs(REPORT_DIR, exist_ok=True)
 
-# Feature names for individual drift tracking
-FEATURE_NAMES = ['sepal_length', 'sepal_width', 'petal_length', 'petal_width']
+# Feature names will be discovered dynamically from the dataset
+FEATURE_NAMES = []
+
+def discover_features(df: pd.DataFrame, exclude: List[str] = None) -> List[str]:
+    """Discover feature names from a DataFrame, excluding target and metadata columns"""
+    exclude = exclude or ['target', 'prediction', 'actual', 'timestamp', 'prediction_id']
+    return [col for col in df.columns if col not in exclude]
 
 
 # ========================
@@ -218,13 +233,39 @@ class CustomMetricsManager:
             
             expr = expr.replace(key, str(numeric_value))
         
-        # Safely evaluate the arithmetic expression
+        # Safetly evaluate the arithmetic expression using AST
         try:
-            # Only allow safe characters
+            import ast
+            import operator
+
+            # Supported operators
+            operators = {
+                ast.Add: operator.add,
+                ast.Sub: operator.sub,
+                ast.Mult: operator.mul,
+                ast.Div: operator.truediv,
+                ast.USub: operator.neg,
+            }
+
+            def eval_expr(node):
+                if isinstance(node, ast.Num):  # <3.8
+                    return node.n
+                elif isinstance(node, ast.Constant):  # >=3.8
+                    return node.value
+                elif isinstance(node, ast.BinOp):
+                    return operators[type(node.op)](eval_expr(node.left), eval_expr(node.right))
+                elif isinstance(node, ast.UnaryOp):
+                    return operators[type(node.op)](eval_expr(node.operand))
+                else:
+                    raise TypeError(f"Unsupported node type: {type(node)}")
+
+            # Only allow safe characters and ensure it's a valid expression
             if re.match(r'^[\d\s\+\-\*\/\.\(\)]+$', expr):
-                result = eval(expr, {"__builtins__": {}}, {})
+                tree = ast.parse(expr, mode='eval')
+                result = eval_expr(tree.body)
                 return float(result) if result is not None else 0.0
-        except Exception:
+        except Exception as e:
+            logger.warning(f"Safe eval failed for expr '{expr}': {e}")
             pass
         
         # Fallback: try direct lookup
@@ -720,9 +761,18 @@ MODEL_F1 = Gauge('model_f1', 'Model F1 score', [], registry=REGISTRY)
 
 # Feature-level drift metrics
 FEATURE_DRIFT_GAUGES = {}
-for feature in FEATURE_NAMES:
-    g = Gauge(f'model_feature_drift', f'Drift for {feature}', ['feature'], registry=REGISTRY)
-    FEATURE_DRIFT_GAUGES[feature] = g
+
+def get_feature_gauge(feature_name: str) -> Gauge:
+    """Get or create a Prometheus gauge for a specific feature"""
+    if feature_name not in FEATURE_DRIFT_GAUGES:
+        g = Gauge(
+            f'model_feature_drift_{feature_name.replace(".", "_")}', 
+            f'Drift for {feature_name}', 
+            ['feature'], 
+            registry=REGISTRY
+        )
+        FEATURE_DRIFT_GAUGES[feature_name] = g
+    return FEATURE_DRIFT_GAUGES[feature_name]
 
 # Monitoring job metrics
 MONITORING_LAST_RUN = Gauge('monitoring_last_run_timestamp', 'Timestamp of last monitoring run', [], registry=REGISTRY)
@@ -801,8 +851,8 @@ def push_metrics(metrics: dict):
     # Update feature-level drift metrics
     feature_drift = metrics.get('feature_drift', {})
     for feature, drift_score in feature_drift.items():
-        if feature in FEATURE_DRIFT_GAUGES:
-            FEATURE_DRIFT_GAUGES[feature].labels(feature=feature).set(drift_score)
+        gauge = get_feature_gauge(feature)
+        gauge.labels(feature=feature).set(drift_score)
     
     # Update monitoring job metrics
     MONITORING_LAST_RUN.set(time.time())
@@ -897,9 +947,10 @@ def run_once():
     if MULTI_TEST_AVAILABLE:
         logger.info("Running multi-test drift detection...")
         try:
-            # Get column mapping
+            # Discover features dynamically
+            features = discover_features(cur)
             column_mapping = {
-                'numerical_features': ['sepal_length', 'sepal_width', 'petal_length', 'petal_width'],
+                'numerical_features': features,
             }
             
             # Run multi-test analysis
@@ -1008,6 +1059,14 @@ def run_once():
     if auto_retrain.should_retrain(metrics):
         logger.info("Triggering automatic model retraining...")
         if auto_retrain.retrain_model():
+            # Fire the external trigger (GitHub Action / Webhook)
+            if RETRAINING_SERVICE_AVAILABLE:
+                retraining_service.run_trigger(
+                    model_name=os.getenv("MODEL_NAME", "default_model"),
+                    drift_score=drift,
+                    metrics=metrics
+                )
+                
             alert_manager.send_alert(
                 "Model Retrained",
                 f"Model automatically retrained due to drift={drift:.2f}, accuracy={acc}",

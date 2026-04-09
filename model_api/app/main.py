@@ -151,6 +151,28 @@ if RATE_LIMIT_ENABLED:
             headers={"Retry-After": "60"},
         )
 
+# Global Exception Handler
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    """Catch-all for any unhandled exceptions"""
+    request_id = getattr(request.state, "request_id", "unknown")
+    logger.error("unhandled_exception: id=%s error=%s", request_id, str(exc), exc_info=True)
+    
+    # Don't leak internal error details in production
+    detail = "An internal server error occurred."
+    if cfg.DEVELOPMENT_MODE:
+        detail = str(exc)
+        
+    return JSONResponse(
+        status_code=500,
+        content={
+            "error": "internal_server_error",
+            "message": detail,
+            "request_id": request_id,
+            "timestamp": datetime.now().isoformat()
+        }
+    )
+
 # CORS
 ALLOWED_ORIGINS = os.environ.get("ALLOWED_ORIGINS", "*").split(",")
 app.add_middleware(
@@ -288,7 +310,7 @@ async def get_supabase_user_info(request: Request):
 # Include routers
 # ========================
 
-from app.routers import health, models, alerts, metrics, ab_testing, prediction, distribution
+from app.routers import health, models, alerts, metrics, ab_testing, prediction, distribution, analytics
 
 app.include_router(health.router)
 app.include_router(models.router)
@@ -297,6 +319,7 @@ app.include_router(metrics.router)
 app.include_router(ab_testing.router)
 app.include_router(prediction.router)
 app.include_router(distribution.router)
+app.include_router(analytics.router)
 
 try:
     from app.routers.llm_monitoring import router as llm_router

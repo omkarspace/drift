@@ -155,10 +155,11 @@ def run_drift_detection(
         processing_time = (datetime.now() - start_time).total_seconds()
         
         # Create result
+        now = datetime.now()
         result = DriftDetectionResult(
             task_id=task_id,
             model_name=model_name,
-            timestamp=datetime.now().isoformat(),
+            timestamp=now.isoformat(),
             overall_drift_detected=drift_result.drift_detected,
             drift_score=drift_result.overall_score,
             feature_results=[f.to_dict() for f in drift_result.feature_results],
@@ -167,8 +168,8 @@ def run_drift_detection(
             status="completed"
         )
         
-        # Store result in Redis for API polling
-        _store_result(task_id, result)
+        # Store result in Redis for API polling and history indexing
+        _store_result(task_id, result, score=now.timestamp())
         
         # Trigger alerts if drift detected
         if result.overall_drift_detected:
@@ -186,19 +187,20 @@ def run_drift_detection(
         logger.error(f"Drift detection failed: {e}", exc_info=True)
         
         # Store error result
+        now = datetime.now()
         error_result = DriftDetectionResult(
             task_id=task_id,
             model_name=model_name,
-            timestamp=datetime.now().isoformat(),
+            timestamp=now.isoformat(),
             overall_drift_detected=False,
             drift_score=0.0,
             feature_results=[],
             recommendations=[f"Error: {str(e)}"],
-            processing_time=(datetime.now() - start_time).total_seconds(),
+            processing_time_seconds=(now - start_time).total_seconds(),
             status="failed"
         )
         
-        _store_result(task_id, error_result)
+        _store_result(task_id, error_result, score=now.timestamp())
         
         return asdict(error_result)
 
@@ -253,18 +255,35 @@ def _load_data(path: str) -> pd.DataFrame:
         raise ValueError(f"Unsupported data format: {path}")
 
 
-def _store_result(task_id: str, result: DriftDetectionResult):
-    """Store result in Redis for API polling"""
+def _store_result(task_id: str, result: DriftDetectionResult, score: float = None):
+    """Store result in Redis and index in model history"""
     import redis
     
     try:
         redis_client = redis.Redis.from_url(CELERY_RESULT_BACKEND)
+        
+        # 1. Store the full result with TTL
         key = f"drift:result:{task_id}"
         redis_client.setex(
             key,
-            3600,  # 1 hour TTL
+            3600 * 24,  # Increase TTL to 24 hours for better history visibility
             json.dumps(asdict(result))
         )
+        
+        # 2. Add task_id to model history index (Sorted Set)
+        # Score is the timestamp for chronological retrieval
+        if score is None:
+            try:
+                score = datetime.fromisoformat(result.timestamp).timestamp()
+            except Exception:
+                score = datetime.now().timestamp()
+                
+        index_key = f"drift:history:{result.model_name}"
+        redis_client.zadd(index_key, {task_id: score})
+        
+        # Cap the history at 100 entries per model to prevent memory issues
+        redis_client.zremrangebyrank(index_key, 0, -101)
+        
     except Exception as e:
         logger.warning(f"Failed to store result in Redis: {e}")
 

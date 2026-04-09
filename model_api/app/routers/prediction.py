@@ -30,6 +30,9 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["Prediction"])
 
+from app.guardrails import guardrail_service
+import app.config as cfg
+
 limiter = SlowApiLimiter(key_func=get_remote_address)
 
 REQUEST_COUNTER = Counter('model_requests_total', 'Total prediction requests', ['endpoint', 'status'])
@@ -79,6 +82,30 @@ async def predict(
         missing_ratio = float(np.isnan(payload).sum()) / payload.size
         MISSING_RATIO.set(missing_ratio)
 
+        # --- ACTIVE GUARDRAILS ---
+        features_dict = {
+            'sepal_length': req.sepal_length,
+            'sepal_width': req.sepal_width,
+            'petal_length': req.petal_length,
+            'petal_width': req.petal_width
+        }
+        
+        guardrail_result = guardrail_service.validate_request(features_dict, data_type="tabular")
+        
+        if not guardrail_result.safe:
+            logger.warning("guardrail_violation: id=%s violations=%s", request_id, guardrail_result.violations)
+            if cfg.BLOCK_ON_GUARDRAIL:
+                REQUEST_COUNTER.labels(endpoint="predict", status="guardrail_blocked").inc()
+                raise HTTPException(
+                    status_code=403, 
+                    detail={
+                        "error": "guardrail_violation",
+                        "violations": guardrail_result.violations,
+                        "message": "Request blocked by Active Monitoring Guardrails."
+                    }
+                )
+        # -------------------------
+
         pred = int(cfg.model.predict(payload)[0])
         CLASS_COUNTER.labels(str(pred)).inc()
 
@@ -122,7 +149,6 @@ async def predict(
         REQUEST_COUNTER.labels(endpoint="predict", status="error").inc()
         logger.error("prediction_failed: %s", e)
         raise HTTPException(status_code=500, detail=f"Prediction failed: {e}")
-
 
 @router.post('/feedback')
 async def submit_feedback(
@@ -187,6 +213,49 @@ async def submit_feedback(
                 "actual": req.actual, "source": "csv"}
     else:
         return {"status": "not_found", "prediction_id": req.prediction_id}
+
+
+@router.get('/predictions/unlabeled')
+async def get_unlabeled_predictions(limit: int = 100):
+    """Get predictions that are missing actual labels (ground truth)"""
+    if POSTGRES_AVAILABLE:
+        conn = get_db_connection()
+        if conn:
+            try:
+                cursor = conn.cursor()
+                cursor.execute("""
+                    SELECT prediction_id, timestamp, sepal_length, sepal_width, petal_length, petal_width, prediction 
+                    FROM predictions WHERE actual IS NULL 
+                    ORDER BY timestamp DESC LIMIT %s
+                """, (limit,))
+                results = cursor.fetchall()
+                cursor.close()
+                conn.close()
+                return results
+            except Exception as e:
+                logger.warning(f"Failed to fetch unlabeled from DB: {e}")
+                if conn: conn.close()
+    
+    # Fallback to CSV
+    if os.path.exists(PRED_LOG):
+        try:
+            df = pd.read_csv(PRED_LOG)
+            unlabeled = df[df['actual'].isna()].sort_values('timestamp', ascending=False).head(limit)
+            return unlabeled.to_dict('records')
+        except Exception as e:
+            return {"error": str(e)}
+            
+    return []
+
+
+@router.post('/feedback/bulk')
+async def submit_bulk_feedback(feedback_list: List[FeedbackRequest]):
+    """Submit multiple feedback labels at once"""
+    results = []
+    for feedback in feedback_list:
+        res = await submit_feedback(feedback)
+        results.append(res)
+    return {"processed": len(results), "results": results}
 
 
 def _append_prediction_log(record: dict):

@@ -226,41 +226,42 @@ async def get_latest_drift(model_name: str):
     try:
         client = redis.Redis.from_url(redis_url)
         
-        # Search for latest result
-        keys = client.keys(f"drift:result:*")
+        # 1. Use the Sorted Set index to find the latest task_id
+        index_key = f"drift:history:{model_name}"
+        latest_task_ids = client.zrevrange(index_key, 0, 0)
         
-        latest_result = None
-        latest_timestamp = None
-        
-        for key in keys:
-            try:
-                import json
-                data = json.loads(client.get(key))
-                if data.get("model_name") == model_name:
-                    ts = data.get("timestamp", "")
-                    if not latest_timestamp or ts > latest_timestamp:
-                        latest_result = data
-                        latest_timestamp = ts
-            except Exception:
-                continue
-        
-        if latest_result:
-            return DriftStatusResponse(
-                task_id=latest_result.get("task_id", ""),
-                status=latest_result.get("status", "completed"),
-                model_name=latest_result.get("model_name"),
-                timestamp=latest_result.get("timestamp"),
-                drift_detected=latest_result.get("overall_drift_detected"),
-                drift_score=latest_result.get("drift_score"),
-                feature_results=latest_result.get("feature_results"),
-                recommendations=latest_result.get("recommendations"),
-                processing_time_seconds=latest_result.get("processing_time_seconds")
-            )
-        else:
+        if not latest_task_ids:
             raise HTTPException(
                 status_code=404,
                 detail=f"No drift detection results found for model {model_name}"
             )
+            
+        latest_task_id = latest_task_ids[0].decode('utf-8') if isinstance(latest_task_ids[0], bytes) else latest_task_ids[0]
+        
+        # 2. Retrieve the full result using the task_id
+        result_key = f"drift:result:{latest_task_id}"
+        result_data = client.get(result_key)
+        
+        if not result_data:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Result for task {latest_task_id} has expired or was removed"
+            )
+            
+        import json
+        latest_result = json.loads(result_data)
+        
+        return DriftStatusResponse(
+            task_id=latest_result.get("task_id", ""),
+            status=latest_result.get("status", "completed"),
+            model_name=latest_result.get("model_name"),
+            timestamp=latest_result.get("timestamp"),
+            drift_detected=latest_result.get("overall_drift_detected"),
+            drift_score=latest_result.get("drift_score"),
+            feature_results=latest_result.get("feature_results"),
+            recommendations=latest_result.get("recommendations"),
+            processing_time_seconds=latest_result.get("processing_time_seconds")
+        )
             
     except HTTPException:
         raise
@@ -315,29 +316,32 @@ async def get_drift_history(
     
     try:
         client = redis.Redis.from_url(redis_url)
-        keys = client.keys(f"drift:result:*")
         
+        # 1. Use the Sorted Set index to find history task_ids
+        index_key = f"drift:history:{model_name}"
+        task_ids = client.zrevrange(index_key, 0, limit - 1)
+        
+        if not task_ids:
+            return []
+            
         results = []
+        import json
         
-        for key in keys:
-            try:
-                import json
-                data = json.loads(client.get(key))
-                if data.get("model_name") == model_name:
-                    results.append({
-                        "task_id": data.get("task_id"),
-                        "timestamp": data.get("timestamp"),
-                        "drift_detected": data.get("overall_drift_detected"),
-                        "drift_score": data.get("drift_score"),
-                        "status": data.get("status")
-                    })
-            except Exception:
-                continue
+        # 2. Retrieve results for these task IDs
+        for task_id in task_ids:
+            task_id_str = task_id.decode('utf-8') if isinstance(task_id, bytes) else task_id
+            result_data = client.get(f"drift:result:{task_id_str}")
+            if result_data:
+                data = json.loads(result_data)
+                results.append({
+                    "task_id": data.get("task_id"),
+                    "timestamp": data.get("timestamp"),
+                    "drift_detected": data.get("overall_drift_detected"),
+                    "drift_score": data.get("drift_score"),
+                    "status": data.get("status")
+                })
         
-        # Sort by timestamp descending
-        results.sort(key=lambda x: x.get("timestamp", ""), reverse=True)
-        
-        return results[:limit]
+        return results
         
     except Exception as e:
         logger.error(f"Failed to get drift history: {e}")

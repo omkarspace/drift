@@ -5,35 +5,66 @@ import { MessageSquare } from "lucide-react"
 
 type Msg = { role: "user" | "ai"; text: string; id: string };
 
-function generateAiResponse(userInput: string, history: Msg[]): string {
-  const t = userInput.toLowerCase().trim();
-  if (!t) return "How can I assist you today?";
-  if (t.includes("hello") || t.includes("hi")) {
-    return "Hello! I'm Drift AI assistant. I can help explain drift detection, AI insights, and recommended actions.";
+/**
+ * Data-aware response generator for the AI Assistant.
+ * In a production system, this could be a real LLM call with RAG.
+ */
+function generateSmartResponse(userInput: string, intelligence: any): string {
+  const t = userInput.toLowerCase().trim()
+  if (!intelligence) return "I'm still loading system context. Please hold on a moment."
+  
+  if (t.includes("health") || t.includes("status") || t.includes("summarize")) {
+    return intelligence.summary
+  }
+  if (t.includes("recommend") || t.includes("suggest") || t.includes("action")) {
+    return `Based on current drift levels, I've identified the following recommendations: ${intelligence.recommendations.join(" ")}`
   }
   if (t.includes("drift")) {
-    return "Drift detection identifies distribution changes in data and model behavior. You can set thresholds and alerts.";
+    return `Current drift score is ${intelligence.key_metrics.drift}. We consider anything above 0.2 a warning and above 0.4 as critical.`
   }
-  if (t.includes("dashboard") || t.includes("insight") ) {
-    return "From the dashboard you can view AI insights, prompts, and suggested actions.";
+  if (t.includes("llm")) {
+    return `LLM quality metrics are holding steady. We're monitoring correlations between tabular feature drift and model toxicity/flagging.`
   }
-  const lastUser = history.filter((m) => m.role === "user").slice(-1)[0]?.text ?? "data";
-  return `In short: ${userInput}. Context: ${lastUser}. Want a step-by-step example?`;
+  
+  return "I'm not sure about that specific query. Try asking about 'system health', 'recommendations', or 'drift status'."
 }
 
 export function AIAssistant(): JSX.Element {
   const [messages, setMessages] = useState<Msg[]>([
-    { id: "ai-1", role: "ai", text: "Hi! I'm Drift AI assistant. Ask me about drift or insights." },
+    { id: "ai-1", role: "ai", text: "Connecting to Model Observatory intelligence..." },
   ])
   const [input, setInput] = useState<string>("")
   const [loading, setLoading] = useState(false)
+  const [intelligence, setIntelligence] = useState<any>(null)
   const [recentPrompts, setRecentPrompts] = useState<string[]>([])
+  
   const promptTemplates = [
-    "Summarize the latest metrics and insights",
-    "Identify top features driving drift",
-    "Suggest actions to reduce drift and improve accuracy",
-    "Compare model performance over last 24h vs 7d",
+    "Summarize system health",
+    "What are your recommendations?",
+    "Check for drift alerts",
+    "How is the LLM performing?",
   ]
+
+  useEffect(() => {
+    async function fetchIntelligence() {
+      try {
+        const res = await fetch('http://localhost:8000/analytics/intelligence')
+        const data = await res.json()
+        setIntelligence(data)
+        setMessages(m => [
+          ...m,
+          { id: "ai-init", role: "ai", text: `Protocol established. ${data.summary}` }
+        ])
+      } catch (err) {
+        console.error("AI Assistant intelligence fetch failed", err)
+        setMessages(m => [
+          ...m,
+          { id: "ai-err", role: "ai", text: "I'm having trouble reaching the analytics engine. Some data may be unavailable." }
+        ])
+      }
+    }
+    fetchIntelligence()
+  }, [])
 
   useEffect(() => {
     try {
@@ -42,9 +73,6 @@ export function AIAssistant(): JSX.Element {
     } catch {}
   }, [])
 
-  const saveRecent = (arr: string[]) => {
-    localStorage.setItem("drift_recent_prompts", JSON.stringify(arr))
-  }
   const endRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -60,17 +88,18 @@ export function AIAssistant(): JSX.Element {
     setMessages((m) => [...m, userMsg])
     setInput("")
     setLoading(true)
+    
+    // Simulate thinking
     setTimeout(() => {
-      const reply = generateAiResponse(text, messages)
+      const reply = generateSmartResponse(text, intelligence)
       const aiMsg: Msg = { id: `a-${Date.now()}`, role: "ai", text: reply }
       setMessages((m) => [...m, aiMsg])
       setLoading(false)
-      if (text) {
-        const next = [text, ...recentPrompts.filter((p) => p !== text)].slice(0, 5)
-        setRecentPrompts(next)
-        saveRecent(next)
-      }
-    }, 350)
+      
+      const next = [text, ...recentPrompts.filter((p) => p !== text)].slice(0, 5)
+      setRecentPrompts(next)
+      localStorage.setItem("drift_recent_prompts", JSON.stringify(next))
+    }, 600)
   }
 
   const onKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (e) => {

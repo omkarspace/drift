@@ -60,6 +60,12 @@ RATE_LIMIT_REQUESTS = int(os.environ.get("RATE_LIMIT_REQUESTS", "100"))
 RATE_LIMIT_WINDOW = os.environ.get("RATE_LIMIT_WINDOW", "minute")
 
 # ========================
+# Active Guardrails config
+# ========================
+BLOCK_ON_GUARDRAIL = os.environ.get("BLOCK_ON_GUARDRAIL", "false").lower() == "true"
+GUARDRAIL_THRESHOLD = float(os.environ.get("GUARDRAIL_THRESHOLD", "3.0"))
+
+# ========================
 # Database / Redis config
 # ========================
 DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/mlmonitoring")

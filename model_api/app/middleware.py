@@ -62,6 +62,11 @@ class TraceContextPropagationMiddleware(BaseHTTPMiddleware):
                     span.set_attribute("http.host", request.headers.get("host", ""))
                     span.set_attribute("user_agent", request.headers.get("user-agent", ""))
                     
+                    # Add Drift-specific attributes
+                    model_name = request.query_params.get("model_name") or os.getenv("MODEL_NAME", "iris")
+                    span.set_attribute("ml.model_name", model_name)
+                    span.set_attribute("ml.prediction_id", request.headers.get("X-Request-ID", ""))
+                    
                     # Process request
                     response = await call_next(request)
                     

@@ -38,14 +38,16 @@ A production-ready ML monitoring platform built with FastAPI, Evidently AI, Prom
 - ✅ **Professional App Shell** - SaaS-grade sidebar with persistent observability
 - ✅ **Modular Dashboard** - Tabbed monitoring with specialized views
 - ✅ **Settings Hub** - Interactive Webhook and API Key management
-- ✅ **Lexicon Observability** - Upgraded LLM cost, latency, and quality tracking
-- ✅ **Fleet Intelligence** - Aggregate health scores across all monitored models
-- ✅ **Activity Feed** - Real-time system events and alert notifications
-- ✅ **Onboarding Checklist** - Guided setup status directly on the dashboard
-- ✅ **Design System** - Centralized UX primitives for visual consistency (/design-system)
-- ✅ **Python SDK** - `drift-sdk` with auto-ingestion capabilities
-- ✅ **A/B Testing** - Side-by-side performance evaluation pipeline
-- ✅ **Terraform & K8s** - Full infrastructure-as-code support (v1.x manifests included)
+- ✅ **🔄 Cross-Modal Analytics (NEW)**: First-of-its-kind correlation between Tabular drift and LLM quality.
+- ✅ **🛡️ Active Guardrails**: Real-time OOD and Safety checks to block suspicious inferences.
+- ✅ **⚡ Performance v2**: Redis Sorted Sets for $O(\log N)$ retrieval and high-concurrency support.
+- ✅ **🎨 Premium UI**: Animated glassmorphism dashboard with world-class aesthetics.
+- ✅ **🤖 Lifecycle Automation**: Automatic retraining triggers via GitHub Actions.
+- ✅ **Annotation Workflows** - Delayed ground truth support via Feedback Buffers
+- ✅ **Safe Evaluation** - Secure AST-based metric queries (RE: v2.0 eval vulnerability)
+- ✅ **High-Performance Indexing** - Redis Sorted Sets for O(log N) drift history scaling
+- ✅ **Feature Auto-Discovery** - Dynamic dataset schema detection
+- ✅ **OTel Standardization** - Standardized OpenTelemetry context propagation
 
 ---
 
@@ -453,6 +455,13 @@ REDIS_URL=redis://redis:6379
 **Location**: [`monitoring/`](monitoring/)
 
 The monitoring job uses Evidently AI to compute drift metrics and push them to Prometheus.
+
+### Premium Design System
+The v2.2 release introduces a specialized "Wow Factor" design system:
+- **Glassmorphism**: High-blur backdrops with subtle borders.
+- **Animated Blobs**: Purposefully placed background animations for depth.
+- **Noise Texture**: Sophisticated granularity overlay.
+- **Recharts Integration**: Beautiful, high-contrast data visualizations.
 
 #### Key Files
 - [`monitoring/evidently_job.py`](monitoring/evidently_job.py) - Main monitoring logic
