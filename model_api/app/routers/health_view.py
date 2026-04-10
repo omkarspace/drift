@@ -8,10 +8,9 @@ import os
 from datetime import datetime
 from typing import Dict, Any, List, Optional
 
-from fastapi import APIRouter, Depends
-from pydantic import BaseModel
-
 from app.config import POSTGRES_AVAILABLE, SAMPLE_ALERTS, _model_registry_store
+from app.security import verify_api_key_or_token
+from fastapi import APIRouter, Depends, HTTPException
 
 logger = logging.getLogger(__name__)
 
@@ -65,16 +64,11 @@ METRIC_LABEL_MAP = {
 }
 
 
-async def _verify_api_key():
-    try:
-        from app.main import verify_api_key
-        return await verify_api_key()
-    except Exception:
-        return True
+# (Removed legacy _verify_api_key)
 
 
 @router.get("/health", response_model=PlatformHealthResponse)
-async def get_platform_health(api_key: bool = Depends(_verify_api_key)):
+async def get_platform_health(auth: dict = Depends(verify_api_key_or_token)):
     """Get overall platform health status for non-technical users."""
     
     models_count = len(_model_registry_store)
@@ -102,7 +96,7 @@ async def get_platform_health(api_key: bool = Depends(_verify_api_key)):
 
 
 @router.get("/health/models", response_model=List[SimpleModelHealthResponse])
-async def get_all_models_health(api_key: bool = Depends(_verify_api_key)):
+async def get_all_models_health(auth: dict = Depends(verify_api_key_or_token)):
     """Get simplified health for all models."""
     
     models = []
@@ -180,7 +174,7 @@ def _create_model_health(model_id: str, model_data: Dict[str, Any]) -> SimpleMod
 @router.get("/model/{model_id}/health-simple", response_model=SimpleModelHealthResponse)
 async def get_model_health_simple(
     model_id: str,
-    api_key: bool = Depends(_verify_api_key),
+    auth: dict = Depends(verify_api_key_or_token),
 ):
     """Get simplified model health without technical jargon."""
     
@@ -192,7 +186,7 @@ async def get_model_health_simple(
 
 
 @router.get("/onboarding/status", response_model=OnboardingStatusResponse)
-async def get_onboarding_status(api_key: bool = Depends(_verify_api_key)):
+async def get_onboarding_status(auth: dict = Depends(verify_api_key_or_token)):
     """Get onboarding progress status."""
     
     model_registered = len(_model_registry_store) > 0
@@ -224,7 +218,7 @@ async def get_onboarding_status(api_key: bool = Depends(_verify_api_key)):
 
 
 @router.get("/metrics/plain")
-async def get_plain_english_metrics(api_key: bool = Depends(_verify_api_key)):
+async def get_plain_english_metrics(auth: dict = Depends(verify_api_key_or_token)):
     """Get metrics with plain English labels."""
     
     return {

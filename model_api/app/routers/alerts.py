@@ -11,6 +11,8 @@ from pydantic import BaseModel, Field
 
 from app.config import POSTGRES_AVAILABLE, SAMPLE_ALERTS, SAMPLE_ALERT_RULES
 from app.database import get_db_connection
+from app.security import verify_api_key_or_token
+from fastapi import APIRouter, HTTPException, Depends
 
 logger = logging.getLogger(__name__)
 
@@ -81,6 +83,7 @@ async def list_alerts(
     severity: Optional[str] = None,
     limit: int = 50,
     offset: int = 0,
+    auth: dict = Depends(verify_api_key_or_token),
 ):
     filtered = SAMPLE_ALERTS
     if status_filter:
@@ -140,7 +143,10 @@ async def list_alerts(
 
 
 @router.post('/alerts', response_model=AlertResponse)
-async def create_alert(req: AlertCreateRequest):
+async def create_alert(
+    req: AlertCreateRequest,
+    auth: dict = Depends(verify_api_key_or_token),
+):
     if not POSTGRES_AVAILABLE:
         new_id = max(a["id"] for a in SAMPLE_ALERTS) + 1 if SAMPLE_ALERTS else 1
         alert = {
@@ -193,7 +199,10 @@ async def create_alert(req: AlertCreateRequest):
 
 
 @router.put('/alerts/{alert_id}/acknowledge', response_model=AlertResponse)
-async def acknowledge_alert(alert_id: int):
+async def acknowledge_alert(
+    alert_id: int,
+    auth: dict = Depends(verify_api_key_or_token),
+):
     if not POSTGRES_AVAILABLE:
         for alert in SAMPLE_ALERTS:
             if alert["id"] == alert_id:
@@ -242,7 +251,10 @@ async def acknowledge_alert(alert_id: int):
 
 
 @router.put('/alerts/{alert_id}/resolve', response_model=AlertResponse)
-async def resolve_alert(alert_id: int):
+async def resolve_alert(
+    alert_id: int,
+    auth: dict = Depends(verify_api_key_or_token),
+):
     if not POSTGRES_AVAILABLE:
         for alert in SAMPLE_ALERTS:
             if alert["id"] == alert_id:
@@ -291,7 +303,9 @@ async def resolve_alert(alert_id: int):
 
 
 @router.get('/alerts/rules', response_model=List[AlertRuleResponse])
-async def list_alert_rules():
+async def list_alert_rules(
+    auth: dict = Depends(verify_api_key_or_token),
+):
     if not POSTGRES_AVAILABLE:
         return SAMPLE_ALERT_RULES
 
@@ -324,7 +338,10 @@ async def list_alert_rules():
 
 
 @router.post('/alerts/rules', response_model=AlertRuleResponse)
-async def create_alert_rule(req: AlertRuleCreateRequest):
+async def create_alert_rule(
+    req: AlertRuleCreateRequest,
+    auth: dict = Depends(verify_api_key_or_token),
+):
     if not POSTGRES_AVAILABLE:
         new_id = max((r["id"] for r in SAMPLE_ALERT_RULES), default=0) + 1
         rule = {
@@ -367,7 +384,10 @@ async def create_alert_rule(req: AlertRuleCreateRequest):
 
 
 @router.delete('/alerts/rules/{rule_id}')
-async def delete_alert_rule(rule_id: int):
+async def delete_alert_rule(
+    rule_id: int,
+    auth: dict = Depends(verify_api_key_or_token),
+):
     global SAMPLE_ALERT_RULES
 
     if not POSTGRES_AVAILABLE:

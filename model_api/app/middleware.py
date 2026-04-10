@@ -8,6 +8,7 @@ from typing import Callable
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.types import ASGIApp
+from app.database import current_tenant_id
 
 # OpenTelemetry for trace context propagation
 try:
@@ -229,3 +230,18 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
         
         return response
+
+
+class TenantContextMiddleware(BaseHTTPMiddleware):
+    """
+    Middleware to ensure the current_tenant_id context is cleared after each request.
+    Prevents context leakage between requests in the same thread/worker.
+    """
+    async def dispatch(self, request: Request, call_next: Callable) -> Response:
+        token = current_tenant_id.set(None)
+        try:
+            response = await call_next(request)
+            return response
+        finally:
+            current_tenant_id.reset(token)
+

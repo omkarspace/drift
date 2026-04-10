@@ -14,3 +14,10 @@ scrape_configs:
     sample_limit: 10000
     label_limit: 50
     label_value_length_limit: 128
+
+  - job_name: 'monitoring_job'
+    static_configs:
+      - targets: ['monitoring_job:8001']
+    metrics_path: /metrics
+    scrape_interval: 30s
+    sample_limit: 10000

@@ -1,9 +1,9 @@
-import re
-import logging
-from typing import Dict, List, Any, Optional, Tuple
-import numpy as np
+import os
 
 logger = logging.getLogger(__name__)
+
+# Config
+PII_REDACTION_ENABLED = os.environ.get("PII_REDACTION_ENABLED", "true").lower() == "true"
 
 class GuardrailResult:
     def __init__(self, safe: bool, violations: List[str], metadata: Dict[str, Any] = None):
@@ -25,6 +25,8 @@ class Guardrails:
             "email": re.compile(r'[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+'),
             "phone": re.compile(r'\b\d{3}[-.]?\d{3}[-.]?\d{4}\b'),
             "credit_card": re.compile(r'\b(?:\d[ -]*?){13,16}\b'),
+            "ssn": re.compile(r'\b\d{3}-\d{2}-\d{4}\b'),
+            "ip": re.compile(r'\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b'),
         }
 
     def check_tabular_ood(self, features: Dict[str, float], threshold: float = 3.0) -> Tuple[bool, List[str]]:
@@ -54,6 +56,24 @@ class Guardrails:
                 violations.append(f"PII: {pii_type} detected")
         
         return len(violations) > 0, violations
+
+    def redact_pii_recursive(self, data: Any) -> Any:
+        """
+        Recursively redact PII from any data structure.
+        """
+        if not PII_REDACTION_ENABLED:
+            return data
+            
+        if isinstance(data, str):
+            redacted = data
+            for pii_type, pattern in self.pii_patterns.items():
+                redacted = pattern.sub(f"[REDACTED:{pii_type}]", redacted)
+            return redacted
+        elif isinstance(data, dict):
+            return {k: self.redact_pii_recursive(v) for k, v in data.items()}
+        elif isinstance(data, list):
+            return [self.redact_pii_recursive(v) for v in data]
+        return data
 
     def check_llm_toxicity(self, text: str) -> Tuple[bool, List[str]]:
         """Placeholder for Toxicity check (would ideally use a model)"""
@@ -88,7 +108,6 @@ class Guardrails:
         )
 
 # Global guardrail instance with Iris defaults for now
-# In a real app, these stats would be loaded from a DB per model
 iris_stats = {
     "sepal_length": {"mean": 5.84, "std": 0.83},
     "sepal_width": {"mean": 3.05, "std": 0.43},
@@ -96,3 +115,7 @@ iris_stats = {
     "petal_width": {"mean": 1.20, "std": 0.76},
 }
 guardrail_service = Guardrails(reference_stats=iris_stats)
+
+def redact_pii(data: Any) -> Any:
+    """Convenience wrapper for global PII redaction"""
+    return guardrail_service.redact_pii_recursive(data)

@@ -14,6 +14,8 @@ from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
 
 from app.config import POSTGRES_AVAILABLE, _custom_metrics_store, metrics_history
 from app.database import get_db_connection
+from app.security import verify_api_key_or_token
+from fastapi import APIRouter, HTTPException, Depends
 
 logger = logging.getLogger(__name__)
 
@@ -100,6 +102,7 @@ _SAMPLE_SLICE_METRICS = [
 async def get_slice_metrics(
     model_version: Optional[str] = None,
     slice_name: Optional[str] = None,
+    auth: dict = Depends(verify_api_key_or_token),
 ):
     if not POSTGRES_AVAILABLE:
         return _SAMPLE_SLICE_METRICS
@@ -155,7 +158,9 @@ def metrics():
 
 
 @router.get('/metrics/custom', response_model=List[CustomMetricResponse])
-async def list_custom_metrics():
+async def list_custom_metrics(
+    auth: dict = Depends(verify_api_key_or_token),
+):
     try:
         latest_metrics = _get_latest_metrics_for_evaluation()
         results = []
@@ -178,7 +183,10 @@ async def list_custom_metrics():
 
 
 @router.post('/metrics/custom', response_model=CustomMetricResponse)
-async def create_custom_metric(req: CustomMetricCreateRequest):
+async def create_custom_metric(
+    req: CustomMetricCreateRequest,
+    auth: dict = Depends(verify_api_key_or_token),
+):
     if req.name in _custom_metrics_store:
         raise HTTPException(status_code=409, detail=f"Custom metric '{req.name}' already exists")
 
@@ -193,7 +201,10 @@ async def create_custom_metric(req: CustomMetricCreateRequest):
 
 
 @router.delete('/metrics/custom/{name}')
-async def delete_custom_metric(name: str):
+async def delete_custom_metric(
+    name: str,
+    auth: dict = Depends(verify_api_key_or_token),
+):
     if name not in _custom_metrics_store:
         raise HTTPException(status_code=404, detail=f"Custom metric '{name}' not found")
     del _custom_metrics_store[name]
@@ -201,7 +212,9 @@ async def delete_custom_metric(name: str):
 
 
 @router.get('/metrics/custom/evaluate', response_model=List[CustomMetricEvaluationResponse])
-async def evaluate_custom_metrics():
+async def evaluate_custom_metrics(
+    auth: dict = Depends(verify_api_key_or_token),
+):
     latest_metrics = _get_latest_metrics_for_evaluation()
     results = []
     for name, config in _custom_metrics_store.items():

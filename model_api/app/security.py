@@ -1,5 +1,12 @@
 """
 Security Module - JWT Authentication, API Key Management, and Security Utilities
+
+v2.2 Changes:
+- API keys stored in PostgreSQL (was: in-memory dict)
+- Users stored in PostgreSQL (was: hardcoded DEFAULT_USERS dict)
+- SECRET_KEY required in production (was: random fallback)
+- Default admin/admin123 removed from Python code (lives only in DB init SQL)
+- Falls back to in-memory mode when Postgres is unavailable (dev only)
 """
 
 import os
@@ -16,6 +23,7 @@ from fastapi import HTTPException, status, Depends, Request
 from fastapi.security import APIKeyHeader, HTTPBearer, HTTPAuthorizationCredentials
 from jose import JWTError, jwt
 from passlib.context import CryptContext
+from app.database import get_db_connection, bypass_rls, current_tenant_id
 
 logger = logging.getLogger(__name__)
 
@@ -65,7 +73,22 @@ def validate_hf_token(token: str) -> bool:
 # ========================
 # Configuration
 # ========================
-SECRET_KEY = os.environ.get("SECRET_KEY", secrets.token_urlsafe(32))
+ENVIRONMENT = os.environ.get("ENVIRONMENT", "development")
+
+# SECRET_KEY: required in production, random fallback in dev
+_secret_key_env = os.environ.get("SECRET_KEY", "")
+if not _secret_key_env and ENVIRONMENT == "production":
+    raise RuntimeError(
+        "FATAL: SECRET_KEY environment variable is required in production. "
+        "Generate one with: python -c \"import secrets; print(secrets.token_urlsafe(64))\""
+    )
+SECRET_KEY = _secret_key_env or secrets.token_urlsafe(32)
+if not _secret_key_env:
+    logger.warning(
+        "SECRET_KEY not set — using random key. JWTs will invalidate on restart. "
+        "Set SECRET_KEY env var for persistent sessions."
+    )
+
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.environ.get("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
 REFRESH_TOKEN_EXPIRE_DAYS = int(os.environ.get("REFRESH_TOKEN_EXPIRE_DAYS", "7"))
@@ -230,6 +253,7 @@ class APIKeyResponse(BaseModel):
     """Response model for API key (contains the key only on creation)"""
     id: str
     name: str
+    tenant_id: Optional[str] = None
     key_prefix: str  # First few characters for identification
     scopes: List[str]
     rate_limit: int
@@ -244,45 +268,90 @@ class APIKeyCreateResponse(APIKeyResponse):
     api_key: str  # Full key - only shown on creation!
 
 
+# ========================
+# Database-backed API Key Manager
+# ========================
+
+def _get_db_connection():
+    """Get a connection with RLS bypassed for security/auth operations"""
+    # Security queries must bypass tenant RLS to validate tokens across all ranges
+    bypass_rls.set(True)
+    conn = get_db_connection()
+    bypass_rls.set(False)
+    return conn
+
+
 class APIKeyManager:
-    """In-memory API key manager (can be extended to use database)"""
+    """
+    API Key manager backed by PostgreSQL.
+    Falls back to in-memory storage when DB is unavailable (dev mode only).
+    """
     
     def __init__(self):
-        self._keys: Dict[str, Dict[str, Any]] = {}
-        self._keys_by_name: Dict[str, str] = {}  # name -> id
+        # In-memory fallback for when Postgres is unavailable
+        self._fallback_keys: Dict[str, Dict[str, Any]] = {}
+        self._use_db = self._check_db_available()
+        if not self._use_db:
+            logger.warning(
+                "API key storage: using in-memory fallback (keys lost on restart). "
+                "Connect PostgreSQL for persistent storage."
+            )
+        else:
+            logger.info("API key storage: PostgreSQL")
     
+    def _check_db_available(self) -> bool:
+        conn = _get_db_connection()
+        if conn:
+            try:
+                cursor = conn.cursor()
+                cursor.execute("SELECT 1 FROM api_keys LIMIT 1")
+                cursor.close()
+                conn.close()
+                return True
+            except Exception:
+                conn.close()
+        return False
+
     def create_key(self, name: str, scopes: List[str], rate_limit: int, expires_in_days: Optional[int] = None) -> APIKeyCreateResponse:
         """Create a new API key"""
         key_id = secrets.token_urlsafe(16)
         api_key = f"{API_KEY_PREFIX}{secrets.token_urlsafe(API_KEY_LENGTH)}"
+        key_hash = hashlib.sha256(api_key.encode()).hexdigest()
+        key_prefix = api_key[:12] + "..."
         
         now = datetime.utcnow()
         expires_at = None
         if expires_in_days:
             expires_at = now + timedelta(days=expires_in_days)
         
-        key_data = {
-            "id": key_id,
-            "name": name,
-            "api_key": api_key,
-            "key_hash": hashlib.sha256(api_key.encode()).hexdigest(),
-            "key_prefix": api_key[:12] + "...",
-            "scopes": scopes,
-            "rate_limit": rate_limit,
-            "status": APIKeyStatus.ACTIVE.value,
-            "created_at": now,
-            "expires_at": expires_at,
-            "last_used_at": None,
-            "usage_count": 0,
-        }
+        scopes_str = ",".join(scopes)
         
-        self._keys[key_id] = key_data
-        self._keys_by_name[name] = key_id
+        conn = _get_db_connection()
+        if conn:
+            try:
+                cursor = conn.cursor()
+                tenant_id = current_tenant_id.get() or '00000000-0000-0000-0000-000000000000'
+                # Use user_id=1 (admin) as default owner
+                cursor.execute("""
+                    INSERT INTO api_keys (tenant_id, key_id, key_hash, key_prefix, name, user_id, scopes, rate_limit, is_active, expires_at, created_at)
+                    VALUES (%s, %s, %s, %s, %s, 1, %s, %s, TRUE, %s, %s)
+                """, (tenant_id, key_id, key_hash, key_prefix, name, scopes_str, rate_limit, expires_at, now))
+                conn.commit()
+                cursor.close()
+                conn.close()
+                logger.info("api_key_created: name=%s key_id=%s storage=postgres", name, key_id)
+            except Exception as e:
+                logger.error("api_key_create_db_failed: %s — falling back to memory", e)
+                if conn:
+                    conn.close()
+                self._store_fallback(key_id, name, api_key, key_hash, key_prefix, scopes, rate_limit, now, expires_at)
+        else:
+            self._store_fallback(key_id, name, api_key, key_hash, key_prefix, scopes, rate_limit, now, expires_at)
         
         return APIKeyCreateResponse(
             id=key_id,
             name=name,
-            key_prefix=key_data["key_prefix"],
+            key_prefix=key_prefix,
             scopes=scopes,
             rate_limit=rate_limit,
             status=APIKeyStatus.ACTIVE,
@@ -292,6 +361,18 @@ class APIKeyManager:
             api_key=api_key
         )
     
+    def _store_fallback(self, key_id, name, api_key, key_hash, key_prefix, scopes, rate_limit, now, expires_at):
+        """Store key in in-memory fallback"""
+        self._fallback_keys[key_id] = {
+            "id": key_id, "name": name, "api_key": api_key,
+            "key_hash": key_hash, "key_prefix": key_prefix,
+            "scopes": scopes, "rate_limit": rate_limit,
+            "status": APIKeyStatus.ACTIVE.value,
+            "created_at": now, "expires_at": expires_at,
+            "last_used_at": None, "usage_count": 0,
+        }
+        logger.info("api_key_created: name=%s key_id=%s storage=memory", name, key_id)
+    
     def verify_key(self, api_key: str) -> Optional[APIKeyResponse]:
         """Verify an API key and return its data if valid"""
         if not api_key.startswith(API_KEY_PREFIX):
@@ -299,30 +380,73 @@ class APIKeyManager:
         
         key_hash = hashlib.sha256(api_key.encode()).hexdigest()
         
-        for key_id, key_data in self._keys.items():
+        # Try database first
+        conn = _get_db_connection()
+        if conn:
+            try:
+                cursor = conn.cursor()
+                cursor.execute("""
+                    SELECT key_id, name, key_prefix, scopes, rate_limit, is_active, 
+                           expires_at, created_at, last_used_at, tenant_id
+                    FROM api_keys WHERE key_hash = %s
+                """, (key_hash,))
+                row = cursor.fetchone()
+                
+                if row:
+                    kid, name, prefix, scopes_str, rlimit, active, exp_at, created, last_used, tenant_id = row
+                    
+                    if not active:
+                        cursor.close()
+                        conn.close()
+                        return None
+                    
+                    if exp_at and exp_at < datetime.utcnow():
+                        cursor.execute("UPDATE api_keys SET is_active = FALSE WHERE key_id = %s", (kid,))
+                        conn.commit()
+                        cursor.close()
+                        conn.close()
+                        return None
+                    
+                    # Update usage
+                    cursor.execute("""
+                        UPDATE api_keys SET last_used_at = %s, usage_count = usage_count + 1 
+                        WHERE key_id = %s
+                    """, (datetime.utcnow(), kid))
+                    conn.commit()
+                    cursor.close()
+                    conn.close()
+                    
+                    scopes = scopes_str.split(",") if scopes_str else ["predict"]
+                    return APIKeyResponse(
+                        id=kid, tenant_id=str(tenant_id), name=name, key_prefix=prefix,
+                        scopes=scopes, rate_limit=rlimit,
+                        status=APIKeyStatus.ACTIVE,
+                        created_at=created, expires_at=exp_at,
+                        last_used_at=last_used
+                    )
+                
+                cursor.close()
+                conn.close()
+            except Exception as e:
+                logger.warning("api_key_verify_db_failed: %s", e)
+                if conn:
+                    conn.close()
+        
+        # Fallback to in-memory
+        for kid, key_data in self._fallback_keys.items():
             if key_data["key_hash"] == key_hash:
-                # Check status
                 if key_data["status"] != APIKeyStatus.ACTIVE.value:
                     return None
-                
-                # Check expiration
                 if key_data["expires_at"] and key_data["expires_at"] < datetime.utcnow():
                     key_data["status"] = APIKeyStatus.EXPIRED.value
                     return None
-                
-                # Update usage
                 key_data["last_used_at"] = datetime.utcnow()
                 key_data["usage_count"] += 1
-                
                 return APIKeyResponse(
-                    id=key_id,
-                    name=key_data["name"],
-                    key_prefix=key_data["key_prefix"],
-                    scopes=key_data["scopes"],
-                    rate_limit=key_data["rate_limit"],
+                    id=kid, name=key_data["name"], key_prefix=key_data["key_prefix"],
+                    scopes=key_data["scopes"], rate_limit=key_data["rate_limit"],
                     status=APIKeyStatus(key_data["status"]),
-                    created_at=key_data["created_at"],
-                    expires_at=key_data["expires_at"],
+                    created_at=key_data["created_at"], expires_at=key_data["expires_at"],
                     last_used_at=key_data["last_used_at"]
                 )
         
@@ -330,41 +454,130 @@ class APIKeyManager:
     
     def revoke_key(self, key_id: str) -> bool:
         """Revoke an API key"""
-        if key_id in self._keys:
-            self._keys[key_id]["status"] = APIKeyStatus.REVOKED.value
+        conn = _get_db_connection()
+        if conn:
+            try:
+                cursor = conn.cursor()
+                cursor.execute("UPDATE api_keys SET is_active = FALSE WHERE key_id = %s", (key_id,))
+                affected = cursor.rowcount
+                conn.commit()
+                cursor.close()
+                conn.close()
+                if affected > 0:
+                    logger.info("api_key_revoked: key_id=%s storage=postgres", key_id)
+                    return True
+            except Exception as e:
+                logger.warning("api_key_revoke_db_failed: %s", e)
+                if conn:
+                    conn.close()
+        
+        # Fallback
+        if key_id in self._fallback_keys:
+            self._fallback_keys[key_id]["status"] = APIKeyStatus.REVOKED.value
+            logger.info("api_key_revoked: key_id=%s storage=memory", key_id)
             return True
         return False
     
     def list_keys(self) -> List[APIKeyResponse]:
         """List all API keys"""
         result = []
-        for key_id, key_data in self._keys.items():
+        
+        conn = _get_db_connection()
+        if conn:
+            try:
+                cursor = conn.cursor()
+                cursor.execute("""
+                    SELECT key_id, name, key_prefix, scopes, rate_limit, is_active, 
+                           expires_at, created_at, last_used_at, tenant_id
+                    FROM api_keys ORDER BY created_at DESC
+                """)
+                rows = cursor.fetchall()
+                cursor.close()
+                conn.close()
+                
+                for row in rows:
+                    kid, name, prefix, scopes_str, rlimit, active, exp_at, created, last_used, tenant_id = row
+                    scopes = scopes_str.split(",") if scopes_str else ["predict"]
+                    
+                    if not active:
+                        key_status = APIKeyStatus.REVOKED
+                    elif exp_at and exp_at < datetime.utcnow():
+                        key_status = APIKeyStatus.EXPIRED
+                    else:
+                        key_status = APIKeyStatus.ACTIVE
+                    
+                    result.append(APIKeyResponse(
+                        id=kid, name=name, key_prefix=prefix,
+                        tenant_id=str(tenant_id),
+                        scopes=scopes, rate_limit=rlimit,
+                        status=key_status,
+                        created_at=created, expires_at=exp_at,
+                        last_used_at=last_used
+                    ))
+                return result
+            except Exception as e:
+                logger.warning("api_key_list_db_failed: %s", e)
+                if conn:
+                    conn.close()
+        
+        # Fallback
+        for kid, key_data in self._fallback_keys.items():
             result.append(APIKeyResponse(
-                id=key_id,
-                name=key_data["name"],
-                key_prefix=key_data["key_prefix"],
-                scopes=key_data["scopes"],
-                rate_limit=key_data["rate_limit"],
+                id=kid, name=key_data["name"], key_prefix=key_data["key_prefix"],
+                scopes=key_data["scopes"], rate_limit=key_data["rate_limit"],
                 status=APIKeyStatus(key_data["status"]),
-                created_at=key_data["created_at"],
-                expires_at=key_data["expires_at"],
+                created_at=key_data["created_at"], expires_at=key_data["expires_at"],
                 last_used_at=key_data["last_used_at"]
             ))
         return result
     
     def get_key(self, key_id: str) -> Optional[APIKeyResponse]:
         """Get a specific API key"""
-        if key_id in self._keys:
-            key_data = self._keys[key_id]
+        conn = _get_db_connection()
+        if conn:
+            try:
+                cursor = conn.cursor()
+                cursor.execute("""
+                    SELECT key_id, name, key_prefix, scopes, rate_limit, is_active, 
+                           expires_at, created_at, last_used_at, tenant_id
+                    FROM api_keys WHERE key_id = %s
+                """, (key_id,))
+                row = cursor.fetchone()
+                cursor.close()
+                conn.close()
+                
+                if row:
+                    kid, name, prefix, scopes_str, rlimit, active, exp_at, created, last_used, tenant_id = row
+                    scopes = scopes_str.split(",") if scopes_str else ["predict"]
+                    
+                    if not active:
+                        key_status = APIKeyStatus.REVOKED
+                    elif exp_at and exp_at < datetime.utcnow():
+                        key_status = APIKeyStatus.EXPIRED
+                    else:
+                        key_status = APIKeyStatus.ACTIVE
+                    
+                    return APIKeyResponse(
+                        id=kid, name=name, key_prefix=prefix,
+                        tenant_id=str(tenant_id),
+                        scopes=scopes, rate_limit=rlimit,
+                        status=key_status,
+                        created_at=created, expires_at=exp_at,
+                        last_used_at=last_used
+                    )
+            except Exception as e:
+                logger.warning("api_key_get_db_failed: %s", e)
+                if conn:
+                    conn.close()
+        
+        # Fallback
+        if key_id in self._fallback_keys:
+            key_data = self._fallback_keys[key_id]
             return APIKeyResponse(
-                id=key_id,
-                name=key_data["name"],
-                key_prefix=key_data["key_prefix"],
-                scopes=key_data["scopes"],
-                rate_limit=key_data["rate_limit"],
+                id=key_id, name=key_data["name"], key_prefix=key_data["key_prefix"],
+                scopes=key_data["scopes"], rate_limit=key_data["rate_limit"],
                 status=APIKeyStatus(key_data["status"]),
-                created_at=key_data["created_at"],
-                expires_at=key_data["expires_at"],
+                created_at=key_data["created_at"], expires_at=key_data["expires_at"],
                 last_used_at=key_data["last_used_at"]
             )
         return None
@@ -375,11 +588,12 @@ api_key_manager = APIKeyManager()
 
 
 # ========================
-# OAuth2 Password Flow
+# User Models
 # ========================
 class User(BaseModel):
     """User model"""
     username: str
+    tenant_id: Optional[str] = None
     email: Optional[str] = None
     full_name: Optional[str] = None
     disabled: bool = False
@@ -405,26 +619,75 @@ class TokenResponse(BaseModel):
     expires_in: int
 
 
-# In-memory user store (should be replaced with database)
-# Default test user: admin / admin123
-DEFAULT_USERS = {
-    "admin": {
-        "username": "admin",
-        "hashed_password": get_password_hash("admin123"),
-        "email": "admin@example.com",
-        "full_name": "Administrator",
-        "disabled": False,
-        "scopes": ["admin", "predict", "metrics", "feedback"]
-    }
-}
+# ========================
+# Database-backed User Authentication
+# ========================
+
+def _get_user_from_db(username: str) -> Optional[Dict[str, Any]]:
+    """Fetch user from PostgreSQL"""
+    conn = _get_db_connection()
+    if not conn:
+        return None
+    
+    try:
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT username, email, hashed_password, full_name, is_active, is_admin, tenant_id
+            FROM users WHERE username = %s
+        """, (username,))
+        row = cursor.fetchone()
+        cursor.close()
+        conn.close()
+        
+        if row:
+            uname, email, hashed_pw, full_name, is_active, is_admin, tenant_id = row
+            scopes = ["predict", "metrics", "feedback"]
+            if is_admin:
+                scopes.append("admin")
+            
+            return {
+                "username": uname,
+                "email": email,
+                "hashed_password": hashed_pw,
+                "full_name": full_name,
+                "disabled": not is_active,
+                "scopes": scopes,
+                "tenant_id": str(tenant_id),
+            }
+    except Exception as e:
+        logger.warning("user_db_lookup_failed: %s", e)
+        if conn:
+            conn.close()
+    
+    return None
 
 
 def authenticate_user(username: str, password: str) -> Optional[UserInDB]:
-    """Authenticate a user"""
-    if username in DEFAULT_USERS:
-        user_data = DEFAULT_USERS[username]
-        if verify_password(password, user_data["hashed_password"]):
-            return UserInDB(**user_data)
+    """
+    Authenticate a user against PostgreSQL.
+    No hardcoded fallback users — if the DB is down, auth fails.
+    """
+    user_data = _get_user_from_db(username)
+    
+    if user_data and verify_password(password, user_data["hashed_password"]):
+        return UserInDB(**user_data)
+    
+    return None
+
+
+def get_user_by_username(username: str) -> Optional[User]:
+    """Look up a user by username from the database"""
+    user_data = _get_user_from_db(username)
+    if user_data:
+        # Don't pass hashed_password to the User model
+        return User(
+            username=user_data["username"],
+            tenant_id=user_data["tenant_id"],
+            email=user_data["email"],
+            full_name=user_data["full_name"],
+            disabled=user_data["disabled"],
+            scopes=user_data["scopes"],
+        )
     return None
 
 
@@ -467,14 +730,19 @@ async def get_current_user(
     
     token_data = verify_token(credentials.credentials)
     
-    if token_data.sub not in DEFAULT_USERS:
+    # Look up user from database
+    user = get_user_by_username(token_data.sub)
+    if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User not found",
         )
     
-    user_data = DEFAULT_USERS[token_data.sub]
-    return User(**user_data)
+    # Establish request-scoped tenant isolation boundary
+    if user.tenant_id:
+        current_tenant_id.set(user.tenant_id)
+        
+    return user
 
 
 async def get_current_active_user(
@@ -510,22 +778,33 @@ async def verify_api_key_or_token(
     if api_key:
         key_data = api_key_manager.verify_key(api_key)
         if key_data:
+            # Establish request-scoped tenant isolation boundary
+            if key_data.tenant_id:
+                current_tenant_id.set(key_data.tenant_id)
             return {
                 "type": "api_key",
                 "id": key_data.id,
                 "name": key_data.name,
                 "scopes": key_data.scopes,
-                "rate_limit": key_data.rate_limit
+                "rate_limit": key_data.rate_limit,
+                "tenant_id": key_data.tenant_id
             }
     
     # Try JWT token
     if credentials:
         try:
             token_data = verify_token(credentials.credentials)
+            # Rehydrate user to find tenant explicitly 
+            # (or we could store tenant string in token payload, but this guarantees accurate sync)
+            user = get_user_by_username(token_data.sub)
+            if user and user.tenant_id:
+                current_tenant_id.set(user.tenant_id)
+
             return {
                 "type": "jwt",
                 "id": token_data.sub,
-                "scopes": token_data.scopes
+                "scopes": token_data.scopes,
+                "tenant_id": user.tenant_id if user else None
             }
         except HTTPException:
             pass

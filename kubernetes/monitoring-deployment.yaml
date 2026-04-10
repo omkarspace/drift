@@ -27,8 +27,6 @@ spec:
             secretKeyRef:
               name: ml-monitoring-secrets
               key: slack-webhook
-        - name: PROM_PUSHGATEWAY_URL
-          value: "http://pushgateway:9091"
         resources:
           requests:
             memory: "256Mi"

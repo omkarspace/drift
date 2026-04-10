@@ -11,9 +11,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app.config import POSTGRES_AVAILABLE
-from app.database import get_db_connection
-
-logger = logging.getLogger(__name__)
+from app.database import get_db_connection, save_prediction_to_db
+from app.guardrails import redact_pii
+from app.security import verify_api_key_or_token
 
 router = APIRouter(tags=["Ingest"])
 
@@ -50,63 +50,38 @@ class BatchPredictionResponse(BaseModel):
 _predictions_store: List[Dict[str, Any]] = []
 
 
-async def _verify_api_key():
-    try:
-        from app.main import verify_api_key
-        return await verify_api_key()
-    except Exception:
-        return True
+# (Removed legacy _verify_api_key)
 
 
 @router.post("/predict/log", response_model=PredictionLogResponse)
 async def log_prediction(
     request: PredictionLogRequest,
-    api_key: bool = Depends(_verify_api_key),
+    auth: dict = Depends(verify_api_key_or_token),
 ):
     prediction_id = str(uuid.uuid4())
     
-    log_entry = {
+    # Flatten for shared DB helper
+    record = {
         "prediction_id": prediction_id,
-        "model_id": request.model_id,
-        "features": request.features,
-        "prediction": request.prediction,
-        "confidence": request.confidence,
-        "actual": request.actual,
-        "metadata": request.metadata or {},
-        "client_timestamp": request.client_timestamp or datetime.utcnow().isoformat(),
-        "created_at": datetime.utcnow(),
+        "timestamp": int(datetime.utcnow().timestamp()),
+        "sepal_length": request.features.get("sepal_length", 0.0),
+        "sepal_width": request.features.get("sepal_width", 0.0),
+        "petal_length": request.features.get("petal_length", 0.0),
+        "petal_width": request.features.get("petal_width", 0.0),
+        "prediction": str(request.prediction),
+        "actual": str(request.actual) if request.actual else None,
     }
+
+    # Redact PII before persistence
+    record = redact_pii(record)
     
     if POSTGRES_AVAILABLE:
-        conn = get_db_connection()
-        if conn:
-            try:
-                import json
-                cursor = conn.cursor(cursor_factory=RealDictCursor)
-                cursor.execute("""
-                    INSERT INTO predictions (
-                        prediction_uuid, model_id, sepal_length, sepal_width,
-                        petal_length, petal_width, prediction, confidence,
-                        actual_class, created_at
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
-                """, (
-                    prediction_id,
-                    request.model_id,
-                    request.features.get("sepal_length", 0),
-                    request.features.get("sepal_width", 0),
-                    request.features.get("petal_length", 0),
-                    request.features.get("petal_width", 0),
-                    str(request.prediction),
-                    request.confidence,
-                    str(request.actual) if request.actual else None,
-                ))
-                conn.commit()
-                cursor.close()
-                conn.close()
-            except Exception as e:
-                logger.error("prediction_log_insert_failed: %s", e)
+        try:
+            await save_prediction_to_db(record)
+        except Exception as e:
+            logger.error("prediction_log_insert_failed: %s", e)
     
-    _predictions_store.append(log_entry)
+    _predictions_store.append(record)
     logger.info("logged_prediction: model_id=%s prediction_id=%s", request.model_id, prediction_id)
     
     return PredictionLogResponse(prediction_id=prediction_id, received=True)
@@ -115,7 +90,7 @@ async def log_prediction(
 @router.post("/predict/log/batch", response_model=BatchPredictionResponse)
 async def log_predictions_batch(
     request: BatchPredictionRequest,
-    api_key: bool = Depends(_verify_api_key),
+    auth: dict = Depends(verify_api_key_or_token),
 ):
     count = 0
     
@@ -147,7 +122,7 @@ async def list_predictions(
     model_id: Optional[str] = None,
     limit: int = 100,
     offset: int = 0,
-    api_key: bool = Depends(_verify_api_key),
+    auth: dict = Depends(verify_api_key_or_token),
 ):
     predictions = _predictions_store
     

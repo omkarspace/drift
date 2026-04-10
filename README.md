@@ -35,19 +35,22 @@ A production-ready ML monitoring platform built with FastAPI, Evidently AI, Prom
 
 ## ✨ What's New (v2.1)
 
-- ✅ **Professional App Shell** - SaaS-grade sidebar with persistent observability
-- ✅ **Modular Dashboard** - Tabbed monitoring with specialized views
-- ✅ **Settings Hub** - Interactive Webhook and API Key management
-- ✅ **🔄 Cross-Modal Analytics (NEW)**: First-of-its-kind correlation between Tabular drift and LLM quality.
+- ✅ **Multi-Tenant SaaS Foundation (NEW)**: Structural data isolation via PostgreSQL Row-Level Security (RLS).
+- ✅ **Recursive PII Redaction (NEW)**: Automated scrubbing of PII/PHI (emails, phones, SSNs) before persistence.
+- ✅ **Tenant-Aware Caching**: Redis namespacing ensures zero cross-tenant leak in high-speed lookups.
+- ✅ **Professional App Shell** - SaaS-grade sidebar with persistent observability.
+- ✅ **Modular Dashboard** - Tabbed monitoring with specialized views.
+- ✅ **Settings Hub** - Interactive Webhook and API Key management.
+- ✅ **🔄 Cross-Modal Analytics**: First-of-its-kind correlation between Tabular drift and LLM quality.
 - ✅ **🛡️ Active Guardrails**: Real-time OOD and Safety checks to block suspicious inferences.
 - ✅ **⚡ Performance v2**: Redis Sorted Sets for $O(\log N)$ retrieval and high-concurrency support.
 - ✅ **🎨 Premium UI**: Animated glassmorphism dashboard with world-class aesthetics.
 - ✅ **🤖 Lifecycle Automation**: Automatic retraining triggers via GitHub Actions.
-- ✅ **Annotation Workflows** - Delayed ground truth support via Feedback Buffers
-- ✅ **Safe Evaluation** - Secure AST-based metric queries (RE: v2.0 eval vulnerability)
-- ✅ **High-Performance Indexing** - Redis Sorted Sets for O(log N) drift history scaling
-- ✅ **Feature Auto-Discovery** - Dynamic dataset schema detection
-- ✅ **OTel Standardization** - Standardized OpenTelemetry context propagation
+- ✅ **Annotation Workflows** - Delayed ground truth support via Feedback Buffers.
+- ✅ **Safe Evaluation** - Secure AST-based metric queries (RE: v2.0 eval vulnerability).
+- ✅ **High-Performance Indexing** - Redis Sorted Sets for O(log N) drift history scaling.
+- ✅ **Feature Auto-Discovery** - Dynamic dataset schema detection.
+- ✅ **OTel Standardization** - Standardized OpenTelemetry context propagation.
 
 ---
 
@@ -87,10 +90,12 @@ A production-ready ML monitoring platform built with FastAPI, Evidently AI, Prom
 ### API & Security
 - **RESTful API** - FastAPI with OpenAPI documentation
 - **Python SDK** - `pip install drift-sdk` for seamless integration
-- **JWT Authentication** - Token-based authentication
-- **API Key Management** - Programmatic access with scoped keys
-- **Rate Limiting** - Protect against abuse
-- **CORS Support** - Cross-origin requests
+- **Multi-Tenant Isolation** - Postgres RLS + Redis namespacing for secure SaaS scaling
+- **PII Protection** - Automatic recursive data scrubbing for predictions and logs
+- **JWT Authentication** - Token-based authentication via Supabase or local providers
+- **API Key Management** - Programmatic access with scoped keys and tenant-specific limits
+- **Rate Limiting** - Protect against abuse with tenant-aware buckets
+- **CORS Support** - Cross-origin requests with production whitelists
 
 ### Developer Experience
 - **TypeScript Frontend** - Modern Next.js dashboard
@@ -139,9 +144,9 @@ flowchart LR
       GRAF[Grafana]
     end
 
-    subgraph DATA[Data Layer]
-      POSTG[PostgreSQL]
-      REDIS[Redis Cache]
+    subgraph DATA[Data Layer (Tenant-Isolated)]
+      POSTG[(PostgreSQL + RLS)]
+      REDIS[(Redis Cache / Namespaced)]
     end
 
     U --> HEALTH
@@ -162,6 +167,7 @@ flowchart LR
     EVD --> SLACK
     PRED --> POSTG
     POSTG <--> REDIS
+
 ```
 
 ---

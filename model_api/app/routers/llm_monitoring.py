@@ -21,6 +21,8 @@ except ImportError:
 
 from app.config import POSTGRES_AVAILABLE
 from app.database import get_db_connection
+from app.guardrails import redact_pii
+from app.security import verify_api_key_or_token
 
 
 class LLMLogRequest(BaseModel):
@@ -67,27 +69,26 @@ def _hash_text(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-async def _verify_api_key():
-    try:
-        from app.main import verify_api_key
-        return await verify_api_key()
-    except Exception:
-        return True
+# (Removed legacy _verify_api_key)
 
 
 @router.post("/llm/log", response_model=LLMLogResponse)
 async def log_llm_inference(
     request: LLMLogRequest,
-    api_key: bool = Depends(_verify_api_key),
+    auth: dict = Depends(verify_api_key_or_token),
 ):
     global _llm_logs_store
+
+    # Redact sensitive data before hashing/logging
+    redacted_prompt = redact_pii(request.prompt)
+    redacted_response = redact_pii(request.response)
 
     log_entry = {
         "id": len(_llm_logs_store) + 1,
         "model_id": request.model_id,
         "provider": request.provider,
-        "prompt_hash": _hash_text(request.prompt) if request.prompt else None,
-        "response_hash": _hash_text(request.response) if request.response else None,
+        "prompt_hash": _hash_text(redacted_prompt) if redacted_prompt else None,
+        "response_hash": _hash_text(redacted_response) if redacted_response else None,
         "prompt_tokens": request.prompt_tokens,
         "completion_tokens": request.completion_tokens,
         "latency_ms": request.latency_ms,
@@ -137,7 +138,7 @@ async def log_llm_inference(
 async def get_llm_metrics(
     model_id: str,
     window: str = "24h",
-    api_key: bool = Depends(_verify_api_key),
+    auth: dict = Depends(verify_api_key_or_token),
 ):
     now = datetime.utcnow()
     if window == "1h":
@@ -233,7 +234,7 @@ async def get_llm_metrics(
 
 
 @router.get("/llm/models")
-async def list_llm_models(api_key: bool = Depends(_verify_api_key)):
+async def list_llm_models(auth: dict = Depends(verify_api_key_or_token)):
     model_ids = list(set(l.get("model_id") for l in _llm_logs_store if l.get("model_id")))
     if not model_ids:
         model_ids = ["gpt-4-customer-support", "claude-support-bot"]

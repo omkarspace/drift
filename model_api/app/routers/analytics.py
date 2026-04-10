@@ -9,6 +9,7 @@ from app.config import POSTGRES_AVAILABLE
 from app.database import get_db_connection
 from app.routers.prediction import DATA_DRIFT_GAUGE
 from app.routers.llm_monitoring import _llm_logs_store
+from app.security import verify_api_key_or_token
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +29,8 @@ class CrossModalAnalyticsResponse(BaseModel):
 
 @router.get("/analytics/cross-modal", response_model=CrossModalAnalyticsResponse)
 async def get_cross_modal_analytics(
-    window_hours: int = Query(24, ge=1, le=168)
+    window_hours: int = Query(24, ge=1, le=168),
+    auth: dict = Depends(verify_api_key_or_token),
 ):
     """
     Perform correlation analysis between Tabular Drift and LLM Performance.
@@ -97,7 +99,9 @@ class IntelligenceResponse(BaseModel):
     status: str
 
 @router.get("/analytics/intelligence", response_model=IntelligenceResponse)
-async def get_system_intelligence():
+async def get_system_intelligence(
+    auth: dict = Depends(verify_api_key_or_token),
+):
     """Provides a consolidated view of platform health for the AI Assistant."""
     current_drift = DATA_DRIFT_GAUGE._value.get() if hasattr(DATA_DRIFT_GAUGE, '_value') else 0.1
     
@@ -130,7 +134,9 @@ class HealthScoreResponse(BaseModel):
     status: str
 
 @router.get("/analytics/health", response_model=HealthScoreResponse)
-async def get_health_score():
+async def get_health_score(
+    auth: dict = Depends(verify_api_key_or_token),
+):
     """Calculates a weighted health score across all monitoring categories."""
     current_drift = DATA_DRIFT_GAUGE._value.get() if hasattr(DATA_DRIFT_GAUGE, '_value') else 0.1
     

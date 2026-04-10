@@ -5,6 +5,7 @@ Health and root endpoints.
 from datetime import datetime
 from typing import Optional
 
+import numpy as np
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import APIKeyHeader
 
@@ -75,18 +76,84 @@ async def health_check(
 async def readiness(
     api_key: Optional[str] = Depends(API_KEY_HEADER)
 ):
+    """
+    Comprehensive readiness check. Only returns 200 when the service
+    can actually serve predictions — model is warm, DB is responsive,
+    cache is reachable. Used by K8s readiness and startup probes.
+    """
     import os
     from app.config import model
 
-    if model is None:
-        raise ModelNotLoadedException()
+    checks = {}
 
+    # 1. Model loaded and warm (can we actually predict?)
+    checks["model_loaded"] = model is not None
+    if model is not None:
+        try:
+            test_input = np.array([[5.1, 3.5, 1.4, 0.2]])
+            model.predict(test_input)
+            checks["inference_warm"] = True
+        except Exception:
+            checks["inference_warm"] = False
+    else:
+        checks["inference_warm"] = False
+
+    # 2. Database responsive (not just "available" — actually responds to a query)
+    if POSTGRES_AVAILABLE:
+        try:
+            conn = get_db_connection()
+            if conn:
+                cursor = conn.cursor()
+                cursor.execute("SELECT 1")
+                cursor.fetchone()
+                cursor.close()
+                conn.close()
+                checks["database"] = True
+            else:
+                checks["database"] = False
+        except Exception:
+            checks["database"] = False
+    else:
+        checks["database"] = True  # Not required, so don't block readiness
+
+    # 3. Redis responsive
+    if REDIS_AVAILABLE:
+        try:
+            redis_client = get_redis_client()
+            if redis_client:
+                redis_client.ping()
+                checks["cache"] = True
+            else:
+                checks["cache"] = False
+        except Exception:
+            checks["cache"] = False
+    else:
+        checks["cache"] = True  # Not required, so don't block readiness
+
+    # 4. Data directory writable
     try:
         test_file = os.path.join(DATA_DIR, '.write_test')
         with open(test_file, 'w') as f:
             f.write('test')
         os.remove(test_file)
-    except Exception as e:
-        raise HTTPException(status_code=503, detail="Data directory not writable")
+        checks["data_dir_writable"] = True
+    except Exception:
+        checks["data_dir_writable"] = False
 
-    return {"status": "ready", "timestamp": datetime.now().isoformat()}
+    all_ready = all(checks.values())
+    if not all_ready:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "status": "not_ready",
+                "checks": checks,
+                "timestamp": datetime.now().isoformat(),
+            }
+        )
+
+    return {
+        "status": "ready",
+        "checks": checks,
+        "timestamp": datetime.now().isoformat(),
+    }
+

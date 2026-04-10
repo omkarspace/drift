@@ -6,11 +6,12 @@ import logging
 from datetime import datetime
 from typing import Optional, Dict, Any, List
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel, Field
 
 from app.config import POSTGRES_AVAILABLE, _ab_experiments, _ab_next_id
 from app.database import get_db_connection
+from app.security import verify_api_key_or_token
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +58,9 @@ class ABRecordRequest(BaseModel):
 # ---------- Endpoints ----------
 
 @router.get('/ab/experiments', response_model=List[ABExperimentResponse])
-async def list_ab_experiments():
+async def list_ab_experiments(
+    auth: dict = Depends(verify_api_key_or_token),
+):
     results = []
 
     if POSTGRES_AVAILABLE:
@@ -113,7 +116,10 @@ async def list_ab_experiments():
 
 
 @router.post('/ab/experiments', response_model=ABExperimentResponse)
-async def create_ab_experiment(req: ABExperimentCreateRequest):
+async def create_ab_experiment(
+    req: ABExperimentCreateRequest,
+    auth: dict = Depends(verify_api_key_or_token),
+):
     import app.config as cfg
 
     if POSTGRES_AVAILABLE:
@@ -153,7 +159,11 @@ async def create_ab_experiment(req: ABExperimentCreateRequest):
 
 
 @router.post('/ab/experiments/{exp_id}/record')
-async def record_ab_prediction(exp_id: int, req: ABRecordRequest):
+async def record_ab_prediction(
+    exp_id: int,
+    req: ABRecordRequest,
+    auth: dict = Depends(verify_api_key_or_token),
+):
     if POSTGRES_AVAILABLE:
         conn = get_db_connection()
         if conn:
@@ -181,7 +191,10 @@ async def record_ab_prediction(exp_id: int, req: ABRecordRequest):
 
 
 @router.get('/ab/experiments/{exp_id}/results')
-async def get_ab_results(exp_id: int):
+async def get_ab_results(
+    exp_id: int,
+    auth: dict = Depends(verify_api_key_or_token),
+):
     if POSTGRES_AVAILABLE:
         conn = get_db_connection()
         if conn:
@@ -218,7 +231,11 @@ async def get_ab_results(exp_id: int):
 
 
 @router.put('/ab/experiments/{exp_id}/status')
-async def update_ab_status(exp_id: int, status: str = "completed"):
+async def update_ab_status(
+    exp_id: int,
+    status: str = "completed",
+    auth: dict = Depends(verify_api_key_or_token),
+):
     if POSTGRES_AVAILABLE:
         conn = get_db_connection()
         if conn:

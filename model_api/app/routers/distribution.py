@@ -10,10 +10,8 @@ from fastapi import APIRouter
 
 from app.config import POSTGRES_AVAILABLE, _feature_drift_history, metrics_history
 from app.database import get_db_connection
-
-logger = logging.getLogger(__name__)
-
-router = APIRouter(tags=["Feature Intelligence"])
+from app.security import verify_api_key_or_token
+from fastapi import APIRouter, Depends
 
 try:
     from psycopg2.extras import RealDictCursor
@@ -22,7 +20,9 @@ except ImportError:
 
 
 @router.get('/metrics/prediction-distribution')
-async def get_prediction_distribution():
+async def get_prediction_distribution(
+    auth: dict = Depends(verify_api_key_or_token),
+):
     try:
         conn = get_db_connection()
         if conn:
@@ -62,7 +62,9 @@ async def get_prediction_distribution():
 
 
 @router.get('/metrics/feature-attribution')
-async def get_feature_attribution():
+async def get_feature_attribution(
+    auth: dict = Depends(verify_api_key_or_token),
+):
     try:
         conn = get_db_connection()
         if conn:
@@ -104,7 +106,9 @@ async def get_feature_attribution():
 
 
 @router.get('/metrics/unstable-features')
-async def get_unstable_features():
+async def get_unstable_features(
+    auth: dict = Depends(verify_api_key_or_token),
+):
     if not _feature_drift_history:
         return {"unstable_features": [], "message": "No drift history available yet"}
 

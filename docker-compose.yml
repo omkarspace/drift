@@ -41,7 +41,7 @@ services:
     environment:
       - PROMETHEUS_MULTIPROC_DIR=/tmp
       - OTEL_ENABLED=false
-      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/mlmonitoring
+      - DATABASE_URL=postgresql://ml_app:ml_app_secure_pass@postgres:5432/mlmonitoring
       - REDIS_URL=redis://redis:6379
     volumes:
       - ./data:/app/data

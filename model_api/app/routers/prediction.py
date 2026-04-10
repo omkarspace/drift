@@ -7,7 +7,7 @@ import time
 import uuid
 import logging
 from datetime import datetime
-from typing import Optional
+from typing import Optional, List
 
 import numpy as np
 import pandas as pd
@@ -20,17 +20,12 @@ from app.config import (
     DATA_DIR, MODEL_VERSION, RATE_LIMIT_REQUESTS, RATE_LIMIT_WINDOW,
     POSTGRES_AVAILABLE, PRED_LOG,
 )
-from app.database import get_db_connection, save_prediction_to_db
+from app.database import get_db_connection, save_prediction_to_db, current_tenant_id
 from app.cache import set_cached_prediction, get_cached_prediction
 from app.exceptions import InvalidInputException
 from app.schemas.prediction import PredictRequest, FeedbackRequest, PredictionResponse
-from prometheus_client import Counter, Histogram, Gauge
-
-logger = logging.getLogger(__name__)
-
-router = APIRouter(tags=["Prediction"])
-
-from app.guardrails import guardrail_service
+from app.security import verify_api_key_or_token
+from app.guardrails import guardrail_service, redact_pii
 import app.config as cfg
 
 limiter = SlowApiLimiter(key_func=get_remote_address)
@@ -48,12 +43,7 @@ DATA_DRIFT_GAUGE = Gauge('drift_data_drift_score', 'Data drift score')
 PREDICTION_DRIFT_GAUGE = Gauge('drift_prediction_drift_score', 'Prediction drift score')
 
 
-async def _verify_api_key():
-    try:
-        from app.main import verify_api_key
-        return await verify_api_key()
-    except Exception:
-        return True
+# (Removed legacy _verify_api_key)
 
 
 @router.post('/predict', response_model=PredictionResponse)
@@ -61,7 +51,7 @@ async def _verify_api_key():
 async def predict(
     request: Request,
     req: PredictRequest,
-    api_key: bool = Depends(_verify_api_key),
+    auth: dict = Depends(verify_api_key_or_token),
 ):
     import app.config as cfg
 
@@ -119,6 +109,10 @@ async def predict(
             'prediction': pred, 'actual': None,
         }
 
+        # --- PII REDACTION ---
+        record = redact_pii(record)
+        # ---------------------
+
         db_saved = await save_prediction_to_db(record)
         if not db_saved:
             _append_prediction_log(record)
@@ -147,8 +141,8 @@ async def predict(
         raise
     except Exception as e:
         REQUEST_COUNTER.labels(endpoint="predict", status="error").inc()
-        logger.error("prediction_failed: %s", e)
-        raise HTTPException(status_code=500, detail=f"Prediction failed: {e}")
+        logger.error("prediction_failed: %s", e, exc_info=True)
+        raise HTTPException(status_code=500, detail="Prediction failed. Check server logs for details.")
 
 @router.post('/feedback')
 async def submit_feedback(
@@ -165,14 +159,14 @@ async def submit_feedback(
             try:
                 cursor = conn.cursor()
                 cursor.execute("""
-                    UPDATE predictions SET actual = %s
-                    WHERE prediction_id = %s AND actual IS NULL
+                    UPDATE predictions SET actual_class = %s
+                    WHERE prediction_uuid = %s AND actual_class IS NULL
                 """, (req.actual, req.prediction_id))
                 conn.commit()
 
                 cursor.execute("""
-                    SELECT accuracy_score(actual::int, prediction::int) as acc
-                    FROM predictions WHERE actual IS NOT NULL
+                    SELECT accuracy_score(actual_class::int, prediction::int) as acc
+                    FROM predictions WHERE actual_class IS NOT NULL
                 """)
                 result = cursor.fetchone()
                 if result and result[0]:
@@ -224,9 +218,9 @@ async def get_unlabeled_predictions(limit: int = 100):
             try:
                 cursor = conn.cursor()
                 cursor.execute("""
-                    SELECT prediction_id, timestamp, sepal_length, sepal_width, petal_length, petal_width, prediction 
-                    FROM predictions WHERE actual IS NULL 
-                    ORDER BY timestamp DESC LIMIT %s
+                    SELECT prediction_uuid, created_at, sepal_length, sepal_width, petal_length, petal_width, prediction 
+                    FROM predictions WHERE actual_class IS NULL 
+                    ORDER BY created_at DESC LIMIT %s
                 """, (limit,))
                 results = cursor.fetchall()
                 cursor.close()

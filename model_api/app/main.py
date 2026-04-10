@@ -9,6 +9,7 @@ import os
 import time
 import uuid
 import logging
+import warnings
 from datetime import datetime
 from contextlib import asynccontextmanager
 from typing import Optional
@@ -78,23 +79,7 @@ MISSING_RATIO.set(0.02)
 # Auth dependency
 # ========================
 
-API_KEY_HEADER = APIKeyHeader(name="X-API-Key", auto_error=False)
-BEARER_TOKEN = HTTPBearer(auto_error=False)
-
-
-async def verify_api_key(
-    api_key: Optional[str] = None,
-    bearer: Optional[HTTPAuthorizationCredentials] = None,
-):
-    if not cfg.REQUIRE_AUTH and not cfg.API_KEYS:
-        return True
-    if api_key and api_key in cfg.API_KEYS:
-        return True
-    if api_key:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid API key")
-    if bearer:
-        return True
-    raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="API key is required")
+# (Legacy auth removed, see app.security)
 
 
 # ========================
@@ -152,17 +137,6 @@ if RATE_LIMIT_ENABLED:
         )
 
 # Global Exception Handler
-@app.exception_handler(Exception)
-async def global_exception_handler(request: Request, exc: Exception):
-    """Catch-all for any unhandled exceptions"""
-    request_id = getattr(request.state, "request_id", "unknown")
-    logger.error("unhandled_exception: id=%s error=%s", request_id, str(exc), exc_info=True)
-    
-    # Don't leak internal error details in production
-    detail = "An internal server error occurred."
-    if cfg.DEVELOPMENT_MODE:
-        detail = str(exc)
-        
     return JSONResponse(
         status_code=500,
         content={
@@ -173,19 +147,63 @@ async def global_exception_handler(request: Request, exc: Exception):
         }
     )
 
-# CORS
-ALLOWED_ORIGINS = os.environ.get("ALLOWED_ORIGINS", "*").split(",")
+@app.exception_handler(HTTPException)
+async def http_exception_handler(request: Request, exc: HTTPException):
+    """Specific handler for HTTPExceptions, ensuring tenant errors are clear"""
+    request_id = getattr(request.state, "request_id", "unknown")
+    
+    # Special handling for tenant isolation failures
+    if exc.status_code == 403 and "tenant" in str(exc.detail).lower():
+        logger.warning("tenant_access_denied: id=%s detail=%s", request_id, exc.detail)
+        return JSONResponse(
+            status_code=403,
+            content={
+                "error": "tenant_access_denied",
+                "message": "You do not have permission to access data for this tenant.",
+                "request_id": request_id
+            }
+        )
+
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "error": "http_error",
+            "message": exc.detail,
+            "request_id": request_id
+        }
+    )
+
+
+# CORS — wildcard blocked in production
+_origins_env = os.environ.get("ALLOWED_ORIGINS", "")
+_environment = os.environ.get("ENVIRONMENT", "development")
+
+if _origins_env:
+    ALLOWED_ORIGINS = [o.strip() for o in _origins_env.split(",") if o.strip()]
+elif _environment == "production":
+    # No origins configured in production — block everything and warn loudly
+    ALLOWED_ORIGINS = []
+    warnings.warn(
+        "ALLOWED_ORIGINS not set in production! CORS will block all cross-origin requests. "
+        "Set ALLOWED_ORIGINS=https://yourdomain.com in your environment.",
+        stacklevel=2,
+    )
+else:
+    # Dev mode: allow localhost variants
+    ALLOWED_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:8000"]
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
-# Tracing middleware
+# Tracing & Tenant Context middleware
 try:
-    from app.middleware import TraceContextPropagationMiddleware
+    from app.middleware import TraceContextPropagationMiddleware, TenantContextMiddleware
+    app.add_middleware(TenantContextMiddleware)
     app.add_middleware(TraceContextPropagationMiddleware)
 except ImportError:
     pass
@@ -251,29 +269,35 @@ async def login(login_request: LoginRequest):
 async def refresh_token(refresh_token: str):
     if not SECURITY_AVAILABLE:
         raise HTTPException(status_code=503, detail="Security module not available")
-    from app.security import verify_token, DEFAULT_USERS, User
+    from app.security import verify_token, get_user_by_username
     try:
         token_data = verify_token(refresh_token)
         if token_data.token_type.value != "refresh":
             raise HTTPException(status_code=401, detail="Invalid token type")
-        username = token_data.sub
-        if username not in DEFAULT_USERS:
+        user = get_user_by_username(token_data.sub)
+        if not user:
             raise HTTPException(status_code=401, detail="User not found")
-        user = User(**DEFAULT_USERS[username])
         return create_token_response(user)
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=401, detail=str(e))
+        raise HTTPException(status_code=401, detail="Token refresh failed")
 
 
 @app.get("/auth/me", tags=["Authentication"])
-async def get_current_user_info():
+async def get_current_user_info(request: Request):
     if not SECURITY_AVAILABLE:
         raise HTTPException(status_code=503, detail="Security module not available")
-    from app.security import get_current_user as _gcu
-    from fastapi import Depends
-    return await _gcu()
+    from app.security import verify_token, get_user_by_username
+    auth_header = request.headers.get("Authorization")
+    if not auth_header or not auth_header.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Missing Authorization header")
+    token = auth_header.split(" ")[1]
+    token_data = verify_token(token)
+    user = get_user_by_username(token_data.sub)
+    if not user:
+        raise HTTPException(status_code=401, detail="User not found")
+    return {"username": user.username, "email": user.email, "full_name": user.full_name, "scopes": user.scopes}
 
 
 @app.get("/auth/supabase/me", tags=["Authentication"])

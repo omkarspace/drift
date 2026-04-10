@@ -24,11 +24,9 @@ data:
   REPORT_DIR: "/reports"
   MODEL_PATH: "/app/data/model.joblib"
   
-  # Prometheus
-  PROM_PUSHGATEWAY_URL: "http://pushgateway:9091"
   
   # Frontend
   PROMETHEUS_URL: "http://prometheus:9090"
   
-  # CORS
-  ALLOWED_ORIGINS: "*"
+  # CORS — set to your actual frontend domain in production
+  # ALLOWED_ORIGINS: "https://yourdomain.com"

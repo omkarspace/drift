@@ -99,7 +99,6 @@ services:
     container_name: monitoring_job
     environment:
       - ENVIRONMENT=production
-      - PROM_PUSHGATEWAY_URL=http://pushgateway:9091
       - REFERENCE_DATA=/data/reference.csv
       - PREDICTIONS_LOG=/data/predictions.csv
       - REPORT_DIR=/reports
@@ -114,7 +113,6 @@ services:
       - ./data:/data
       - ./monitoring/reports:/reports
     depends_on:
-      - pushgateway
       - model_api
     networks:
       - ml-network
@@ -222,15 +220,6 @@ services:
       - ml-network
     restart: unless-stopped
 
-  # ===========================================
-  # Pushgateway
-  # ===========================================
-  pushgateway:
-    image: prom/pushgateway:latest
-    container_name: pushgateway
-    networks:
-      - ml-network
-    restart: unless-stopped
 
   # ===========================================
   # Frontend (Next.js)

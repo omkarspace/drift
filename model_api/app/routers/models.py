@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app.config import MODEL_VERSION, API_VERSION, BUILD_DATE, _model_registry_store
+from app.security import verify_api_key_or_token
 
 logger = logging.getLogger(__name__)
 
@@ -74,19 +75,13 @@ class ReferenceDataResponse(BaseModel):
     uploaded_at: str
 
 
-async def _verify_api_key():
-    """Simple API key dependency — imports lazily to avoid circular imports."""
-    try:
-        from app.main import verify_api_key
-        return await verify_api_key()
-    except Exception:
-        return True
+# (Removed legacy _verify_api_key)
 
 
 @router.post("/model/register", response_model=ModelRegisterResponse)
 async def register_model(
     request: ModelRegisterRequest,
-    api_key: bool = Depends(_verify_api_key),
+    auth: dict = Depends(verify_api_key_or_token),
 ):
     model_id = f"{request.name.lower().replace(' ', '-')}-{request.version}"
 
@@ -129,7 +124,7 @@ async def register_model(
 
 
 @router.get("/model/list", response_model=ModelListResponse)
-async def list_models(api_key: bool = Depends(_verify_api_key)):
+async def list_models(auth: dict = Depends(verify_api_key_or_token)):
     models = list(_model_registry_store.values())
     return ModelListResponse(models=models, total=len(models))
 
@@ -137,7 +132,7 @@ async def list_models(api_key: bool = Depends(_verify_api_key)):
 @router.get("/model/{model_id}")
 async def get_model_details(
     model_id: str,
-    api_key: bool = Depends(_verify_api_key),
+    auth: dict = Depends(verify_api_key_or_token),
 ):
     if model_id not in _model_registry_store:
         raise HTTPException(status_code=404, detail=f"Model {model_id} not found")
@@ -147,7 +142,7 @@ async def get_model_details(
 @router.delete("/model/{model_id}")
 async def delete_model(
     model_id: str,
-    api_key: bool = Depends(_verify_api_key),
+    auth: dict = Depends(verify_api_key_or_token),
 ):
     if model_id not in _model_registry_store:
         raise HTTPException(status_code=404, detail=f"Model {model_id} not found")
@@ -159,7 +154,7 @@ async def delete_model(
 @router.get("/model/{model_id}/health-score", response_model=HealthScoreResponse)
 async def get_model_health_score(
     model_id: str,
-    api_key: bool = Depends(_verify_api_key),
+    auth: dict = Depends(verify_api_key_or_token),
 ):
     from app.recommendations import recommendation_engine
     from app.config import SAMPLE_ALERTS
@@ -205,7 +200,7 @@ async def get_model_health_score(
 @router.get("/model/{model_id}/recommendations", response_model=List[RecommendationResponse])
 async def get_model_recommendations(
     model_id: str,
-    api_key: bool = Depends(_verify_api_key),
+    auth: dict = Depends(verify_api_key_or_token),
 ):
     from app.recommendations import recommendation_engine, DriftResult, Alert
 
@@ -275,7 +270,7 @@ async def get_model_recommendations(
 async def set_reference_data(
     model_id: str,
     request: ReferenceDataRequest,
-    api_key: bool = Depends(_verify_api_key),
+    auth: dict = Depends(verify_api_key_or_token),
 ):
     import os
     import pandas as pd

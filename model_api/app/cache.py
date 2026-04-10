@@ -6,7 +6,7 @@ import json
 import logging
 from typing import Optional, Dict
 
-from app.config import REDIS_URL, CACHE_TTL, REDIS_AVAILABLE
+from app.database import current_tenant_id, REDIS_AVAILABLE
 
 logger = logging.getLogger(__name__)
 
@@ -27,13 +27,22 @@ def get_redis_client():
         return None
 
 
+def get_scoped_key(key: str) -> str:
+    """Namespace a key by tenant_id if available"""
+    tenant_id = current_tenant_id.get()
+    if tenant_id:
+        return f"tenant:{tenant_id}:{key}"
+    return key
+
+
 async def get_cached_prediction(prediction_id: str) -> Optional[Dict]:
     """Get prediction from cache"""
     redis_client = get_redis_client()
     if not redis_client:
         return None
     try:
-        cached = redis_client.get(f"prediction:{prediction_id}")
+        scoped_key = get_scoped_key(f"prediction:{prediction_id}")
+        cached = redis_client.get(scoped_key)
         if cached:
             return json.loads(cached)
     except Exception as e:
@@ -47,6 +56,7 @@ async def set_cached_prediction(prediction_id: str, data: Dict, ttl: int = CACHE
     if not redis_client:
         return
     try:
-        redis_client.setex(f"prediction:{prediction_id}", ttl, json.dumps(data))
+        scoped_key = get_scoped_key(f"prediction:{prediction_id}")
+        redis_client.setex(scoped_key, ttl, json.dumps(data))
     except Exception as e:
         logger.warning("cache_set_failed: %s", e)
