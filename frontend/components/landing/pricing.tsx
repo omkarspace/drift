@@ -1,14 +1,15 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Check, ArrowRight } from "lucide-react";
+import { Check, ArrowRight, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 
 const plans = [
   {
     name: "Open Source",
     price: "Free",
-    description: "Self-hosted, full control.",
+    period: "",
+    description: "Self-hosted, full control. Perfect for indie hackers and small teams.",
     features: [
       "Unlimited models",
       "Docker Compose setup",
@@ -18,26 +19,31 @@ const plans = [
     ],
     cta: "View on GitHub",
     highlighted: false,
+    gradient: "",
   },
   {
     name: "Cloud",
     price: "$99",
-    description: "Managed infrastructure.",
+    period: "/month",
+    description: "Managed infrastructure. Zero DevOps, maximum insight.",
     features: [
       "Everything in Open Source",
       "Hosted Prometheus & Grafana",
       "LLM cost tracking",
       "Team collaboration",
+      "Cross-modal analytics",
       "Priority support",
       "99.9% SLA",
     ],
     cta: "Start free trial",
     highlighted: true,
+    gradient: "from-indigo-500 via-violet-500 to-emerald-500",
   },
   {
     name: "Enterprise",
     price: "Custom",
-    description: "For large ML teams.",
+    period: "",
+    description: "For large ML teams with advanced compliance needs.",
     features: [
       "Everything in Cloud",
       "Kubernetes deployment",
@@ -48,25 +54,26 @@ const plans = [
     ],
     cta: "Contact sales",
     highlighted: false,
+    gradient: "",
   },
 ];
 
 export function Pricing() {
   return (
-    <section id="pricing" className="relative py-24 lg:py-32">
-      {/* Background gradient */}
+    <section id="pricing" className="relative py-24 lg:py-32 overflow-hidden">
+      {/* Background */}
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div 
-          className="absolute top-0 left-1/4 h-[500px] w-[500px] rounded-full opacity-15 blur-[120px] dark:opacity-20"
+          className="absolute top-0 left-1/4 h-[500px] w-[500px] rounded-full opacity-10 blur-[120px] dark:opacity-15"
           style={{ background: 'oklch(0.6 0.18 180)' }}
         />
         <div 
-          className="absolute bottom-0 right-1/4 h-[400px] w-[400px] rounded-full opacity-15 blur-[100px] dark:opacity-20"
-          style={{ background: 'oklch(0.55 0.2 220)' }}
+          className="absolute bottom-0 right-1/4 h-[400px] w-[400px] rounded-full opacity-10 blur-[100px] dark:opacity-15"
+          style={{ background: 'oklch(0.55 0.2 260)' }}
         />
       </div>
 
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -74,72 +81,88 @@ export function Pricing() {
           transition={{ duration: 0.5 }}
           className="mx-auto max-w-xl text-center"
         >
-          <h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-            Start free, scale with confidence
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground/60 mb-4">
+            Pricing
+          </p>
+          <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+            Start free, scale with{" "}
+            <span className="gradient-text">confidence</span>
           </h2>
-          <p className="mt-4 text-pretty text-muted-foreground">
+          <p className="mt-4 text-pretty text-muted-foreground sm:text-lg">
             Open source at heart. Cloud when you need it.
           </p>
         </motion.div>
-        <div className="mt-16 grid gap-4 lg:grid-cols-3">
+
+        <div className="mt-14 grid gap-4 lg:grid-cols-3 sm:mt-16">
           {plans.map((plan, index) => (
             <motion.div
               key={plan.name}
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: index * 0.1 }}
-              className={`relative overflow-hidden rounded-2xl border p-6 transition-all ${
+              transition={{ duration: 0.5, delay: index * 0.1 }}
+              className={`group relative overflow-hidden rounded-2xl border p-6 transition-all duration-500 hover:-translate-y-1 sm:p-8 ${
                 plan.highlighted
-                  ? "border-emerald-500/30 bg-card/60 shadow-lg shadow-emerald-500/5"
-                  : "border-border/40 bg-card/30"
+                  ? "border-indigo-500/30 bg-card/40 shadow-lg shadow-indigo-500/5"
+                  : "border-border/30 bg-card/20 hover:border-border/50"
               }`}
             >
-              {/* Gradient decoration for highlighted plan */}
+              {/* Animated gradient border for highlighted */}
               {plan.highlighted && (
-                <div className="pointer-events-none absolute inset-0 -z-10">
-                  <div 
-                    className="absolute -top-32 -right-32 h-64 w-64 rounded-full opacity-25 blur-[80px]"
-                    style={{ background: 'oklch(0.65 0.2 170)' }}
-                  />
-                </div>
-              )}
-              
-              {plan.highlighted && (
-                <div className="absolute -top-px left-8 right-8 h-px bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent" />
+                <>
+                  <div className="absolute inset-0 -z-10 rounded-2xl bg-gradient-to-br from-indigo-500/10 via-violet-500/5 to-emerald-500/10" />
+                  <div className="absolute -top-px left-8 right-8 h-px bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent" />
+                  <div className="absolute top-4 right-4">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 px-2.5 py-0.5 text-[10px] font-semibold text-white">
+                      <Sparkles className="h-2.5 w-2.5" />
+                      Popular
+                    </span>
+                  </div>
+                </>
               )}
               
               <div>
-                <h3 className="text-sm font-medium text-muted-foreground">{plan.name}</h3>
-                <div className="mt-3 flex items-baseline gap-1">
-                  <span className="text-4xl font-semibold tracking-tight">
+                <h3 className="text-sm font-semibold text-muted-foreground">{plan.name}</h3>
+                <div className="mt-4 flex items-baseline gap-1">
+                  <span className="text-4xl font-black tracking-tight sm:text-5xl">
                     {plan.price}
                   </span>
-                  {plan.price !== "Free" && plan.price !== "Custom" && (
-                    <span className="text-sm text-muted-foreground">/month</span>
+                  {plan.period && (
+                    <span className="text-sm text-muted-foreground">{plan.period}</span>
                   )}
                 </div>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {plan.description}
-                </p>
+                <p className="mt-2 text-sm text-muted-foreground">{plan.description}</p>
               </div>
-              <ul className="mt-6 space-y-2.5">
+
+              <ul className="mt-8 space-y-3">
                 {plan.features.map((feature) => (
-                  <li key={feature} className="flex items-start gap-2.5 text-sm">
-                    <Check className={`mt-0.5 h-4 w-4 shrink-0 ${plan.highlighted ? 'text-emerald-500' : 'text-foreground/50'}`} />
+                  <li key={feature} className="flex items-start gap-3 text-sm">
+                    <div className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+                      plan.highlighted 
+                        ? "bg-indigo-500/15 text-indigo-400" 
+                        : "bg-muted text-foreground/40"
+                    }`}>
+                      <Check className="h-3 w-3" />
+                    </div>
                     <span className="text-muted-foreground">{feature}</span>
                   </li>
                 ))}
               </ul>
+
               <Button
-                className={`group mt-6 w-full rounded-full ${
+                className={`group/btn mt-8 w-full rounded-full h-11 ${
                   plan.highlighted
-                    ? "bg-gradient-to-r from-emerald-500 to-cyan-500 text-white hover:opacity-90"
+                    ? "relative overflow-hidden text-white shadow-lg shadow-indigo-500/20"
                     : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
                 }`}
               >
-                {plan.cta}
-                <ArrowRight className="ml-1.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                {plan.highlighted && (
+                  <div className="absolute inset-0 bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500 animate-gradient" />
+                )}
+                <span className="relative flex items-center gap-1.5">
+                  {plan.cta}
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover/btn:translate-x-0.5" />
+                </span>
               </Button>
             </motion.div>
           ))}

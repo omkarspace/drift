@@ -1,11 +1,13 @@
 """
-Drift SDK - Python client for Drift ML Monitoring Platform
+Darpan (दर्पण) SDK - The Reflexive Observer's Python Client
+
+High-fidelity observability for production ML models.
 
 Install with:
-    pip install drift-sdk
+    pip install darpan-sdk
 
 For integrations (sklearn, xgboost, pytorch, huggingface):
-    pip install drift-sdk[integrations]
+    pip install darpan-sdk[integrations]
 """
 
 from setuptools import setup, find_packages
@@ -14,17 +16,17 @@ with open("README.md", "r", encoding="utf-8") as f:
     long_description = f.read()
 
 setup(
-    name="drift-sdk",
+    name="darpan-sdk",
     version="0.1.0",
-    author="Drift Team",
-    author_email="contact@driftmonitoring.io",
-    description="Python SDK for Drift ML Monitoring Platform",
+    author="Darpan Mirror Team",
+    author_email="contact@darpan-mirror.io",
+    description="Python SDK for Darpan ML Monitoring Platform (The Reflexive Observer)",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/drift-monitoring/drift-sdk",
+    url="https://github.com/darpan-mirror/darpan-sdk",
     packages=find_packages(),
     classifiers=[
-        "Development Status :: 3 - Alpha",
+        "Development Status :: 4 - Beta",
         "Intended Audience :: Developers",
         "License :: OSI Approved :: MIT License",
         "Operating System :: OS Independent",
@@ -56,7 +58,7 @@ setup(
     },
     entry_points={
         "console_scripts": [
-            "drift=drift_sdk.cli:main",
+            "darpan=darpan_sdk.cli:main",
         ],
     },
 )

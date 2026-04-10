@@ -1,5 +1,5 @@
 """
-Prediction distribution, feature attribution, and unstable-features endpoints.
+Mirror Reflection distribution, feature attribution, and unstable-features endpoints.
 """
 
 import math
@@ -8,7 +8,7 @@ from typing import Dict, List
 
 from fastapi import APIRouter
 
-from app.config import POSTGRES_AVAILABLE, _feature_drift_history, metrics_history
+from app.config import POSTGRES_AVAILABLE, _feature_reflection_history, metrics_history
 from app.database import get_db_connection
 from app.security import verify_api_key_or_token
 from fastapi import APIRouter, Depends
@@ -19,7 +19,7 @@ except ImportError:
     RealDictCursor = None
 
 
-@router.get('/metrics/prediction-distribution')
+@router.get('/metrics/reflection-distribution')
 async def get_prediction_distribution(
     auth: dict = Depends(verify_api_key_or_token),
 ):
@@ -30,7 +30,7 @@ async def get_prediction_distribution(
 
             cursor.execute("""
                 SELECT prediction, COUNT(*) as cnt
-                FROM predictions
+                FROM reflections
                 WHERE created_at > NOW() - INTERVAL '24 hours'
                 AND prediction IS NOT NULL
                 GROUP BY prediction ORDER BY prediction
@@ -40,7 +40,7 @@ async def get_prediction_distribution(
 
             cursor.execute("""
                 SELECT prediction, COUNT(*) as cnt
-                FROM predictions
+                FROM reflections
                 WHERE created_at < NOW() - INTERVAL '7 days'
                 AND prediction IS NOT NULL
                 GROUP BY prediction ORDER BY prediction
@@ -72,7 +72,7 @@ async def get_feature_attribution(
             cursor.execute("""
                 SELECT metric_name, value, labels, timestamp
                 FROM monitoring_metrics
-                WHERE metric_name = 'model_feature_drift'
+                WHERE metric_name = 'darpan_feature_reflection'
                 AND timestamp > NOW() - INTERVAL '1 hour'
                 ORDER BY timestamp DESC LIMIT 20
             """)
@@ -98,34 +98,34 @@ async def get_feature_attribution(
     except Exception as e:
         logger.error("feature_attribution_failed: %s", e)
 
-    if metrics_history and metrics_history[-1].get("feature_drift"):
-        return _build_attribution_response(metrics_history[-1]["feature_drift"])
+    if metrics_history and metrics_history[-1].get("feature_reflection"):
+        return _build_attribution_response(metrics_history[-1]["feature_reflection"])
 
-    sample_drift = {"sepal_length": 0.12, "sepal_width": 0.08, "petal_length": 0.35, "petal_width": 0.28}
-    return _build_attribution_response(sample_drift)
+    sample_reflection = {"sepal_length": 0.12, "sepal_width": 0.08, "petal_length": 0.35, "petal_width": 0.28}
+    return _build_attribution_response(sample_reflection)
 
 
 @router.get('/metrics/unstable-features')
 async def get_unstable_features(
     auth: dict = Depends(verify_api_key_or_token),
 ):
-    if not _feature_drift_history:
-        return {"unstable_features": [], "message": "No drift history available yet"}
+    if not _feature_reflection_history:
+        return {"unstable_features": [], "message": "No reflection history available yet"}
 
     all_features = set()
-    for h in _feature_drift_history:
+    for h in _feature_reflection_history:
         all_features.update(h.keys())
 
     unstable = []
     for feature in all_features:
-        historical = [h.get(feature, 0) for h in _feature_drift_history]
+        historical = [h.get(feature, 0) for h in _feature_reflection_history]
         if len(historical) >= 3:
             mean = sum(historical) / len(historical)
             variance = sum((v - mean) ** 2 for v in historical) / len(historical)
             if variance > 0.05:
                 unstable.append({
                     "feature": feature, "variance": round(variance, 4),
-                    "mean_drift": round(mean, 4), "latest_drift": round(historical[-1], 4),
+                    "mean_reflection": round(mean, 4), "latest_reflection": round(historical[-1], 4),
                     "runs_tracked": len(historical),
                 })
 
@@ -170,14 +170,14 @@ def _compute_distribution_metrics(ref_dist: dict, cur_dist: dict) -> dict:
     }
 
 
-def _build_attribution_response(feature_drift: dict) -> dict:
-    _feature_drift_history.append(dict(feature_drift))
-    if len(_feature_drift_history) > 50:
-        _feature_drift_history.pop(0)
+def _build_attribution_response(feature_reflection: dict) -> dict:
+    _feature_reflection_history.append(dict(feature_reflection))
+    if len(_feature_reflection_history) > 50:
+        _feature_reflection_history.pop(0)
 
     stability = {}
-    for feature in feature_drift:
-        historical = [h.get(feature, 0) for h in _feature_drift_history if feature in h]
+    for feature in feature_reflection:
+        historical = [h.get(feature, 0) for h in _feature_reflection_history if feature in h]
         if len(historical) >= 2:
             mean = sum(historical) / len(historical)
             variance = sum((v - mean) ** 2 for v in historical) / len(historical)
@@ -189,14 +189,14 @@ def _build_attribution_response(feature_drift: dict) -> dict:
         else:
             stability[feature] = {"variance": 0.0, "unstable": False, "runs_tracked": len(historical)}
 
-    sorted_features = sorted(feature_drift.items(), key=lambda x: abs(x[1]), reverse=True)
+    sorted_features = sorted(feature_reflection.items(), key=lambda x: abs(x[1]), reverse=True)
 
     return {
-        "feature_drift": {k: round(v, 4) for k, v in sorted_features},
+        "feature_reflection": {k: round(v, 4) for k, v in sorted_features},
         "stability": stability,
         "unstable_features": [f for f, s in stability.items() if s["unstable"]],
-        "most_drifted": sorted_features[0][0] if sorted_features else None,
-        "avg_drift": round(sum(v for _, v in sorted_features) / len(sorted_features), 4) if sorted_features else 0.0,
-        "drift_threshold": 0.3,
+        "most_reflected": sorted_features[0][0] if sorted_features else None,
+        "avg_reflection": round(sum(v for _, v in sorted_features) / len(sorted_features), 4) if sorted_features else 0.0,
+        "reflection_threshold": 0.3,
         "features_above_threshold": [f for f, v in sorted_features if v > 0.3],
     }

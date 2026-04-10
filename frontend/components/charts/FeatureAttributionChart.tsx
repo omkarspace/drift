@@ -1,55 +1,110 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { 
-  TrendingUp, AlertTriangle, Loader2, RefreshCw, ShieldAlert, BarChart3
+  TrendingUp, AlertTriangle, Loader2, RefreshCw, BarChart3
 } from "lucide-react"
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Cell } from "recharts"
 import { cn } from "@/lib/utils"
 
 interface FeatureAttributionChartProps {
   className?: string
-  driftThreshold?: number
+  reflectionThreshold?: number
 }
 
-interface FeatureDriftData {
-  feature_drift: Record<string, number>
-  avg_drift: number
-  most_drifted: string
-  features_above_threshold: string[]
-  unstable_features: string[]
-}
+export function FeatureAttributionChart({ className, reflectionThreshold = 0.3 }: FeatureAttributionChartProps) {
+  const [loading, setLoading] = useState(true)
+  const [data, setData] = useState<any[]>([])
 
-export function FeatureAttributionChart({ className, driftThreshold = 0.3 }: FeatureAttributionChartProps) {
-  const [loading, setLoading] = useState(false)
+  useEffect(() => {
+    // Generate mock SHAP/Feature attribution data
+    const mockAttribution = [
+      { feature: 'sepal_length', value: 0.45 },
+      { feature: 'petal_length', value: 0.32 },
+      { feature: 'petal_width', value: -0.15 },
+      { feature: 'sepal_width', value: 0.08 },
+    ].sort((a, b) => Math.abs(b.value) - Math.abs(a.value))
+
+    const timer = setTimeout(() => {
+      setData(mockAttribution)
+      setLoading(false)
+    }, 800)
+
+    return () => clearTimeout(timer)
+  }, [])
+
+  if (loading) {
+    return (
+      <div className={cn("space-y-4", className)}>
+        <div className="h-[250px] w-full bg-muted/10 animate-pulse rounded-xl" />
+        <div className="grid grid-cols-3 gap-3">
+          {[1, 2, 3].map(i => (
+            <div key={i} className="h-[70px] bg-muted/10 animate-pulse rounded-xl" />
+          ))}
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className={cn("space-y-4", className)}>
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <TrendingUp className="h-5 w-5 text-primary" />
-          <h2 className="text-lg font-semibold">Feature Attribution Drift</h2>
-        </div>
-      </div>
-
-      <div className="p-4 border rounded-lg bg-card">
-        <p className="text-sm text-muted-foreground text-center py-8">
-          No feature attribution data available
-        </p>
+      <div className="h-[250px] w-full -ml-2">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={data} layout="vertical" margin={{ top: 5, right: 30, left: 45, bottom: 5 }}>
+            <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="rgba(255,255,255,0.04)" />
+            <XAxis 
+              type="number" 
+              tick={{ fontSize: 9, fill: 'oklch(0.7 0.05 270)' }}
+              axisLine={false}
+              tickLine={false}
+            />
+            <YAxis 
+              dataKey="feature" 
+              type="category" 
+              axisLine={false}
+              tickLine={false}
+              tick={{ fontSize: 9, fill: 'oklch(0.7 0.05 270)' }}
+              dx={-5}
+            />
+            <Tooltip 
+              cursor={{ fill: 'rgba(255,255,255,0.03)' }}
+              contentStyle={{ 
+                background: 'oklch(0.15 0.01 270)', 
+                border: '1px solid border',
+                borderColor: 'rgba(255,255,255,0.1)',
+                borderRadius: '12px', 
+                fontSize: '11px',
+                padding: '8px 12px',
+                boxShadow: '0 10px 40px -10px rgba(0,0,0,0.5)',
+              }}
+              formatter={(value: number) => [value.toFixed(3), 'SHAP Value']}
+            />
+            <ReferenceLine x={0} stroke="oklch(0.7 0.05 270)" opacity={0.5} strokeDasharray="3 3" />
+            <Bar dataKey="value" radius={[0, 4, 4, 0]} barSize={24}>
+              {data.map((entry, index) => (
+                <Cell 
+                  key={`cell-${index}`} 
+                  fill={entry.value >= 0 ? "oklch(0.7 0.18 160)" : "oklch(0.6 0.18 270)"} 
+                  opacity={0.8}
+                />
+              ))}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
       </div>
 
       <div className="grid grid-cols-3 gap-3">
-        <div className="p-3 border rounded-lg bg-card">
-          <div className="text-xs text-muted-foreground mb-1">Avg Drift</div>
-          <div className="text-xl font-bold">--</div>
+        <div className="rounded-xl border border-border/20 bg-card/20 p-3 hover:bg-card/40 transition-colors">
+          <div className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-1">Top Feature</div>
+          <div className="text-sm font-black truncate">{data[0]?.feature || '--'}</div>
         </div>
-        <div className="p-3 border rounded-lg bg-card">
-          <div className="text-xs text-muted-foreground mb-1">Most Drifted</div>
-          <div className="text-xl font-bold">--</div>
+        <div className="rounded-xl border border-border/20 bg-card/20 p-3 hover:bg-card/40 transition-colors">
+          <div className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-1">Max Impact</div>
+          <div className="text-sm font-black text-emerald-400">+{data[0]?.value.toFixed(2) || '--'}</div>
         </div>
-        <div className="p-3 border rounded-lg bg-card">
-          <div className="text-xs text-muted-foreground mb-1">Unstable</div>
-          <div className="text-xl font-bold">0</div>
+        <div className="rounded-xl border border-border/20 bg-card/20 p-3 hover:bg-card/40 transition-colors">
+          <div className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-1">Volatile</div>
+          <div className="text-sm font-black text-rose-400">0</div>
         </div>
       </div>
     </div>

@@ -3,8 +3,8 @@ import { ArrowLeft } from "lucide-react";
 import { AppHeader } from "@/components/app-header";
 
 export const metadata = {
-  title: "Privacy Policy - Drift",
-  description: "Privacy Policy for Drift AI platform",
+  title: "Privacy Policy - Darpan",
+  description: "Privacy Policy for Darpan AI platform",
 };
 
 export default function PrivacyPolicy() {
@@ -92,16 +92,19 @@ export default function PrivacyPolicy() {
 
             <section>
               <h2 className="mb-3 text-lg font-semibold text-foreground">
-                6. Your Rights
+                6. Data Deletion and GDPR Rights
               </h2>
-              <p className="leading-relaxed">You have the right to:</p>
+              <p className="leading-relaxed">Under the General Data Protection Regulation (GDPR) and other applicable privacy laws, you have the right to be forgotten. You have the right to:</p>
               <ul className="mt-2 list-inside list-disc space-y-1.5 pl-2">
                 <li>Access and receive a copy of your personal data</li>
                 <li>Rectify or update your personal information</li>
-                <li>Request deletion of your personal data</li>
+                <li>Request permanent deletion of your personal data</li>
                 <li>Object to processing of your personal data</li>
                 <li>Data portability</li>
               </ul>
+              <p className="mt-3 leading-relaxed">
+                To request data deletion, you can use the "Delete Account" button located in your Account Settings. Upon request, we will soft-delete your data immediately to prevent further access, and your data will be permanently pruned from our servers within 30 days.
+              </p>
             </section>
 
             <section>
@@ -112,10 +115,10 @@ export default function PrivacyPolicy() {
                 If you have any questions about this Privacy Policy, please
                 contact us at{" "}
                 <a
-                  href="mailto:privacy@drift.ai"
+                  href="mailto:privacy@darpan.ai"
                   className="text-foreground underline underline-offset-4"
                 >
-                  privacy@drift.ai
+                  privacy@darpan.ai
                 </a>
               </p>
             </section>

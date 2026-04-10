@@ -19,7 +19,7 @@ class RetrainingTrigger:
         
         self.generic_webhook_url = os.environ.get("RETRAIN_WEBHOOK_URL")
 
-    def trigger_github_action(self, model_name: str, drift_score: float) -> bool:
+    def trigger_github_action(self, model_name: str, reflection_score: float) -> bool:
         """Trigger a GitHub Action via repository_dispatch"""
         if not self.github_token or not self.github_repo:
             logger.warning("GitHub retraining trigger skipped: GITHUB_TOKEN or GITHUB_REPO missing")
@@ -31,10 +31,10 @@ class RetrainingTrigger:
             "Accept": "application/vnd.github.v3+json"
         }
         payload = {
-            "event_type": "drift_detected",
+            "event_type": "reflection_detected",
             "client_payload": {
                 "model_name": model_name,
-                "drift_score": drift_score,
+                "reflection_score": reflection_score,
                 "timestamp": os.getenv("last_run_ts", "")
             }
         }
@@ -68,12 +68,12 @@ class RetrainingTrigger:
             logger.error(f"Failed to trigger generic webhook: {e}")
             return False
 
-    def run_trigger(self, model_name: str, drift_score: float, metrics: Dict[str, Any]):
+    def run_trigger(self, model_name: str, reflection_score: float, metrics: Dict[str, Any]):
         """Decide and execute triggers"""
         triggered = False
         
         if self.github_repo:
-            triggered = self.trigger_github_action(model_name, drift_score) or triggered
+            triggered = self.trigger_github_action(model_name, reflection_score) or triggered
             
         if self.generic_webhook_url:
             triggered = self.trigger_generic_webhook(model_name, metrics) or triggered

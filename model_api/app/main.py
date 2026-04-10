@@ -62,17 +62,17 @@ def load_or_train_model():
 
 cfg.model = load_or_train_model()
 
-# Initialize Prometheus metric gauges with sample values
-from app.routers.prediction import (
+# Initialize Prometheus metric gauges with sample values from Darpan Reflection
+from app.routers.reflection import (
     ACCURACY_GAUGE, MISSING_RATIO, PRECISION_GAUGE, 
-    RECALL_GAUGE, F1_GAUGE, DATA_DRIFT_GAUGE, PREDICTION_DRIFT_GAUGE
+    RECALL_GAUGE, F1_GAUGE, MIRROR_DIFFERENTIAL_GAUGE, REFLECTION_SHIFT_GAUGE
 )
 ACCURACY_GAUGE.set(0.92)
 PRECISION_GAUGE.set(0.90)
 RECALL_GAUGE.set(0.91)
 F1_GAUGE.set(0.905)
-DATA_DRIFT_GAUGE.set(0.08)
-PREDICTION_DRIFT_GAUGE.set(0.05)
+MIRROR_DIFFERENTIAL_GAUGE.set(0.08)
+REFLECTION_SHIFT_GAUGE.set(0.05)
 MISSING_RATIO.set(0.02)
 
 # ========================
@@ -117,8 +117,8 @@ async def lifespan(app: FastAPI):
 # ========================
 
 app = FastAPI(
-    title="ML Model API",
-    description="Production ML Model API with authentication, rate limiting, and monitoring",
+    title="Darpan Mirror API",
+    description="High-fidelity ML monitoring and reflexive observation engine (The Reflexive Observer)",
     version=API_VERSION,
     lifespan=lifespan,
 )
@@ -245,13 +245,43 @@ async def log_requests(request: Request, call_next):
 
 try:
     from app.security import (
-        authenticate_user, create_token_response, api_key_manager,
-        verify_api_key_or_token, get_current_user,
-        LoginRequest, TokenResponse, APIKeyCreate, APIKeyResponse, APIKeyCreateResponse,
+        authenticate_user, register_user, create_token_response, api_key_manager,
+        verify_api_key_or_token, get_current_user, process_forgot_password, complete_password_reset,
+        LoginRequest, SignupRequest, ForgotPasswordRequest, ResetPasswordRequest, 
+        TokenResponse, APIKeyCreate, APIKeyResponse, APIKeyCreateResponse,
     )
     SECURITY_AVAILABLE = True
 except ImportError:
     SECURITY_AVAILABLE = False
+
+
+@app.post("/auth/forgot-password", tags=["Authentication"])
+async def forgot_password(req: ForgotPasswordRequest):
+    if not SECURITY_AVAILABLE:
+        raise HTTPException(status_code=503, detail="Security module not available")
+    # Always return 200 to prevent email enumeration, even if false
+    process_forgot_password(req.email)
+    return {"message": "If that email exists, a password reset link has been sent."}
+
+
+@app.post("/auth/reset-password", tags=["Authentication"])
+async def reset_password(req: ResetPasswordRequest):
+    if not SECURITY_AVAILABLE:
+        raise HTTPException(status_code=503, detail="Security module not available")
+    success = complete_password_reset(req.token, req.new_password)
+    if not success:
+        raise HTTPException(status_code=400, detail="Invalid or expired reset token")
+    return {"message": "Password successfully updated. You may now log in."}
+
+
+@app.post("/auth/signup", tags=["Authentication"])
+async def signup(signup_request: SignupRequest):
+    if not SECURITY_AVAILABLE:
+        raise HTTPException(status_code=503, detail="Security module not available")
+    user = register_user(signup_request)
+    if not user:
+        raise HTTPException(status_code=400, detail="Failed to register user")
+    return create_token_response(user)
 
 
 @app.post("/auth/login", tags=["Authentication"])
@@ -300,6 +330,26 @@ async def get_current_user_info(request: Request):
     return {"username": user.username, "email": user.email, "full_name": user.full_name, "scopes": user.scopes}
 
 
+@app.delete("/auth/me", tags=["Authentication"])
+async def delete_current_account(request: Request):
+    if not SECURITY_AVAILABLE:
+        raise HTTPException(status_code=503, detail="Security module not available")
+    from app.security import verify_token, get_user_by_username, soft_delete_account
+    auth_header = request.headers.get("Authorization")
+    if not auth_header or not auth_header.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Missing Authorization header")
+    token = auth_header.split(" ")[1]
+    token_data = verify_token(token)
+    user = get_user_by_username(token_data.sub)
+    if not user:
+        raise HTTPException(status_code=401, detail="User not found")
+        
+    success = soft_delete_account(user.username)
+    if not success:
+        raise HTTPException(status_code=500, detail="Failed to delete account")
+    return {"message": "Account successfully scheduled for deletion"}
+
+
 @app.get("/auth/supabase/me", tags=["Authentication"])
 async def get_supabase_user_info(request: Request):
     try:
@@ -334,14 +384,14 @@ async def get_supabase_user_info(request: Request):
 # Include routers
 # ========================
 
-from app.routers import health, models, alerts, metrics, ab_testing, prediction, distribution, analytics
+from app.routers import health, models, alerts, metrics, ab_testing, reflection, distribution, analytics
 
 app.include_router(health.router)
 app.include_router(models.router)
 app.include_router(alerts.router)
 app.include_router(metrics.router)
 app.include_router(ab_testing.router)
-app.include_router(prediction.router)
+app.include_router(reflection.router)
 app.include_router(distribution.router)
 app.include_router(analytics.router)
 
@@ -363,9 +413,9 @@ try:
 except ImportError:
     pass
 
-# Drift detection router (optional)
+# Darpan Mirroring API (The Reflexive Observer)
 try:
-    from app.drift_api import router as drift_router
-    app.include_router(drift_router)
+    from app.darpan_api import router as darpan_router
+    app.include_router(darpan_router)
 except ImportError:
     pass

@@ -1,7 +1,7 @@
 """
-Recommendations Engine for Drift Platform.
+Recommendations Engine for Darpan (दर्पण) Platform.
 
-Rule-based engine that maps monitoring events to actionable recommendations.
+Rule-based engine that maps monitoring events to actionable reflections and recommendations.
 Called after every monitoring loop and after every alert is created.
 """
 
@@ -14,12 +14,12 @@ logger = logging.getLogger(__name__)
 
 
 @dataclass
-class DriftResult:
-    """Drift detection result from monitoring."""
-    overall_drift_score: float
-    feature_drift: Dict[str, float]
-    prediction_drift: float
-    data_drift: float
+class ReflectionResult:
+    """Mirror Reflection result from Darpan monitoring."""
+    overall_reflection_score: float
+    feature_reflection: Dict[str, float]
+    reflection_shift: float
+    data_reflection: float
     computed_at: datetime
 
 
@@ -57,7 +57,7 @@ class RecommendationEngine:
 
     def __init__(self):
         self.health_weights = {
-            "drift": 0.4,
+            "reflection": 0.4,
             "accuracy": 0.4,
             "alerts": 0.2,
         }
@@ -65,7 +65,7 @@ class RecommendationEngine:
     def get_recommendations(
         self,
         model_id: str,
-        drift_result: Optional[DriftResult],
+        reflection_result: Optional[ReflectionResult],
         accuracy: Optional[float],
         alert: Optional[Alert] = None,
     ) -> List[Recommendation]:
@@ -74,44 +74,44 @@ class RecommendationEngine:
         """
         recommendations = []
 
-        if drift_result:
-            recommendations.extend(self._analyze_drift(model_id, drift_result, accuracy))
+        if reflection_result:
+            recommendations.extend(self._analyze_reflection(model_id, reflection_result, accuracy))
 
         if alert:
             recommendations.extend(self._analyze_alert(model_id, alert))
 
         if accuracy is not None:
-            recommendations.extend(self._analyze_accuracy(model_id, accuracy, drift_result))
+            recommendations.extend(self._analyze_accuracy(model_id, accuracy, reflection_result))
 
         recommendations.sort(key=self._priority_score, reverse=True)
         return recommendations[:10]
 
-    def _analyze_drift(
+    def _analyze_reflection(
         self,
         model_id: str,
-        drift_result: DriftResult,
+        reflection_result: ReflectionResult,
         accuracy: Optional[float],
     ) -> List[Recommendation]:
-        """Analyze drift results and generate recommendations."""
+        """Analyze reflection results and generate recommendations."""
         recommendations = []
-        drift_score = drift_result.overall_drift_score
-        feature_drift = drift_result.feature_drift
+        reflection_score = reflection_result.overall_reflection_score
+        feature_reflection = reflection_result.feature_reflection
 
-        if drift_score > 0.5 and accuracy and accuracy < 0.9:
+        if reflection_score > 0.5 and accuracy and accuracy < 0.9:
             recommendations.append(Recommendation(
                 priority="critical",
                 category="retrain",
                 title="Immediate retraining recommended",
-                description=f"Drift score {drift_score:.2f} exceeds 0.5 with accuracy drop detected. Model needs retraining.",
+                description=f"Reflection score {reflection_score:.2f} exceeds 0.5 with accuracy drop detected. Model needs retraining.",
                 evidence={
-                    "drift_score": drift_score,
+                    "reflection_score": reflection_score,
                     "accuracy": accuracy,
                     "threshold": 0.5,
                 },
                 action_items=[
                     "Collect fresh training data from recent time period",
-                    "Focus on features with highest drift: " + ", ".join(
-                        sorted(feature_drift.items(), key=lambda x: x[1], reverse=True)[:3]
+                    "Focus on features with highest reflection shift: " + ", ".join(
+                        sorted(feature_reflection.items(), key=lambda x: x[1], reverse=True)[:3]
                     ),
                     "Retrain model with combined historical + new data",
                     "Validate on holdout set before deployment",
@@ -120,14 +120,14 @@ class RecommendationEngine:
                 docs_link="/docs/retraining",
             ))
 
-        elif drift_score > 0.3 and drift_score <= 0.5:
+        elif reflection_score > 0.3 and reflection_score <= 0.5:
             recommendations.append(Recommendation(
                 priority="high",
                 category="retrain",
                 title="Schedule retraining within 1 week",
-                description=f"Moderate drift detected (score: {drift_score:.2f}). Schedule retraining to prevent degradation.",
+                description=f"Moderate reflection shift detected (score: {reflection_score:.2f}). Schedule retraining to prevent degradation.",
                 evidence={
-                    "drift_score": drift_score,
+                    "reflection_score": reflection_score,
                     "threshold": 0.3,
                 },
                 action_items=[
@@ -139,18 +139,18 @@ class RecommendationEngine:
                 docs_link="/docs/retraining",
             ))
 
-        if feature_drift:
-            max_feature = max(feature_drift.items(), key=lambda x: x[1])
-            if max_feature[1] > 0.6 and len([f for f in feature_drift.values() if f > 0.3]) == 1:
+        if feature_reflection:
+            max_feature = max(feature_reflection.items(), key=lambda x: x[1])
+            if max_feature[1] > 0.6 and len([f for f in feature_reflection.values() if f > 0.3]) == 1:
                 recommendations.append(Recommendation(
                     priority="high",
                     category="investigate",
                     title="Investigate data pipeline for " + max_feature[0],
-                    description=f"Single feature '{max_feature[0]}' shows high drift ({max_feature[1]:.2f}). Possible upstream data quality issue.",
+                    description=f"Single feature '{max_feature[0]}' shows high reflection shift ({max_feature[1]:.2f}). Possible upstream data quality issue.",
                     evidence={
                         "feature": max_feature[0],
-                        "feature_drift": max_feature[1],
-                        "other_features": {k: v for k, v in feature_drift.items() if k != max_feature[0]},
+                        "feature_reflection": max_feature[1],
+                        "other_features": {k: v for k, v in feature_reflection.items() if k != max_feature[0]},
                     },
                     action_items=[
                         f"Check data pipeline for '{max_feature[0]}'",
@@ -158,7 +158,7 @@ class RecommendationEngine:
                         "Check for missing values or outliers in recent data",
                         "Review feature engineering code",
                     ],
-                    estimated_Impact="May fix root cause of drift",
+                    estimated_Impact="May fix root cause of reflection shift",
                     docs_link="/docs/data-quality",
                 ))
 
@@ -172,11 +172,11 @@ class RecommendationEngine:
             return recommendations
 
         if alert.severity == "critical":
-            if "drift" in alert.metric_name.lower() if alert.metric_name else False:
+            if "reflection" in alert.metric_name.lower() if alert.metric_name else False:
                 recommendations.append(Recommendation(
                     priority="critical",
                     category="retrain",
-                    title="Critical drift alert - immediate action required",
+                    title="Critical reflection alert - immediate action required",
                     description=alert.message,
                     evidence={
                         "alert_id": alert.id,
@@ -221,22 +221,22 @@ class RecommendationEngine:
         self,
         model_id: str,
         accuracy: float,
-        drift_result: Optional[DriftResult],
+        reflection_result: Optional[ReflectionResult],
     ) -> List[Recommendation]:
         """Analyze accuracy metrics and generate recommendations."""
         recommendations = []
 
         if accuracy < 0.7:
-            drift_score = drift_result.overall_drift_score if drift_result else 0
-            if drift_score < 0.2:
+            reflection_score = reflection_result.overall_reflection_score if reflection_result else 0
+            if reflection_score < 0.2:
                 recommendations.append(Recommendation(
                     priority="high",
                     category="investigate",
-                    title="Low accuracy with low drift - possible label shift",
-                    description=f"Accuracy dropped to {accuracy:.2%} but drift is low. This suggests concept drift or label shift - new labeling round needed.",
+                    title="Low accuracy with low reflection - possible label shift",
+                    description=f"Accuracy dropped to {accuracy:.2%} but reflection is low. This suggests concept shift or label shift - new labeling round needed.",
                     evidence={
                         "accuracy": accuracy,
-                        "drift_score": drift_score,
+                        "reflection_score": reflection_score,
                     },
                     action_items=[
                         "Review recent ground truth labels for errors",
@@ -253,7 +253,7 @@ class RecommendationEngine:
     def compute_health_score(
         self,
         model_id: str,
-        drift_score: Optional[float] = None,
+        reflection_score: Optional[float] = None,
         accuracy: Optional[float] = None,
         active_alerts: int = 0,
     ) -> Dict[str, Any]:
@@ -265,25 +265,25 @@ class RecommendationEngine:
         """
         score = 100
         breakdown = {
-            "drift_deduction": 0,
+            "reflection_deduction": 0,
             "accuracy_deduction": 0,
             "alert_deduction": 0,
             "total_deductions": 0,
         }
 
-        if drift_score is not None:
-            if drift_score > 0.7:
-                drift_deduction = 40
-            elif drift_score > 0.5:
-                drift_deduction = 25
-            elif drift_score > 0.3:
-                drift_deduction = 10
-            elif drift_score > 0.15:
-                drift_deduction = 5
+        if reflection_score is not None:
+            if reflection_score > 0.7:
+                reflection_deduction = 40
+            elif reflection_score > 0.5:
+                reflection_deduction = 25
+            elif reflection_score > 0.3:
+                reflection_deduction = 10
+            elif reflection_score > 0.15:
+                reflection_deduction = 5
             else:
-                drift_deduction = 0
-            score -= drift_deduction
-            breakdown["drift_deduction"] = drift_deduction
+                reflection_deduction = 0
+            score -= reflection_deduction
+            breakdown["reflection_deduction"] = reflection_deduction
 
         if accuracy is not None:
             if accuracy < 0.5:
@@ -309,7 +309,7 @@ class RecommendationEngine:
             score -= alert_deduction
             breakdown["alert_deduction"] = alert_deduction
 
-        breakdown["total_deductions"] = breakdown["drift_deduction"] + breakdown["accuracy_deduction"] + breakdown["alert_deduction"]
+        breakdown["total_deductions"] = breakdown["reflection_deduction"] + breakdown["accuracy_deduction"] + breakdown["alert_deduction"]
         score = max(0, min(100, score))
 
         trend = "stable"
@@ -330,7 +330,7 @@ class RecommendationEngine:
         if score >= 80:
             return "Model is performing normally. No action needed."
         elif score >= 60:
-            return "Slight data drift detected. Monitoring closely."
+            return "Slight reflection shift detected. Monitoring closely."
         elif score >= 40:
             return "Accuracy has dropped. Retraining recommended."
         else:

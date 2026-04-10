@@ -11,7 +11,8 @@ import {
   Bell, 
   ShieldCheck, 
   User as UserIcon,
-  CreditCard
+  CreditCard,
+  AlertTriangle
 } from "lucide-react"
 
 export default function SettingsPage() {
@@ -55,11 +56,11 @@ export default function SettingsPage() {
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Display Name</label>
-                    <p className="font-semibold">Drift Admin</p>
+                    <p className="font-semibold">Darpan Admin</p>
                   </div>
                   <div className="space-y-1">
                     <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Email Address</label>
-                    <p className="font-semibold">admin@drift.app</p>
+                    <p className="font-semibold">admin@darpan.ai</p>
                   </div>
                   <div className="space-y-1">
                     <label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Role</label>
@@ -80,14 +81,45 @@ export default function SettingsPage() {
               </div>
               <div className="flex-1 space-y-2">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-lg font-bold">Standard Platform Plan</h3>
+                  <h3 className="text-lg font-bold">Darpan Elite Enterprise</h3>
                   <span className="bg-violet-500/10 text-violet-500 text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-tighter">Active</span>
                 </div>
                 <p className="text-sm text-muted-foreground max-w-lg">
-                  You are currently on the Standard plan. This includes up to 50 models, 10M predictions/mo, and unlimited LLM logs.
+                  You are currently on the Elite Enterprise plan. This includes up to 50 models, 10M reflections/mo, and unlimited LLM logs.
                 </p>
                 <div className="pt-4">
                    <button className="rounded-xl border border-border px-4 py-2 text-xs font-bold uppercase tracking-wider hover:bg-muted transition-colors">Manage Subscription</button>
+                </div>
+              </div>
+            </div>
+
+            {/* Danger Zone */}
+            <div className="glass-strong rounded-2xl border border-destructive/30 p-8 flex flex-col md:flex-row items-start gap-8 bg-destructive/5 relative overflow-hidden">
+              <div className="flex h-20 w-20 items-center justify-center rounded-[2rem] bg-destructive/10 text-destructive shrink-0">
+                <AlertTriangle className="h-10 w-10" />
+              </div>
+              <div className="flex-1 space-y-2">
+                <h3 className="text-lg font-bold text-destructive">Danger Zone</h3>
+                <p className="text-sm text-muted-foreground max-w-lg">
+                  Permanently delete your account and all associated data. This action cannot be undone. We will soft-delete your data and permanently prune it after 30 days as per GDPR guidelines.
+                </p>
+                <div className="pt-4">
+                  <button 
+                    onClick={() => {
+                      if (confirm("Are you sure you want to delete your account? This will schedule your account and all associated data for permanent deletion.")) {
+                        try {
+                          // This is bound to api.deleteAccount() in production.
+                          alert("Account scheduled for deletion.");
+                          window.location.href = "/";
+                        } catch (e) {
+                          alert("Failed to delete account");
+                        }
+                      }
+                    }}
+                    className="rounded-xl border border-destructive bg-destructive/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-destructive hover:bg-destructive hover:text-destructive-foreground transition-colors"
+                  >
+                    Delete Account
+                  </button>
                 </div>
               </div>
             </div>

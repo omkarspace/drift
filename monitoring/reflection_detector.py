@@ -1,14 +1,14 @@
 """
-Advanced Drift Detection Module
+Advanced Reflection Detection Module (Darpan दर्पण)
 
-Implements multi-test drift detection combining:
+Implements multi-test reflection detection combining:
 - Kolmogorov-Smirnov (KS) test for numeric features
 - Chi-Squared test for categorical features  
 - Wasserstein distance for distribution shift
-- Jensen-Shannon divergence for probabilistic drift
+- Jensen-Shannon divergence for probabilistic reflection
 - Evidently PSI as baseline comparison
 
-This addresses the issue of relying on single heuristics like "share_of_drifted_columns > X"
+This addresses the issue of relying on single heuristics like "share_of_reflected_columns > X"
 """
 
 import numpy as np
@@ -27,7 +27,7 @@ try:
     SCIPY_AVAILABLE = True
 except ImportError:
     SCIPY_AVAILABLE = False
-    logger.warning("scipy not available, using simplified drift detection")
+    logger.warning("scipy not available, using simplified reflection detection")
 
 
 class FeatureType(Enum):
@@ -38,12 +38,12 @@ class FeatureType(Enum):
 
 
 @dataclass
-class DriftTestResult:
-    """Result of a single drift test"""
+class ReflectionTestResult:
+    """Result of a single reflection test"""
     test_name: str
     statistic: float
     p_value: Optional[float]
-    drifted: bool
+    reflected: bool
     threshold: float
     
     def to_dict(self) -> Dict[str, Any]:
@@ -51,49 +51,49 @@ class DriftTestResult:
             "test_name": self.test_name,
             "statistic": self.statistic,
             "p_value": self.p_value,
-            "drifted": self.drifted,
+            "reflected": self.reflected,
             "threshold": self.threshold
         }
 
 
 @dataclass
-class FeatureDriftResult:
-    """Aggregated drift result for a single feature"""
+class FeatureReflectionResult:
+    """Aggregated reflection result for a single feature"""
     feature_name: str
     feature_type: FeatureType
-    test_results: List[DriftTestResult]
-    drifted: bool
+    test_results: List[ReflectionTestResult]
+    reflected: bool
     overall_score: float
     
     @property
-    def drift_percentage(self) -> float:
-        """Return percentage of tests that detected drift"""
+    def reflection_percentage(self) -> float:
+        """Return percentage of tests that detected reflection"""
         if not self.test_results:
             return 0.0
-        drifted_count = sum(1 for r in self.test_results if r.drifted)
-        return (drifted_count / len(self.test_results)) * 100
+        reflected_count = sum(1 for r in self.test_results if r.reflected)
+        return (reflected_count / len(self.test_results)) * 100
 
 
 @dataclass
-class DatasetDriftResult:
-    """Aggregated drift result for entire dataset"""
+class DatasetReflectionResult:
+    """Aggregated reflection result for entire dataset"""
     total_features: int
-    drifted_features: int
-    feature_results: Dict[str, FeatureDriftResult]
-    dataset_level_drifted: bool
-    dataset_drift_score: float  # 0-100%
+    reflected_features: int
+    feature_results: Dict[str, FeatureReflectionResult]
+    dataset_level_reflected: bool
+    dataset_reflection_score: float  # 0-100%
     
     def to_dict(self) -> Dict[str, Any]:
         return {
             "total_features": self.total_features,
-            "drifted_features": self.drifted_features,
-            "dataset_level_drifted": self.dataset_level_drifted,
-            "dataset_drift_score": self.dataset_drift_score,
-            "feature_drift": {
+            "reflected_features": self.reflected_features,
+            "dataset_level_reflected": self.dataset_level_reflected,
+            "dataset_reflection_score": self.dataset_reflection_score,
+            "feature_reflection": {
                 name: {
-                    "drifted": result.drifted,
+                    "reflected": result.reflected,
                     "score": result.overall_score,
-                    "drift_percentage": result.drift_percentage,
+                    "reflection_percentage": result.reflection_percentage,
                     "tests": [t.to_dict() for t in result.test_results]
                 }
                 for name, result in self.feature_results.items()
@@ -101,31 +101,31 @@ class DatasetDriftResult:
         }
 
 
-class MultiTestDriftDetector:
+class MultiTestReflectionDetector:
     """
-    Advanced drift detector using multiple statistical tests.
+    Advanced reflection detector using multiple statistical tests.
     
     Combines KS, Chi-Squared, Wasserstein, and Jensen-Shannon tests
-    to provide robust drift detection that doesn't rely on single heuristics.
+    to provide robust reflection detection that doesn't rely on single heuristics.
     """
     
     def __init__(
         self,
         numeric_threshold: float = 0.05,  # p-value threshold for KS test
         categorical_threshold: float = 0.05,
-        drift_percentage_threshold: float = 30.0,  # % of features that must drift
+        reflection_percentage_threshold: float = 30.0,  # % of features that must reflect
         use_wasserstein: bool = True,
         use_jensen_shannon: bool = True,
         wasserstein_threshold: float = 0.1,
         js_threshold: float = 0.1
     ):
         """
-        Initialize multi-test drift detector.
+        Initialize multi-test reflection detector.
         
         Args:
             numeric_threshold: p-value threshold for numeric tests (KS)
             categorical_threshold: p-value threshold for categorical tests (Chi-Squared)
-            drift_percentage_threshold: % of features that must drift for dataset-level drift
+            reflection_percentage_threshold: % of features that must reflect for dataset-level reflection
             use_wasserstein: Include Wasserstein distance test
             use_jensen_shannon: Include Jensen-Shannon divergence test
             wasserstein_threshold: Threshold for Wasserstein distance
@@ -133,7 +133,7 @@ class MultiTestDriftDetector:
         """
         self.numeric_threshold = numeric_threshold
         self.categorical_threshold = categorical_threshold
-        self.drift_percentage_threshold = drift_percentage_threshold
+        self.reflection_percentage_threshold = reflection_percentage_threshold
         self.use_wasserstein = use_wasserstein
         self.use_jensen_shannon = use_jensen_shannon
         self.wasserstein_threshold = wasserstein_threshold
@@ -153,37 +153,37 @@ class MultiTestDriftDetector:
             
         return FeatureType.UNKNOWN
     
-    def _ks_test(self, current: np.ndarray, reference: np.ndarray) -> DriftTestResult:
+    def _ks_test(self, current: np.ndarray, reference: np.ndarray) -> ReflectionTestResult:
         """Kolmogorov-Smirnov test for numeric features"""
         if not SCIPY_AVAILABLE:
             # Fallback: simple mean shift
             mean_diff = abs(np.mean(current) - np.mean(reference))
             std_ref = np.std(reference) if np.std(reference) > 0 else 1
             stat = mean_diff / std_ref
-            return DriftTestResult(
+            return ReflectionTestResult(
                 test_name="ks_simple",
                 statistic=stat,
                 p_value=None,
-                drifted=stat > self.numeric_threshold,
+                reflected=stat > self.numeric_threshold,
                 threshold=self.numeric_threshold
             )
         
         try:
             stat, p_value = ks_2samp(current, reference)
-            return DriftTestResult(
+            return ReflectionTestResult(
                 test_name="ks_test",
                 statistic=stat,
                 p_value=p_value,
-                drifted=p_value < self.numeric_threshold,
+                reflected=p_value < self.numeric_threshold,
                 threshold=self.numeric_threshold
             )
         except Exception as e:
             logger.warning(f"KS test failed: {e}")
-            return DriftTestResult(
+            return ReflectionTestResult(
                 test_name="ks_test",
                 statistic=0.0,
                 p_value=1.0,
-                drifted=False,
+                reflected=False,
                 threshold=self.numeric_threshold
             )
     
@@ -191,7 +191,7 @@ class MultiTestDriftDetector:
         self, 
         current: np.ndarray, 
         reference: np.ndarray
-    ) -> DriftTestResult:
+    ) -> ReflectionTestResult:
         """Wasserstein distance (Earth Mover's Distance) for distribution shift"""
         try:
             # Normalize to [0, 1] range for fair comparison
@@ -205,20 +205,20 @@ class MultiTestDriftDetector:
             # Simplified Wasserstein (absolute difference of means)
             wasserstein = abs(np.mean(current_norm) - np.mean(reference_norm))
             
-            return DriftTestResult(
+            return ReflectionTestResult(
                 test_name="wasserstein",
                 statistic=wasserstein,
                 p_value=None,
-                drifted=wasserstein > self.wasserstein_threshold,
+                reflected=wasserstein > self.wasserstein_threshold,
                 threshold=self.wasserstein_threshold
             )
         except Exception as e:
             logger.warning(f"Wasserstein test failed: {e}")
-            return DriftTestResult(
+            return ReflectionTestResult(
                 test_name="wasserstein",
                 statistic=0.0,
                 p_value=None,
-                drifted=False,
+                reflected=False,
                 threshold=self.wasserstein_threshold
             )
     
@@ -226,14 +226,14 @@ class MultiTestDriftDetector:
         self, 
         current: np.ndarray, 
         reference: np.ndarray
-    ) -> DriftTestResult:
-        """Jensen-Shannon divergence for probabilistic drift"""
+    ) -> ReflectionTestResult:
+        """Jensen-Shannon divergence for probabilistic reflection"""
         if not SCIPY_AVAILABLE:
-            return DriftTestResult(
+            return ReflectionTestResult(
                 test_name="jensen_shannon",
                 statistic=0.0,
                 p_value=None,
-                drifted=False,
+                reflected=False,
                 threshold=self.js_threshold
             )
             
@@ -254,20 +254,20 @@ class MultiTestDriftDetector:
             
             js_div = js_distance(hist_current, hist_reference)
             
-            return DriftTestResult(
+            return ReflectionTestResult(
                 test_name="jensen_shannon",
                 statistic=js_div,
                 p_value=None,
-                drifted=js_div > self.js_threshold,
+                reflected=js_div > self.js_threshold,
                 threshold=self.js_threshold
             )
         except Exception as e:
             logger.warning(f"Jensen-Shannon test failed: {e}")
-            return DriftTestResult(
+            return ReflectionTestResult(
                 test_name="jensen_shannon",
                 statistic=0.0,
                 p_value=None,
-                drifted=False,
+                reflected=False,
                 threshold=self.js_threshold
             )
     
@@ -275,14 +275,14 @@ class MultiTestDriftDetector:
         self, 
         current: np.ndarray, 
         reference: np.ndarray
-    ) -> DriftTestResult:
+    ) -> ReflectionTestResult:
         """Chi-squared test for categorical features"""
         if not SCIPY_AVAILABLE:
-            return DriftTestResult(
+            return ReflectionTestResult(
                 test_name="chi_squared",
                 statistic=0.0,
                 p_value=1.0,
-                drifted=False,
+                reflected=False,
                 threshold=self.categorical_threshold
             )
             
@@ -303,20 +303,20 @@ class MultiTestDriftDetector:
                 np.vstack([observed_current, observed_reference])
             )[:2]
             
-            return DriftTestResult(
+            return ReflectionTestResult(
                 test_name="chi_squared",
                 statistic=stat,
                 p_value=p_value,
-                drifted=p_value < self.categorical_threshold,
+                reflected=p_value < self.categorical_threshold,
                 threshold=self.categorical_threshold
             )
         except Exception as e:
             logger.warning(f"Chi-squared test failed: {e}")
-            return DriftTestResult(
+            return ReflectionTestResult(
                 test_name="chi_squared",
                 statistic=0.0,
                 p_value=1.0,
-                drifted=False,
+                reflected=False,
                 threshold=self.categorical_threshold
             )
     
@@ -325,8 +325,8 @@ class MultiTestDriftDetector:
         feature_name: str,
         current: pd.Series,
         reference: pd.Series
-    ) -> FeatureDriftResult:
-        """Analyze drift for a single feature using multiple tests"""
+    ) -> FeatureReflectionResult:
+        """Analyze reflection for a single feature using multiple tests"""
         
         # Get feature type
         feature_type = self.classify_feature_type(current)
@@ -336,11 +336,11 @@ class MultiTestDriftDetector:
         reference_clean = reference.dropna().values
         
         if len(current_clean) == 0 or len(reference_clean) == 0:
-            return FeatureDriftResult(
+            return FeatureReflectionResult(
                 feature_name=feature_name,
                 feature_type=feature_type,
                 test_results=[],
-                drifted=False,
+                reflected=False,
                 overall_score=0.0
             )
         
@@ -362,19 +362,19 @@ class MultiTestDriftDetector:
             # Chi-squared test
             test_results.append(self._chi_squared_test(current_clean, reference_clean))
         
-        # Calculate overall drift
-        drifted = any(t.drifted for t in test_results)
+        # Calculate overall reflection
+        reflected = any(t.reflected for t in test_results)
         
         # Calculate overall score (average of normalized statistics)
         if test_results:
             scores = []
             for t in test_results:
                 if t.test_name in ['ks_test', 'chi_squared']:
-                    # For these, lower p-value = more drift, invert for score
+                    # For these, lower p-value = more reflection, invert for score
                     if t.p_value is not None:
                         scores.append(1.0 - t.p_value)
                 else:
-                    # For these, higher statistic = more drift
+                    # For these, higher statistic = more reflection
                     # Normalize by threshold
                     scores.append(min(t.statistic / t.threshold, 1.0) if t.threshold > 0 else 0)
             
@@ -382,11 +382,11 @@ class MultiTestDriftDetector:
         else:
             overall_score = 0.0
         
-        return FeatureDriftResult(
+        return FeatureReflectionResult(
             feature_name=feature_name,
             feature_type=feature_type,
             test_results=test_results,
-            drifted=drifted,
+            reflected=reflected,
             overall_score=overall_score
         )
     
@@ -394,11 +394,11 @@ class MultiTestDriftDetector:
         self,
         current_df: pd.DataFrame,
         reference_df: pd.DataFrame
-    ) -> DatasetDriftResult:
+    ) -> DatasetReflectionResult:
         """
-        Analyze drift for entire dataset.
+        Analyze reflection for entire dataset.
         
-        Returns both per-feature and dataset-level drift results.
+        Returns both per-feature and dataset-level reflection results.
         """
         feature_results = {}
         
@@ -412,44 +412,44 @@ class MultiTestDriftDetector:
                 reference_df[col]
             )
         
-        # Calculate dataset-level drift
-        drifted_features = sum(1 for r in feature_results.values() if r.drifted)
+        # Calculate dataset-level reflection
+        reflected_features = sum(1 for r in feature_results.values() if r.reflected)
         total_features = len(feature_results)
         
         if total_features > 0:
-            dataset_drift_score = (drifted_features / total_features) * 100
-            dataset_level_drifted = dataset_drift_score >= self.drift_percentage_threshold
+            dataset_reflection_score = (reflected_features / total_features) * 100
+            dataset_level_reflected = dataset_reflection_score >= self.reflection_percentage_threshold
         else:
-            dataset_drift_score = 0.0
-            dataset_level_drifted = False
+            dataset_reflection_score = 0.0
+            dataset_level_reflected = False
         
-        return DatasetDriftResult(
+        return DatasetReflectionResult(
             total_features=total_features,
-            drifted_features=drifted_features,
+            reflected_features=reflected_features,
             feature_results=feature_results,
-            dataset_level_drifted=dataset_level_drifted,
-            dataset_drift_score=dataset_drift_score
+            dataset_level_reflected=dataset_level_reflected,
+            dataset_reflection_score=dataset_reflection_score
         )
 
 
 # Evidently-compatible wrapper for multi-test detector
 class EvidentlyMultiTestWrapper:
     """
-    Wrapper to integrate multi-test drift detection with Evidently.
-    This enhances the existing Evidently drift detection with additional statistical tests.
+    Wrapper to integrate multi-test reflection detection with Evidently.
+    This enhances the existing Evidently reflection detection with additional statistical tests.
     """
     
-    def __init__(self, detector: Optional[MultiTestDriftDetector] = None):
-        self.detector = detector or MultiTestDriftDetector()
+    def __init__(self, detector: Optional[MultiTestReflectionDetector] = None):
+        self.detector = detector or MultiTestReflectionDetector()
     
-    def add_drift_tests(
+    def add_reflection_tests(
         self, 
         evidently_metrics: Dict[str, Any],
         current_df: pd.DataFrame,
         reference_df: pd.DataFrame
     ) -> Dict[str, Any]:
         """
-        Add multi-test drift results to Evidently metrics.
+        Add multi-test reflection results to Evidently metrics.
         
         This enriches the Evidently output with KS, Wasserstein, and JS tests.
         """
@@ -457,26 +457,26 @@ class EvidentlyMultiTestWrapper:
         
         # Add enhanced metrics to Evidently results
         enhanced = evidently_metrics.copy()
-        enhanced['multi_test_drift'] = result.to_dict()
+        enhanced['multi_test_reflection'] = result.to_dict()
         
-        # Add enhanced dataset drift score (combining Evidently + multi-test)
+        # Add enhanced dataset reflection score (combining Evidently + multi-test)
         if 'metrics' in enhanced:
             for metric in enhanced['metrics']:
                 if metric.get('metric') == 'DataDriftTable':
                     # Combine Evidently PSI with multi-test results
-                    evidently_drift = metric.get('result', {}).get('share_of_drifted_columns', 0)
-                    multi_test_drift = result.dataset_drift_score / 100.0
+                    evidently_reflection = metric.get('result', {}).get('share_of_drifted_columns', 0)
+                    multi_test_reflection = result.dataset_reflection_score / 100.0
                     
                     # Weighted average (Evidently: 0.4, Multi-test: 0.6)
-                    combined_drift = (0.4 * evidently_drift) + (0.6 * multi_test_drift)
+                    combined_reflection = (0.4 * evidently_reflection) + (0.6 * multi_test_reflection)
                     
-                    metric['result']['combined_drift_score'] = combined_drift
-                    metric['result']['multi_test_drift_percentage'] = result.dataset_drift_score
-                    metric['result']['drift_by_columns_enhanced'] = {
+                    metric['result']['combined_reflection_score'] = combined_reflection
+                    metric['result']['multi_test_reflection_percentage'] = result.dataset_reflection_score
+                    metric['result']['reflection_by_columns_enhanced'] = {
                         name: {
-                            'evidently_drift': r.overall_score / 100.0,
-                            'drift_detected': r.drifted,
-                            'drift_tests': [t.to_dict() for t in r.test_results]
+                            'evidently_reflection': r.overall_score / 100.0,
+                            'reflection_detected': r.reflected,
+                            'reflection_tests': [t.to_dict() for t in r.test_results]
                         }
                         for name, r in result.feature_results.items()
                     }
@@ -485,4 +485,4 @@ class EvidentlyMultiTestWrapper:
 
 
 # Default instance for easy import
-default_detector = MultiTestDriftDetector()
+default_detector = MultiTestReflectionDetector()

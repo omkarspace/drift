@@ -133,10 +133,10 @@ export interface FeedbackRequest {
   comment?: string;
 }
 
-export interface DriftReport {
-  data_drift: number;
-  prediction_drift: number;
-  feature_drift: Record<string, number>;
+export interface ReflectionReport {
+  mirror_differential: number;
+  prediction_reflection: number;
+  feature_reflection: Record<string, number>;
   timestamp: string;
 }
 
@@ -155,7 +155,7 @@ export interface SliceMetricResponse {
   f1: number | null;
   tpr: number | null;
   fpr: number | null;
-  drift_score: number | null;
+  reflection_score: number | null;
   calculated_at: string | null;
 }
 
@@ -174,12 +174,12 @@ export interface PredictionDistributionResponse {
 }
 
 export interface FeatureAttributionResponse {
-  feature_drift: Record<string, number>;
+  feature_reflection: Record<string, number>;
   stability: Record<string, { variance: number; unstable: boolean; runs_tracked: number }>;
   unstable_features: string[];
-  most_drifted: string | null;
-  avg_drift: number;
-  drift_threshold: number;
+  most_reflected: string | null;
+  avg_reflection: number;
+  reflection_threshold: number;
   features_above_threshold: string[];
 }
 
@@ -347,7 +347,7 @@ export interface Alert {
 export interface HealthScoreResponse {
   score: number;
   breakdown: {
-    drift_deduction: number;
+    reflection_deduction: number;
     accuracy_deduction: number;
     alert_deduction: number;
     total_deductions: number;
@@ -425,7 +425,7 @@ export interface SimpleModelHealthResponse {
   trend: 'improving' | 'stable' | 'degrading';
   metrics: {
     accuracy: string;
-    drift: string;
+    reflection: string;
     predictions_today: number;
   };
   recommendations_count: number;

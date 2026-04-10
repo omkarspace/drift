@@ -1,13 +1,13 @@
 """
-HuggingFace integration for Drift SDK.
+HuggingFace integration for Darpan SDK.
 Provides auto-wrapping for HuggingFace pipelines.
 """
 
 from typing import Any
 
 
-class HuggingFaceWrapper:
-    """Wrapper for HuggingFace pipelines that automatically logs predictions."""
+class HuggingFaceMirrorWrapper:
+    """Wrapper for HuggingFace pipelines that automatically logs reflections."""
     
     def __init__(self, model: Any, client: Any, model_id: str):
         self._model = model
@@ -15,12 +15,12 @@ class HuggingFaceWrapper:
         self._model_id = model_id
     
     def __call__(self, inputs: Any, **kwargs) -> Any:
-        """Run inference and log to Drift."""
+        """Run inference and log reflections to Darpan."""
         outputs = self._model(inputs, **kwargs)
         
-        prediction = _extract_prediction(outputs)
+        prediction = _extract_reflection(outputs)
         
-        self._client.log_prediction(
+        self._client.log_reflection(
             features=_extract_features(inputs),
             prediction=prediction,
             model_id=self._model_id,
@@ -33,8 +33,8 @@ class HuggingFaceWrapper:
         return self(inputs, **kwargs)
 
 
-def _extract_prediction(outputs: Any) -> Any:
-    """Extract prediction from pipeline output."""
+def _extract_reflection(outputs: Any) -> Any:
+    """Extract reflection from pipeline output."""
     if isinstance(outputs, list) and len(outputs) > 0:
         first = outputs[0]
         if isinstance(first, dict):
@@ -68,6 +68,6 @@ def _extract_features(inputs: Any) -> dict:
     return {"input": str(inputs)}
 
 
-def wrap_huggingface(pipeline: Any, client: Any, model_id: str) -> HuggingFaceWrapper:
-    """Wrap a HuggingFace pipeline to automatically log predictions."""
-    return HuggingFaceWrapper(pipeline, client, model_id)
+def wrap_huggingface(pipeline: Any, client: Any, model_id: str) -> HuggingFaceMirrorWrapper:
+    """Wrap a HuggingFace pipeline to automatically log reflections."""
+    return HuggingFaceMirrorWrapper(pipeline, client, model_id)

@@ -77,17 +77,17 @@
   --sidebar-border: oklch(0.18 0.01 280);
   --sidebar-ring: oklch(0.35 0 0);
   
-  /* Brand gradient colors - darker */
-  --gradient-start: oklch(0.6 0.25 160);
-  --gradient-mid: oklch(0.55 0.22 190);
-  --gradient-end: oklch(0.5 0.25 230);
+  /* Brand gradient colors - Darpan (Indigo to Mint) */
+  --gradient-start: oklch(0.55 0.22 265); /* Electric Indigo */
+  --gradient-mid: oklch(0.6 0.18 200);
+  --gradient-end: oklch(0.7 0.16 160); /* Mint Green */
   
   --shadow-premium: 0 0 0 1px rgba(255,255,255,0.05), 0 10px 20px -5px rgba(0,0,0,0.3), 0 20px 40px -10px rgba(0,0,0,0.5);
 }
 
 @theme inline {
-  --font-sans: 'Geist', 'Geist Fallback';
-  --font-mono: 'Geist Mono', 'Geist Mono Fallback';
+  --font-sans: var(--font-space), 'Space Grotesk', 'Space Grotesk Fallback', sans-serif;
+  --font-mono: 'Geist Mono', 'Geist Mono Fallback', monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

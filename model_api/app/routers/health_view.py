@@ -52,14 +52,13 @@ class OnboardingStatusResponse(BaseModel):
 METRIC_LABEL_MAP = {
     "kl_divergence": "Prediction distribution shift",
     "ks_test_p_value": "Data similarity score",
-    "model_data_drift": "Input data drift",
+    "darpan_mirror_differential": "Mirror differential (reflection)",
     "fpr": "False alarm rate",
     "tpr": "Detection rate",
     "f1_score": "Balanced accuracy",
     "precision": "Accuracy (positive predictions)",
     "recall": "Detection rate",
-    "data_drift": "Data drift",
-    "prediction_drift": "Prediction drift",
+    "reflection_shift": "Prediction reflection shift",
     "accuracy": "Accuracy",
 }
 
@@ -133,7 +132,7 @@ def _create_model_health(model_id: str, model_data: Dict[str, Any]) -> SimpleMod
         
         health = recommendation_engine.compute_health_score(
             model_id=model_id,
-            drift_score=0.15,
+            mirror_score=0.15,
             accuracy=0.96,
             active_alerts=0,
         )
@@ -147,7 +146,7 @@ def _create_model_health(model_id: str, model_data: Dict[str, Any]) -> SimpleMod
         status_message = "Model is performing normally. No action needed."
     elif score >= 60:
         status_color = "yellow"
-        status_message = "Slight data drift detected. Monitoring closely."
+        status_message = "Slight mirror differential detected. Monitoring closely."
     elif score >= 40:
         status_color = "orange"
         status_message = "Accuracy has dropped. Retraining recommended."

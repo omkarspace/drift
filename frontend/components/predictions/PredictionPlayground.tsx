@@ -12,10 +12,10 @@ import {
   Beaker
 } from "lucide-react"
 
-interface FeatureDrift {
+interface FeatureReflection {
   feature_name: string
-  drift_score: number
-  drift_method: string
+  reflection_score: number
+  reflection_method: string
   reference_mean: number
   current_mean: number
   reference_std: number
@@ -32,10 +32,10 @@ interface PredictionResult {
   timestamp: string
 }
 
-interface DriftAnalysis {
-   overall_drift: number
-   feature_drift: FeatureDrift[]
-   drifted_features: string[]
+interface ReflectionAnalysis {
+   overall_deviation: number
+   feature_reflection: FeatureReflection[]
+   reflected_features: string[]
    recommendation: string
  }
 
@@ -55,10 +55,10 @@ export function PredictionPlayground({
   className
 }: PredictionPlaygroundProps) {
   const [featureValues, setFeatureValues] = useState<Record<string, number>>({})
-  const [prediction, setPrediction] = useState<PredictionResult | null>(null)
-  const [driftAnalysis, setDriftAnalysis] = useState<DriftAnalysis | null>(null)
+  const [reflection, setReflection] = useState<PredictionResult | null>(null)
+  const [reflectionAnalysis, setReflectionAnalysis] = useState<ReflectionAnalysis | null>(null)
   const [loading, setLoading] = useState(false)
-  const [showDriftDetails, setShowDriftDetails] = useState(false)
+  const [showReflectionDetails, setShowReflectionDetails] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -73,42 +73,42 @@ export function PredictionPlayground({
     setFeatureValues(prev => ({ ...prev, [feature]: value }))
   }
 
-  const handlePredict = async () => {
+  const handleReflect = async () => {
     setLoading(true)
     setError(null)
     try {
       await new Promise(resolve => setTimeout(resolve, 500))
       
       const mockClasses = ['setosa', 'versicolor', 'virginica']
-      const mockPrediction = Math.floor(Math.random() * 3)
-      const mockProbabilities = [0.3, 0.5, 0.2].map((_, i) => i === mockPrediction ? 0.7 + Math.random() * 0.3 : Math.random() * 0.3)
+      const mockResultIdx = Math.floor(Math.random() * 3)
+      const mockProbabilities = [0.3, 0.5, 0.2].map((_, i) => i === mockResultIdx ? 0.7 + Math.random() * 0.3 : Math.random() * 0.3)
       const sum = mockProbabilities.reduce((a, b) => a + b, 0)
       const normalizedProbs = mockProbabilities.map(p => p / sum)
       
-      setPrediction({
-        prediction: mockPrediction,
-        prediction_class: mockClasses[mockPrediction],
+      setReflection({
+        prediction: mockResultIdx,
+        prediction_class: mockClasses[mockResultIdx],
         probabilities: normalizedProbs,
-        confidence: normalizedProbs[mockPrediction],
+        confidence: normalizedProbs[mockResultIdx],
         model_version: "1.0.0",
-        request_id: `req_${Date.now()}`,
+        request_id: `refl_${Date.now()}`,
         timestamp: new Date().toISOString(),
       })
       
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Prediction failed")
+      setError(err instanceof Error ? err.message : "Reflection failed")
     } finally {
       setLoading(false)
     }
   }
 
-  const getDriftColor = (score: number) => {
+  const getReflectionColor = (score: number) => {
     if (score < 0.1) return "text-green-500"
     if (score < 0.2) return "text-yellow-500"
     return "text-red-500"
   }
 
-  const getDriftBg = (score: number) => {
+  const getReflectionBg = (score: number) => {
     if (score < 0.1) return "bg-green-500/10 border-green-500/30"
     if (score < 0.2) return "bg-yellow-500/10 border-yellow-500/30"
     return "bg-red-500/10 border-red-500/30"
@@ -118,8 +118,8 @@ export function PredictionPlayground({
     <div className={`space-y-6 ${className}`}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Beaker className="w-5 h-5" />
-          <h2 className="text-lg font-semibold">Prediction Playground</h2>
+          <Beaker className="w-5 h-5 text-primary" />
+          <h2 className="text-lg font-semibold">Reflection Mirror</h2>
         </div>
       </div>
 
@@ -169,7 +169,7 @@ export function PredictionPlayground({
       </div>
 
       <button
-        onClick={handlePredict}
+        onClick={handleReflect}
         disabled={loading}
         className="w-full py-4 rounded-lg font-medium flex items-center justify-center gap-2 min-h-[44px] bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
       >
@@ -178,7 +178,7 @@ export function PredictionPlayground({
         ) : (
           <Play className="w-4 h-4" />
         )}
-        {loading ? "Analyzing..." : "Predict & Analyze Drift"}
+        {loading ? "Capturing Reflection..." : "Reflect & Analyze Deviation"}
       </button>
 
       {error && (
@@ -188,40 +188,40 @@ export function PredictionPlayground({
         </div>
       )}
 
-      {prediction && (
+      {reflection && (
         <div className="space-y-4">
-          <h3 className="text-sm font-medium text-muted-foreground">Prediction Result</h3>
+          <h3 className="text-sm font-medium text-muted-foreground">Reflection Result</h3>
           <div className="grid grid-cols-2 gap-4">
-            <div className="p-4 bg-muted/50 rounded-lg">
-              <label className="text-sm text-muted-foreground">Predicted Class</label>
-              <p className="text-2xl font-bold capitalize">{prediction.prediction_class}</p>
+            <div className="p-4 bg-muted/50 rounded-lg border border-border/20">
+              <label className="text-sm text-muted-foreground">Mirrored Class</label>
+              <p className="text-2xl font-bold capitalize">{reflection.prediction_class}</p>
             </div>
-            <div className="p-4 bg-muted/50 rounded-lg">
-              <label className="text-sm text-muted-foreground">Confidence</label>
+            <div className="p-4 bg-muted/50 rounded-lg border border-border/20">
+              <label className="text-sm text-muted-foreground">Fidelity</label>
               <p className={`text-2xl font-bold ${
-                prediction.confidence > 0.8 ? "text-green-500" : 
-                prediction.confidence > 0.6 ? "text-yellow-500" : "text-red-500"
+                reflection.confidence > 0.8 ? "text-green-500" : 
+                reflection.confidence > 0.6 ? "text-yellow-500" : "text-red-500"
               }`}>
-                {(prediction.confidence * 100).toFixed(1)}%
+                {(reflection.confidence * 100).toFixed(1)}%
               </p>
             </div>
           </div>
           
           <div className="space-y-2">
-            <label className="text-sm text-muted-foreground">Class Probabilities</label>
+            <label className="text-sm text-muted-foreground">Class Reflections</label>
             {['setosa', 'versicolor', 'virginica'].map((cls, idx) => (
               <div key={cls} className="flex items-center gap-2">
                 <span className="w-24 text-sm capitalize">{cls}</span>
                 <div className="flex-1 h-4 bg-muted rounded-full overflow-hidden">
                   <div 
                     className={`h-full rounded-full ${
-                      idx === prediction.prediction ? "bg-primary" : "bg-muted-foreground/30"
+                      idx === reflection.prediction ? "bg-primary" : "bg-muted-foreground/30"
                     }`}
-                    style={{ width: `${prediction.probabilities[idx] * 100}%` }}
+                    style={{ width: `${reflection.probabilities[idx] * 100}%` }}
                   />
                 </div>
                 <span className="w-16 text-sm text-right font-mono">
-                  {(prediction.probabilities[idx] * 100).toFixed(1)}%
+                  {(reflection.probabilities[idx] * 100).toFixed(1)}%
                 </span>
               </div>
             ))}
@@ -229,42 +229,42 @@ export function PredictionPlayground({
         </div>
       )}
 
-      {driftAnalysis && (
+      {reflectionAnalysis && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-medium text-muted-foreground">Feature Drift Analysis</h3>
+            <h3 className="text-sm font-medium text-muted-foreground">Mirror Deviation Analysis</h3>
             <button
-              onClick={() => setShowDriftDetails(!showDriftDetails)}
+              onClick={() => setShowReflectionDetails(!showReflectionDetails)}
               className="text-sm flex items-center gap-1 text-muted-foreground hover:text-foreground"
             >
-              {showDriftDetails ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+              {showReflectionDetails ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
               Details
             </button>
           </div>
 
-          <div className={`p-4 rounded-lg border ${getDriftBg(driftAnalysis.overall_drift)}`}>
+          <div className={`p-4 rounded-lg border ${getReflectionBg(reflectionAnalysis.overall_deviation)}`}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <TrendingUp className="w-5 h-5" />
-                <span className="font-medium">Overall Drift Score</span>
+                <TrendingUp className="w-5 h-5 text-primary" />
+                <span className="font-medium">Global Mirror Differential</span>
               </div>
-              <span className={`text-2xl font-bold ${getDriftColor(driftAnalysis.overall_drift)}`}>
-                {(driftAnalysis.overall_drift * 100).toFixed(1)}%
+              <span className={`text-2xl font-bold ${getReflectionColor(reflectionAnalysis.overall_deviation)}`}>
+                {(reflectionAnalysis.overall_deviation * 100).toFixed(1)}%
               </span>
             </div>
           </div>
 
-          {showDriftDetails && (
+          {showReflectionDetails && (
             <div className="space-y-2">
-              {driftAnalysis.feature_drift.map((feature) => (
+              {reflectionAnalysis.feature_reflection.map((feature) => (
                 <div 
                   key={feature.feature_name}
-                  className={`p-3 rounded-lg border ${getDriftBg(feature.drift_score)}`}
+                  className={`p-3 rounded-lg border ${getReflectionBg(feature.reflection_score)}`}
                 >
                   <div className="flex items-center justify-between mb-2">
                     <span className="font-medium capitalize">{feature.feature_name.replace('_', ' ')}</span>
-                    <span className={`font-bold ${getDriftColor(feature.drift_score)}`}>
-                      {(feature.drift_score * 100).toFixed(1)}%
+                    <span className={`font-bold ${getReflectionColor(feature.reflection_score)}`}>
+                      {(feature.reflection_score * 100).toFixed(1)}%
                     </span>
                   </div>
                 </div>
@@ -275,9 +275,9 @@ export function PredictionPlayground({
           <div className="p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
             <div className="flex items-center gap-2 text-blue-600 font-medium mb-1">
               <CheckCircle2 className="w-4 h-4" />
-              Recommendation
+              Observer Suggestion
             </div>
-            <p className="text-sm text-blue-600/80">{driftAnalysis.recommendation}</p>
+            <p className="text-sm text-blue-600/80">{reflectionAnalysis.recommendation}</p>
           </div>
         </div>
       )}

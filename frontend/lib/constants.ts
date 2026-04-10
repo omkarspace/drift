@@ -1,5 +1,5 @@
-export const APP_NAME = 'Drift'
-export const APP_DESCRIPTION = 'ML Model Monitoring Platform'
+export const APP_NAME = 'Darpan'
+export const APP_DESCRIPTION = 'The Reflexive Observer ML Monitoring Platform'
 
 export const TIME_RANGES = {
   '1h': 'Last Hour',
@@ -11,7 +11,7 @@ export const TIME_RANGES = {
 
 export const DEFAULT_TIME_RANGE = '24h'
 
-export const DRIFT_THRESHOLDS = {
+export const REFLECTION_THRESHOLDS = {
   warning: 0.3,
   critical: 0.6,
 }

@@ -3,8 +3,8 @@ import { ArrowLeft } from "lucide-react";
 import { AppHeader } from "@/components/app-header";
 
 export const metadata = {
-  title: "Terms of Service - Drift",
-  description: "Terms of Service for Drift AI platform",
+  title: "Terms of Service - Darpan",
+  description: "Terms of Service for Darpan AI platform",
 };
 
 export default function TermsOfService() {
@@ -32,7 +32,7 @@ export default function TermsOfService() {
                 1. Acceptance of Terms
               </h2>
               <p className="leading-relaxed">
-                By accessing or using Drift&apos;s services, you agree to be bound by
+                By accessing or using Darpan&apos;s services, you agree to be bound by
                 these Terms of Service and all applicable laws and regulations. If
                 you do not agree with any of these terms, you are prohibited from
                 using or accessing our services.
@@ -44,7 +44,7 @@ export default function TermsOfService() {
                 2. Description of Service
               </h2>
               <p className="leading-relaxed">
-                Drift provides AI-powered tools and APIs for building intelligent
+                Darpan provides AI-powered tools and APIs for building intelligent
                 applications. Our services include access to various AI models,
                 development tools, and related documentation and support.
               </p>
@@ -85,8 +85,7 @@ export default function TermsOfService() {
               <p className="leading-relaxed">
                 Paid services are billed in advance on a subscription basis. You
                 agree to pay all fees associated with your subscription plan.
-                Prices are subject to change with reasonable notice. Refunds are
-                handled on a case-by-case basis.
+                Prices are subject to change with reasonable notice. For detailed information regarding our refund process, please refer to our <Link href="/refund" className="text-primary hover:underline font-bold">Refund Policy</Link> page.
               </p>
             </section>
 
@@ -96,7 +95,7 @@ export default function TermsOfService() {
               </h2>
               <p className="leading-relaxed">
                 The service and its original content, features, and functionality
-                are owned by Drift and are protected by international copyright,
+                are owned by Darpan and are protected by international copyright,
                 trademark, and other intellectual property laws. You retain
                 ownership of content you create using our services.
               </p>
@@ -107,7 +106,7 @@ export default function TermsOfService() {
                 7. Limitation of Liability
               </h2>
               <p className="leading-relaxed">
-                Drift shall not be liable for any indirect, incidental, special,
+                Darpan shall not be liable for any indirect, incidental, special,
                 consequential, or punitive damages resulting from your use of or
                 inability to use the service. Our total liability shall not exceed
                 the amount paid by you in the twelve months preceding the claim.
@@ -144,10 +143,10 @@ export default function TermsOfService() {
               <p className="leading-relaxed">
                 If you have any questions about these Terms, please contact us at{" "}
                 <a
-                  href="mailto:legal@drift.ai"
+                  href="mailto:legal@darpan.ai"
                   className="text-foreground underline underline-offset-4"
                 >
-                  legal@drift.ai
+                  legal@darpan.ai
                 </a>
               </p>
             </section>

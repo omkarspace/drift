@@ -63,9 +63,9 @@ export function Navbar() {
                 <Brain className={`h-5 w-5 ${isHome ? "text-foreground" : "text-background"}`} />
               </div>
               <div>
-                <span className="text-lg font-bold tracking-tight">Drift</span>
+                <span className="text-lg font-bold tracking-tight">Darpan</span>
                 {!isHome && (
-                  <span className="hidden xs:inline text-xs text-muted-foreground ml-2">Open Monitoring for AI</span>
+                  <span className="hidden xs:inline text-xs text-muted-foreground ml-2">The Reflexive Observer</span>
                 )}
               </div>
             </Link>

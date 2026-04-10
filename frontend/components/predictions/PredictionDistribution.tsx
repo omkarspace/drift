@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react"
 import { BarChart3, AlertTriangle, Loader2, RefreshCw } from "lucide-react"
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts"
+import { cn } from "@/lib/utils"
 
 interface PredictionDistributionProps {
   className?: string
@@ -20,13 +22,11 @@ export function PredictionDistribution({ className }: PredictionDistributionProp
     imbalance_warning: boolean
   } | null>(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
 
   const fetchDistribution = async () => {
     setLoading(true)
-    setError(null)
     try {
-      await new Promise(resolve => setTimeout(resolve, 500))
+      await new Promise(resolve => setTimeout(resolve, 800))
       setData({
         classes: ["0", "1", "2"],
         reference_distribution: { "0": 33, "1": 33, "2": 34 },
@@ -37,7 +37,7 @@ export function PredictionDistribution({ className }: PredictionDistributionProp
         imbalance_warning: false,
       })
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load distribution")
+      console.error(err)
     } finally {
       setLoading(false)
     }
@@ -45,23 +45,15 @@ export function PredictionDistribution({ className }: PredictionDistributionProp
 
   useEffect(() => { fetchDistribution() }, [])
 
-  if (loading) {
+  if (loading || !data) {
     return (
-      <div className={`flex items-center justify-center py-12 text-muted-foreground ${className}`}>
-        <Loader2 className="h-6 w-6 animate-spin mr-2" /> Loading distribution...
-      </div>
-    )
-  }
-
-  if (error || !data) {
-    return (
-      <div className={`p-4 border rounded-lg bg-card ${className}`}>
-        <div className="flex items-center gap-2 mb-2">
-          <BarChart3 className="h-5 w-5 text-primary" />
-          <h2 className="text-lg font-semibold">Prediction Distribution</h2>
+      <div className={cn("space-y-4", className)}>
+        <div className="h-[250px] w-full bg-muted/10 animate-pulse rounded-xl" />
+        <div className="grid grid-cols-3 gap-3">
+          {[1, 2, 3].map(i => (
+            <div key={i} className="h-[70px] bg-muted/10 animate-pulse rounded-xl" />
+          ))}
         </div>
-        <p className="text-sm text-red-500">{error || "No data available"}</p>
-        <button onClick={fetchDistribution} className="mt-2 text-sm text-primary hover:underline">Retry</button>
       </div>
     )
   }
@@ -69,72 +61,73 @@ export function PredictionDistribution({ className }: PredictionDistributionProp
   const chartData = data.classes.map(cls => ({
     name: CLASS_LABELS[cls] || `Class ${cls}`,
     Reference: data.reference_distribution[cls] || 0,
-    Current: data.current_distribution[cls] || 0,
+    Mirror: data.current_distribution[cls] || 0,
   }))
 
   return (
-    <div className={`space-y-4 ${className}`}>
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <BarChart3 className="h-5 w-5 text-primary" />
-          <h2 className="text-lg font-semibold">Prediction Distribution</h2>
-        </div>
-        <button onClick={fetchDistribution} className="p-2 hover:bg-muted rounded-lg" title="Refresh">
-          <RefreshCw className={`h-4 w-4 text-muted-foreground ${loading && "animate-spin"}`} />
-        </button>
+    <div className={cn("space-y-4", className)}>
+      <div className="h-[250px] w-full -ml-4">
+         <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.04)" />
+              <XAxis 
+                dataKey="name" 
+                axisLine={false} 
+                tickLine={false} 
+                tick={{ fontSize: 9, fill: 'oklch(0.7 0.05 270)', textTransform: 'capitalize' }}
+                dy={10}
+              />
+              <YAxis 
+                axisLine={false} 
+                tickLine={false} 
+                tick={{ fontSize: 9, fill: 'oklch(0.7 0.05 270)' }}
+                dx={-10}
+              />
+              <Tooltip
+                cursor={{ fill: 'rgba(255,255,255,0.03)' }}
+                contentStyle={{ 
+                  background: 'oklch(0.15 0.01 270)', 
+                  border: '1px solid border',
+                  borderColor: 'rgba(255,255,255,0.1)',
+                  borderRadius: '12px', 
+                  fontSize: '11px',
+                  padding: '8px 12px',
+                  boxShadow: '0 10px 40px -10px rgba(0,0,0,0.5)',
+                }}
+                formatter={(value: number) => [`${value}%`]}
+              />
+              <Legend 
+                verticalAlign="top" 
+                align="right" 
+                iconType="circle" 
+                iconSize={8}
+                wrapperStyle={{ fontSize: '10px', fontWeight: 'bold', paddingTop: '10px' }}
+              />
+              <Bar dataKey="Reference" fill="oklch(0.4 0.1 270)" radius={[4, 4, 0, 0]} barSize={32} opacity={0.6} />
+              <Bar dataKey="Mirror" fill="oklch(0.7 0.18 160)" radius={[4, 4, 0, 0]} barSize={32} />
+            </BarChart>
+         </ResponsiveContainer>
       </div>
 
-      {data.imbalance_warning && (
-        <div className="p-3 bg-yellow-50 dark:bg-yellow-950/50 border border-yellow-200 dark:border-yellow-800 rounded-lg flex items-center gap-2 text-sm text-yellow-700 dark:text-yellow-300">
-          <AlertTriangle className="h-4 w-4" />
-          Class imbalance detected: ratio {data.class_imbalance_ratio.toFixed(1)}x
-        </div>
-      )}
-
-      <div className="p-4 border rounded-lg bg-card">
-        <div className="space-y-3">
-          {chartData.map((item) => (
-            <div key={item.name}>
-              <div className="flex justify-between text-sm mb-1">
-                <span className="capitalize">{item.name}</span>
-                <span className="text-muted-foreground">
-                  Ref: {item.Reference}% | Curr: {item.Current}%
-                </span>
-              </div>
-              <div className="flex h-3 rounded-full overflow-hidden bg-muted">
-                <div 
-                  className="bg-muted-foreground/40" 
-                  style={{ width: `${item.Reference}%` }}
-                />
-                <div 
-                  className="bg-primary" 
-                  style={{ width: `${item.Current}%` }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-3 gap-3">
-        <div className="p-3 border rounded-lg bg-card">
-          <div className="text-xs text-muted-foreground mb-1">KL Divergence</div>
-          <div className={`text-xl font-bold ${data.kl_divergence > 0.1 ? "text-red-500" : data.kl_divergence > 0.05 ? "text-yellow-500" : "text-green-500"}`}>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="rounded-xl border border-border/20 bg-card/20 p-3 hover:bg-card/40 transition-colors">
+          <div className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-1">KL Divergence</div>
+          <div className={cn("text-lg font-black truncate", data.kl_divergence > 0.1 ? "text-rose-400" : data.kl_divergence > 0.05 ? "text-amber-400" : "text-emerald-400")}>
             {data.kl_divergence.toFixed(4)}
           </div>
-          <div className="text-xs text-muted-foreground mt-1">{data.kl_divergence > 0.1 ? "Significant drift" : data.kl_divergence > 0.05 ? "Moderate drift" : "Low drift"}</div>
+          <div className="text-[9px] text-muted-foreground mt-0.5">{data.kl_divergence > 0.1 ? "Significant Displacement" : data.kl_divergence > 0.05 ? "Moderate Shift" : "High Fidelity"}</div>
         </div>
-        <div className="p-3 border rounded-lg bg-card">
-          <div className="text-xs text-muted-foreground mb-1">Entropy</div>
-          <div className="text-xl font-bold">{data.entropy.toFixed(4)}</div>
-          <div className="text-xs text-muted-foreground mt-1">Prediction diversity</div>
+        <div className="rounded-xl border border-border/20 bg-card/20 p-3 hover:bg-card/40 transition-colors">
+          <div className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-1">Mirror Entropy</div>
+          <div className="text-lg font-black truncate">{data.entropy.toFixed(4)}</div>
+          <div className="text-[9px] text-muted-foreground mt-0.5">Distribution diversity</div>
         </div>
-        <div className="p-3 border rounded-lg bg-card">
-          <div className="text-xs text-muted-foreground mb-1">Imbalance Ratio</div>
-          <div className={`text-xl font-bold ${data.class_imbalance_ratio > 5 ? "text-red-500" : data.class_imbalance_ratio > 3 ? "text-yellow-500" : "text-green-500"}`}>
+        <div className="rounded-xl border border-border/20 bg-card/20 p-3 hover:bg-card/40 transition-colors">
+          <div className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-1">Imbalance Ratio</div>
+          <div className={cn("text-lg font-black truncate", data.class_imbalance_ratio > 5 ? "text-rose-400" : data.class_imbalance_ratio > 3 ? "text-amber-400" : "text-emerald-400")}>
             {data.class_imbalance_ratio.toFixed(1)}x
           </div>
-          <div className="text-xs text-muted-foreground mt-1">Max/min class ratio</div>
+          <div className="text-[9px] text-muted-foreground mt-0.5">Max/min class ratio</div>
         </div>
       </div>
     </div>

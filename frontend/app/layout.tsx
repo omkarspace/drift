@@ -1,17 +1,18 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Space_Grotesk, Noto_Sans_Devanagari } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { ThemeProvider } from '@/components/theme-provider'
 import { TransitionsProvider } from '@/components/providers/transitions-provider'
 import { CommandPalette } from '@/components/command-palette'
+import { CookieConsent } from '@/components/cookie-consent'
 import './globals.css'
 
-const _geist = Geist({ subsets: ["latin"] });
-const _geistMono = Geist_Mono({ subsets: ["latin"] });
+const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: '--font-space' });
+const notoSansDevanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ['400', '700'], variable: '--font-devanagari' });
 
 export const metadata: Metadata = {
-  title: 'Drift - Minimalist ML Model Monitoring',
-  description: 'Monitor live ML model health: data drift, concept drift, accuracy decay, and data quality. Get Grafana dashboards and Slack alerts.',
+  title: 'Darpan (दर्पण) - Quality & Truth Reflected in ML',
+  description: 'Reflecting the Truth of Production ML. Uncover tabular drift, concept shifts, and LLM query quality in a crystal clear mirror of your model performance.',
   generator: 'v0.app',
   icons: {
     icon: [
@@ -39,7 +40,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="font-sans antialiased" suppressHydrationWarning>
+      <body className={`${spaceGrotesk.variable} ${notoSansDevanagari.variable} font-sans antialiased`} suppressHydrationWarning>
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
@@ -59,6 +60,7 @@ export default function RootLayout({
             </div>
           </TransitionsProvider>
           <CommandPalette />
+          <CookieConsent />
         </ThemeProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>

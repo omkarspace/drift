@@ -1,110 +1,106 @@
-# Drift SDK
+# Darpan (दर्पण) SDK
+### The Reflexive Observer's Python Client
 
-Python client for [Drift](https://driftmonitoring.io) - the open-source ML model monitoring platform.
+Python client for [Darpan](https://darpan-mirror.io) - the premium, high-fidelity ML model observability platform. Darpan acts as a "Mirror" for your production models, capturing every "Reflection" (prediction) with absolute transparency.
 
 ## Installation
 
 ```bash
-pip install drift-sdk
+pip install darpan-sdk
 ```
 
-For ML framework integrations:
+For advanced ML framework integrations (Sklearn, PyTorch, TRANSFORMERS):
 
 ```bash
-pip install drift-sdk[integrations]
+pip install darpan-sdk[integrations]
 ```
 
-## Quick Start
+## Quick Start: The Mirror Reflection
 
 ```python
-from drift_sdk import DriftClient
+from darpan_sdk import DarpanMirror
 
-# Initialize client
-client = DriftClient(
+# Initialize your Mirror
+mirror = DarpanMirror(
     api_url="http://localhost:8000",
-    model_id="my-churn-model"
+    model_id="high-fidelity-churn-analysis"
 )
 
-# Log a prediction (3 lines!)
-client.log_prediction(
+# Capture a Reflection (Previously 'Log Prediction')
+mirror.log_reflection(
     features={"age": 34, "balance": 1200, "tenure": 12},
-    prediction=1  # 1 = churn, 0 = no churn
+    reflection=1  # 1 = churn, 0 = no churn
 )
 
-# Or with confidence
-client.log_prediction(
+# Capture with Confidence Score
+mirror.log_reflection(
     features={"age": 34, "balance": 1200},
-    prediction=1,
+    reflection=1,
     confidence=0.87
 )
 ```
 
-## Framework Wrapping
+## Mirror Wrapping (Framework Integration)
 
-Automatically log predictions by wrapping your model:
+Automatically capture reflections by wrapping your model in a Mirror Differential wrapper:
 
 ```python
-from drift_sdk import DriftClient
+from darpan_sdk import DarpanMirror
 from sklearn.linear_model import LogisticRegression
 
-# Train a model
+# Train your model
 model = LogisticRegression()
 model.fit(X_train, y_train)
 
-# Wrap it
-client = DriftClient(api_url="http://localhost:8000", model_id="my-model")
-wrapped_model = client.wrap(model)
+# Wrap it in Darpan
+mirror = DarpanMirror(api_url="http://localhost:8000", model_id="production-model")
+wrapped_model = mirror.wrap(model)
 
-# Predictions are automatically logged!
-y_pred = wrapped_model.predict(X_test)
+# Reflections are automatically observed and mirrored!
+y_reflection = wrapped_model.predict(X_test)
 ```
 
-## Supported Frameworks
+## Supported Observability Frames
 
-- scikit-learn
-- XGBoost
-- LightGBM
-- PyTorch
-- HuggingFace Transformers
+- **Scikit-learn**: `SklearnMirrorWrapper`
+- **XGBoost**: `XGBoostMirrorWrapper`
+- **PyTorch**: `PyTorchMirrorWrapper`
+- **HuggingFace**: `HuggingFaceMirrorWrapper`
 
-## Explainability (Coming Soon)
-
-SHAP-based feature importance is coming soon. Stay tuned!
-
-## Decorator Usage
+## Reflexive Decorators
 
 ```python
-from drift_sdk import monitor
+from darpan_sdk import monitor
 
-@monitor(api_url="http://localhost:8000", model_id="fraud-detector")
-def predict(features):
+@monitor(api_url="http://localhost:8000", model_id="reflexive-fraud-detector")
+def observe_transaction(features):
     return model.predict(features)
 
-# Each call is automatically logged
-result = predict({"amount": 500, "merchant": "amazon"})
+# Each call is automatically mirrored to the observer
+result = observe_transaction({"amount": 500, "merchant": "global-reflect"})
 ```
 
-## Configuration
+## Configuration Matrix
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `api_url` | str | "http://localhost:8000" | Drift API URL |
-| `model_id` | str | "default" | Model identifier |
-| `api_key` | str | None | Optional API key |
-| `async_mode` | bool | True | Background async logging |
-| `batch_size` | int | 50 | Predictions per batch |
-| `flush_interval` | float | 5.0 | Seconds before flush |
+| `api_url` | str | "http://localhost:8000" | Darpan API Connectivity URL |
+| `model_id` | str | "default" | Mirror Frame Identifier |
+| `api_key` | str | None | Secure Reflection Key |
+| `async_mode` | bool | True | Non-blocking async reflections |
+| `batch_size` | int | 50 | Reflections per batch |
+| `flush_interval` | float | 5.0 | Reflection sync interval (seconds) |
 
-## LLM Monitoring
+## LLM & Generative Reflection (Transmissions)
 
 ```python
-from drift_sdk import DriftClient
+from darpan_sdk import DarpanMirror
 
-client = DriftClient(api_url="http://localhost:8000", model_id="gpt4-cs")
+mirror = DarpanMirror(api_url="http://localhost:8000", model_id="gpt4-reflex-observer")
 
-client.log_llm(
-    prompt="How do I reset my password?",
-    response="To reset your password, click...",
+mirror.log_transmission(
+    prompt="How do I observe my own state?",
+    response="Through the Darpan Mirror...",
     provider="openai",
     prompt_tokens=15,
     completion_tokens=45,
@@ -113,18 +109,18 @@ client.log_llm(
 )
 ```
 
-## Fallback Mode
+## High-Availability (Local Mirror)
 
-If the Drift API is unreachable, predictions are saved locally to CSV and can be synced later:
+If the Darpan Mirror API is unreachable, reflections are saved to a local "Shadow Mirror" folder and synced automatically when connectivity returns:
 
 ```python
-client = DriftClient(
+mirror = DarpanMirror(
     api_url="http://localhost:8000",
-    model_id="my-model",
-    fallback_dir="~/.drift"  # default location
+    model_id="critical-path-model",
+    fallback_dir="~/.darpan"  # Default Shadow Mirror location
 )
 ```
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) for details.
+MIT License - The Spirit of Open Observability. See [LICENSE](LICENSE) for details.

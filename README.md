@@ -1,9 +1,10 @@
-# ✨ Drift: Minimalist ML Model Monitoring
+# ✨ Darpan: The Reflexive Observer
 
+**Reflecting the Truth of Production ML.**
 
-Monitor live ML model health: **data drift, concept drift, accuracy decay, and data quality**. Get **Grafana dashboards** and **Slack alerts** when thresholds are crossed.
+High-fidelity observability for production ML models: **Mirror Differential, Reflection Shift, High-Precision Accuracy, and Data Integrity**. Get **Obsidian-themed dashboards** and **High-Signal alerts** when reflections deviate from reality.
 
-A production-ready ML monitoring platform built with FastAPI, Evidently AI, Prometheus, and Grafana. Supports real-time model monitoring, drift detection, multi-model tracking, and comprehensive alerting.
+A premium ML monitoring platform built with FastAPI, Evidently AI, Prometheus, and Grafana. Fully repositioned for zero-bias, transparent, and production-grade observability.
 
 ## Table of Contents
 
@@ -33,41 +34,34 @@ A production-ready ML monitoring platform built with FastAPI, Evidently AI, Prom
 
 ---
 
-## ✨ What's New (v2.1)
+## ✨ What's New (v2.2) - The Darpan Rebirth
 
-- ✅ **Multi-Tenant SaaS Foundation (NEW)**: Structural data isolation via PostgreSQL Row-Level Security (RLS).
-- ✅ **Recursive PII Redaction (NEW)**: Automated scrubbing of PII/PHI (emails, phones, SSNs) before persistence.
-- ✅ **Tenant-Aware Caching**: Redis namespacing ensures zero cross-tenant leak in high-speed lookups.
-- ✅ **Professional App Shell** - SaaS-grade sidebar with persistent observability.
-- ✅ **Modular Dashboard** - Tabbed monitoring with specialized views.
-- ✅ **Settings Hub** - Interactive Webhook and API Key management.
-- ✅ **🔄 Cross-Modal Analytics**: First-of-its-kind correlation between Tabular drift and LLM quality.
-- ✅ **🛡️ Active Guardrails**: Real-time OOD and Safety checks to block suspicious inferences.
-- ✅ **⚡ Performance v2**: Redis Sorted Sets for $O(\log N)$ retrieval and high-concurrency support.
-- ✅ **🎨 Premium UI**: Animated glassmorphism dashboard with world-class aesthetics.
-- ✅ **🤖 Lifecycle Automation**: Automatic retraining triggers via GitHub Actions.
-- ✅ **Annotation Workflows** - Delayed ground truth support via Feedback Buffers.
-- ✅ **Safe Evaluation** - Secure AST-based metric queries (RE: v2.0 eval vulnerability).
-- ✅ **High-Performance Indexing** - Redis Sorted Sets for O(log N) drift history scaling.
-- ✅ **Feature Auto-Discovery** - Dynamic dataset schema detection.
-- ✅ **OTel Standardization** - Standardized OpenTelemetry context propagation.
+- 🪞 **Darpan (दर्पण) Identity**: Complete rebranding to the "Reflexive Observer" - emphasizing transparency and high fidelity.
+- 🎨 **Obsidian Design System**: Minimalist, premium glassmorphism UI with indigo-to-mint gradients and Syne typography.
+- 🔠 **Bilingual Branding**: Integrated Devanagari (दर्पण) and Latin scripts for a global tech aesthetic.
+- ✅ **Multi-Tenant SaaS Foundation**: Structural data isolation via PostgreSQL Row-Level Security (RLS).
+- ✅ **Recursive PII Redaction**: Automated scrubbing of PII/PHI (emails, phones, SSNs) before persistence.
+- ✅ **Tenant-Aware Caching**: Redis namespacing ensures zero cross-tenant leak.
+- ✅ **🔄 Cross-Modal Analytics**: Correlation between Tabular reflections and LLM quality.
+- ✅ **🛡️ Active Guardrails**: Real-time Safety reflections to block suspicious inferences.
+- ✅ **⚡ Performance v2**: Redis Sorted Sets for $O(\log N)$ retrieval of high-concurrency reflection history.
 
 ---
 
 ## ✨ Features
 
-### Core Monitoring
-- **Data Drift Detection** - Detect distribution shifts in input features
-- **Concept Drift Monitoring** - Track changes in the relationship between features and target
-- **Performance Metrics** - Real-time accuracy, precision, recall, F1 scores
-- **Data Quality Checks** - Missing values, type mismatches, anomalies
-- **Per-Feature Analysis** - Individual drift scores for each input feature
+### Core Observability (Mirror Reflection)
+- **Mirror Differential** - Detect distribution shifts (reflections) in input features
+- **Concept Reflection Monitoring** - Track changes in the relationship between features and target
+- **High-Fidelity Metrics** - Real-time accuracy, precision, recall, F1 scores
+- **Data Integrity Checks** - Missing values, type mismatches, anomalies
+- **Per-Feature Reflection** - Individual reflection scores for each input feature
 
-### Health & Recommendations
-- **Health Score (0-100)** - Composite metric with drift/accuracy/alert deductions
-- **Plain English Dashboard** - Non-technical view with simple status messages
-- **Automated Recommendations** - Action items ranked by priority and impact
-- **Prediction Distribution Shift** - KL divergence with friendly labels
+### Insights & Recommendations
+- **Mirror Integrity Score (0-100)** - Composite metric with reflection/accuracy/alert deductions
+- **Plain English Reflection** - Non-technical view with simple status messages
+- **Automated Mirror Tuning** - Action items ranked by priority and impact
+- **Reflexive Distribution Shift** - KL divergence with friendly labels
 
 ### LLM Monitoring (NEW)
 - **Cost Tracking** - Monitor and project LLM usage costs
@@ -76,22 +70,22 @@ A production-ready ML monitoring platform built with FastAPI, Evidently AI, Prom
 - **Provider Support** - OpenAI, Anthropic, Google, Azure OpenAI
 
 ### Onboarding
-- **3-Step Wizard** - Connect model → Upload reference → View dashboard
-- **Demo Mode** - Pre-loaded Iris classifier for quick evaluation
-- **Connection Test** - Verify SDK/API connectivity before proceeding
-- **Auto-detection** - Analyze CSV files for feature types
+- **3-Step Wizard** - Connect model → Upload mirror baseline → View reflections
+- **Demo Mode** - Pre-loaded Iris classifier for quick reflexive evaluation
+- **Connection Mirror** - Verify SDK/API connectivity before proceeding
+- **Auto-Mirroring** - Analyze CSV files for feature types and distributions
 
 ### Observability
 - **Prometheus Metrics** - Full observability with custom metrics
 - **Grafana Dashboards** - Pre-configured monitoring dashboards
 - **Alertmanager Integration** - Multi-channel alerts (Slack, Email, PagerDuty)
-- **JSON Reports** - Detailed drift and quality reports
+- **JSON Reports** - Detailed reflection and quality reports
 
 ### API & Security
 - **RESTful API** - FastAPI with OpenAPI documentation
-- **Python SDK** - `pip install drift-sdk` for seamless integration
+- **Python SDK** - `pip install darpan-sdk` for seamless integration
 - **Multi-Tenant Isolation** - Postgres RLS + Redis namespacing for secure SaaS scaling
-- **PII Protection** - Automatic recursive data scrubbing for predictions and logs
+- **Transparent Observation** - Automatic recursive data scrubbing for reflections and logs
 - **JWT Authentication** - Token-based authentication via Supabase or local providers
 - **API Key Management** - Programmatic access with scoped keys and tenant-specific limits
 - **Rate Limiting** - Protect against abuse with tenant-aware buckets
@@ -119,9 +113,9 @@ flowchart LR
       U[User / App]
     end
 
-    subgraph API[Model API FastAPI]
+    subgraph API[Darpan Mirror API]
       HEALTH[health]
-      PRED[/POST /predict/]
+      REFLECT[/POST /reflect/]
       FEEDBACK[/POST /feedback/]
       METRICS[/GET /metrics/]
       MODEL_INFO[/GET /model/info/]
@@ -130,15 +124,14 @@ flowchart LR
     end
 
     subgraph MON[Monitoring Job Evidently]
-      EVD[Evidently Reports]
-      FEATURE[Feature Drift]
+      EVD[Reflection Reports]
+      FEATURE[Mirror Differential]
       JSON[JSON Reports]
       PUSH[Prometheus Pushgateway]
       SLACK[Slack Webhook]
-      MLFLOW[MLflow Registry]
     end
 
-    subgraph OBS[Observability]
+    subgraph OBS[Observability Layer]
       PROM[Prometheus]
       AM[Alertmanager]
       GRAF[Grafana]
@@ -150,22 +143,21 @@ flowchart LR
     end
 
     U --> HEALTH
-    U --> PRED
+    U --> REFLECT
     U --> FEEDBACK
     U --> MODEL_INFO
     U --> AUTH
     U --> KEYS
-    PRED --> METRICS
+    REFLECT --> METRICS
     METRICS --> PROM
     EVD --> FEATURE
     EVD --> JSON
     EVD --> PUSH
-    EVD --> MLFLOW
     PUSH --> PROM
     PROM <--> GRAF
     PROM --> AM
     EVD --> SLACK
-    PRED --> POSTG
+    REFLECT --> POSTG
     POSTG <--> REDIS
 
 ```
@@ -183,7 +175,7 @@ flowchart LR
 
 ```bash
 git clone <repository-url>
-cd drift
+cd darpan
 ```
 
 ### 2. Configure Environment
@@ -221,38 +213,38 @@ docker compose -f docker-compose.prod.yml up -d
 
 ```bash
 # Make a prediction
-curl -X POST http://localhost:8000/predict \
+curl -X POST http://localhost:8000/reflect \
   -H 'Content-Type: application/json' \
   -d '{"sepal_length":5.1, "sepal_width":3.5, "petal_length":1.4, "petal_width":0.2}'
 
 # Submit ground truth for accuracy tracking
 curl -X POST http://localhost:8000/feedback \
   -H 'Content-Type: application/json' \
-  -d '{"prediction_id": "<prediction_id>", "actual": 0}'
+  -d '{"reflection_id": "<reflection_id>", "actual": 0}'
 
 # Check health (platform status)
 curl http://localhost:8000/health
 
-# Get health score for a model (0-100)
-curl http://localhost:8000/model/iris-classifier/health-score
+# Get integrity score for a model (0-100)
+curl http://localhost:8000/model/iris-classifier/integrity-score
 
-# Get recommendations
+# Get reflexive recommendations
 curl http://localhost:8000/model/iris-classifier/recommendations
 
 # Get all models health (simple view)
 curl http://localhost:8000/health/models
 
-# Log a prediction using SDK
-curl -X POST http://localhost:8000/predict/log \
+# Log a reflection using SDK
+curl -X POST http://localhost:8000/reflect/log \
   -H 'Content-Type: application/json' \
   -d '{"model_id":"test-model","features":{"x":1.0,"y":2.0},"prediction":1}'
 
-# Log an LLM request
-curl -X POST http://localhost:8000/llm/log \
+# Log a reflexive LLM prompt
+curl -X POST http://localhost:8000/llm/reflect \
   -H 'Content-Type: application/json' \
   -d '{"model_id":"gpt4-cs","provider":"openai","prompt":"hello","response":"hi","prompt_tokens":5,"completion_tokens":3,"latency_ms":450}'
 
-# Get LLM metrics
+# Get LLM reflexive metrics
 curl "http://localhost:8000/llm/gpt4-cs/metrics?window=24h"
 
 # Get onboarding status
@@ -286,7 +278,7 @@ curl http://localhost:8000/model/info
 │
 ├── model_api/                  # FastAPI backend service
 │   ├── app/
-│   │   ├── drift_api.py       # Drift detection endpoints (Celery)
+│   │   ├── reflection_api.py   # Reflection detection endpoints (Celery)
 │   │   ├── main.py            # Main application & endpoints
 │   │   ├── security.py        # JWT, API keys, authentication
 │   │   ├── security_config.py # Security configuration
@@ -343,7 +335,7 @@ curl http://localhost:8000/model/info
 ├── sdk/                        # Python SDK package
 │   ├── drift_sdk/             # Main package
 │   │   ├── __init__.py
-│   │   ├── client.py          # DriftClient
+│   │   ├── client.py          # DarpanMirror
 │   │   ├── decorators.py      # @monitor decorator
 │   │   ├── utils.py           # Feature serialization
 │   │   └── integrations/      # Framework wrappers
@@ -460,7 +452,7 @@ REDIS_URL=redis://redis:6379
 
 **Location**: [`monitoring/`](monitoring/)
 
-The monitoring job uses Evidently AI to compute drift metrics and push them to Prometheus.
+The monitoring job uses Evidently AI to compute reflection metrics and push them to Prometheus.
 
 ### Premium Design System
 The v2.2 release introduces a specialized "Wow Factor" design system:
@@ -478,14 +470,14 @@ The v2.2 release introduces a specialized "Wow Factor" design system:
 - **Concept Drift** - Target distribution changes
 - **Performance Metrics** - Accuracy, precision, recall, F1
 - **Data Quality** - Missing values, conflicts
-- **Per-Feature Drift** - Individual feature analysis
+- **Per-Feature Reflection** - Individual feature analysis
 - **MLflow Integration** - Optional model registry
 - **Multiple Alert Channels** - Slack, Email, webhooks
 
 #### Configuration
 ```bash
 MONITOR_LOOP_SECS=300          # Check every 5 minutes
-DRIFT_THRESHOLD=0.3            # Alert threshold
+REFLECTION_THRESHOLD=0.3            # Alert threshold
 ACCURACY_THRESHOLD=0.7         # Minimum accuracy
 PROM_PUSHGATEWAY_URL=http://pushgateway:9091
 REFERENCE_DATA=/data/reference.csv
@@ -502,7 +494,7 @@ A modern React dashboard for visualizing model performance and configuring alert
 
 #### Key Components
 - [`frontend/src/components/MetricCard.tsx`](frontend/src/components/MetricCard.tsx) - Display metrics with thresholds
-- [`frontend/src/components/DriftChart.tsx`](frontend/src/components/DriftChart.tsx) - Drift visualization
+- [`frontend/src/components/ReflectionChart.tsx`](frontend/src/components/ReflectionChart.tsx) - Reflection visualization
 - [`frontend/src/components/Navbar.tsx`](frontend/src/components/Navbar.tsx) - Navigation
 - [`frontend/src/components/ThemeProvider.tsx`](frontend/src/components/ThemeProvider.tsx) - Dark/light mode
 - [`frontend/src/components/NotificationCenter.tsx`](frontend/src/components/NotificationCenter.tsx) - Alerts UI
@@ -578,65 +570,63 @@ The database is initialized automatically using [`postgres/init/01-init.sql`](po
 | `/health/live` | GET | Liveness probe |
 | `/health/models` | GET | All models health (simple) |
 | `/model/info` | GET | Model metadata and version |
-| `/model/predict` | POST | Make a prediction |
-| `/model/{model_id}/health-score` | GET | Health score (0-100) |
-| `/model/{model_id}/health-simple` | GET | Simple health (plain English) |
+| `/reflect` | POST | Log a model reflection |
+| `/model/{model_id}/integrity-score` | GET | Integrity score (0-100) |
+| `/model/{model_id}/integrity-simple` | GET | Simple integrity (plain English) |
 | `/model/{model_id}/recommendations` | GET | AI recommendations |
-| `/model/{model_id}/reference` | POST | Upload reference data |
-| `/predict/log` | POST | Log prediction (SDK) |
-| `/predict/log/batch` | POST | Log batch predictions (SDK) |
-| `/llm/log` | POST | Log LLM request |
+| `/model/{model_id}/baseline` | POST | Upload baseline data |
+| `/reflect/log` | POST | Log reflection (SDK) |
+| `/reflect/log/batch` | POST | Log batch reflections (SDK) |
+| `/llm/reflect` | POST | Log LLM reflexive prompt |
 | `/llm/{model_id}/metrics` | GET | LLM metrics (cost, latency) |
 | `/llm/models` | GET | List LLM models |
 | `/onboarding/status` | GET | Onboarding progress |
 | `/metrics/plain` | GET | Metrics with plain English labels |
 | `/metrics` | GET | Prometheus metrics |
-| `/metrics/prediction-distribution` | GET | Distribution comparison |
-| `/metrics/feature-attribution` | GET | Feature drift scores |
-| `/metrics/unstable-features` | GET | Unstable features |
-| `/api/v1/drift/detect` | POST | Trigger drift detection |
-| `/api/v1/drift/status/{task_id}` | GET | Drift task status |
-| `/api/v1/drift/latest/{model_name}` | GET | Latest drift result |
-| `/api/v1/drift/batch` | POST | Batch drift detection |
-| `/api/v1/drift/history/{model_name}` | GET | Drift history |
+| `/metrics/reflection-distribution` | GET | Distribution comparison |
+| `/metrics/feature-differential` | GET | Feature reflection scores |
+| `/metrics/unstable-reflections` | GET | Unstable reflections |
+| `/api/v1/darpan/detect` | POST | Trigger reflection detection |
+| `/api/v1/darpan/status/{task_id}` | GET | Detection task status |
+| `/api/v1/darpan/latest/{model_name}` | GET | Latest reflection result |
+| `/api/v1/darpan/history/{model_name}` | GET | Reflection history |
 | `/feedback` | POST | Submit ground truth |
 | `/auth/login` | POST | User login (JWT) |
-| `/auth/register` | POST | User registration |
 | `/auth/refresh` | POST | Refresh token |
 | `/keys` | GET | List API keys |
 | `/keys` | POST | Create API key |
 | `/keys/{key_id}` | DELETE | Revoke API key |
-| `/predictions` | GET | List predictions |
-| `/predictions/{id}` | GET | Get prediction details |
+| `/reflections` | GET | List reflections |
+| `/reflections/{id}` | GET | Get reflection details |
 
 ---
 
 ## 📊 Metrics Reference
 
-### From Model API (`/metrics`)
+### From Darpan API (`/metrics`)
 
 | Metric | Type | Description |
 |--------|------|-------------|
-| `model_requests_total` | Counter | Total prediction requests |
-| `model_request_latency_seconds` | Histogram | Request latency |
-| `model_prediction_class_count` | Counter | Per-class prediction count |
-| `model_request_size_bytes` | Histogram | Request payload size |
-| `model_version` | Gauge | Model version indicator |
-| `model_cache_hits_total` | Counter | Cache hit count |
-| `model_cache_misses_total` | Counter | Cache miss count |
+| `darpan_requests_total` | Counter | Total reflection requests |
+| `darpan_request_latency_seconds` | Histogram | Request latency |
+| `darpan_reflection_class_count` | Counter | Per-class reflection count |
+| `darpan_request_size_bytes` | Histogram | Request payload size |
+| `darpan_version` | Gauge | Platform version indicator |
+| `darpan_cache_hits_total` | Counter | Cache hit count |
+| `darpan_cache_misses_total` | Counter | Cache miss count |
 
-### From Evidently → Pushgateway
+### From Reflection Service → Pushgateway
 
 | Metric | Type | Description |
 |--------|------|-------------|
-| `model_data_drift` | Gauge | Overall data drift score (0-1) |
-| `model_prediction_drift` | Gauge | Prediction distribution drift |
-| `model_accuracy` | Gauge | Rolling accuracy |
-| `model_precision` | Gauge | Precision score |
-| `model_recall` | Gauge | Recall score |
-| `model_f1` | Gauge | F1 score |
-| `model_missing_values_ratio` | Gauge | Missing values share |
-| `model_feature_drift` | Gauge | Per-feature drift score |
+| `darpan_data_drift` | Gauge | Overall mirror differential (0-1) |
+| `darpan_prediction_drift` | Gauge | Prediction reflection drift |
+| `darpan_accuracy` | Gauge | Rolling accuracy |
+| `darpan_precision` | Gauge | Precision score |
+| `darpan_recall` | Gauge | Recall score |
+| `darpan_f1` | Gauge | F1 score |
+| `darpan_missing_values_ratio` | Gauge | Missing values share |
+| `darpan_feature_drift` | Gauge | Per-feature reflection score |
 
 ---
 
@@ -644,16 +634,16 @@ The database is initialized automatically using [`postgres/init/01-init.sql`](po
 
 | Alert | Expression | Severity | Description |
 |-------|------------|----------|-------------|
-| HighDataDrift | `model_data_drift > 0.3` | warning | Data drift detected |
-| CriticalDataDrift | `model_data_drift > 0.6` | critical | Critical data drift |
-| HighPredictionDrift | `model_prediction_drift > 0.3` | warning | Prediction drift |
-| LowModelAccuracy | `model_accuracy < 0.7` | critical | Accuracy below threshold |
-| DegradedAccuracy | `model_accuracy < 0.85` | warning | Accuracy degraded |
-| LowModelPrecision | `model_precision < 0.6` | warning | Precision low |
-| LowModelRecall | `model_recall < 0.6` | warning | Recall low |
-| LowModelF1 | `model_f1 < 0.6` | warning | F1 score low |
-| HighMissingValues | `model_missing_values_ratio > 0.05` | warning | Missing data |
-| HighFeatureDrift | `model_feature_drift > 0.5` | warning | Feature drift |
+| HighReflectionDifferential | `darpan_data_drift > 0.3` | warning | Mirror differential detected |
+| CriticalReflectionDifferential | `darpan_data_drift > 0.6` | critical | Critical differential |
+| HighPredictionReflection | `darpan_prediction_drift > 0.3` | warning | Prediction reflection shift |
+| LowModelAccuracy | `darpan_accuracy < 0.7` | critical | Accuracy below threshold |
+| DegradedAccuracy | `darpan_accuracy < 0.85` | warning | Accuracy degraded |
+| LowModelPrecision | `darpan_precision < 0.6` | warning | Precision low |
+| LowModelRecall | `darpan_recall < 0.6` | warning | Recall low |
+| LowModelF1 | `darpan_f1 < 0.6` | warning | F1 score low |
+| HighMissingValues | `darpan_missing_values_ratio > 0.05` | warning | Missing data |
+| HighFeatureReflection | `darpan_feature_drift > 0.5` | warning | Feature reflection shift |
 | HighLatencyP50 | `p50 > 0.5s` | warning | High latency |
 | HighLatencyP99 | `p99 > 1s` | warning | Very high latency |
 
@@ -897,7 +887,7 @@ MIT License - see LICENSE file for details.
 
 ## 🙏 Acknowledgments
 
-- [Evidently AI](https://evidentlyai.com) - Drift detection
+- [Evidently AI](https://evidentlyai.com) - Mirror Differential analysis
 - [Prometheus](https://prometheus.io) - Metrics
 - [Grafana](https://grafana.com) - Visualization
 - [FastAPI](https://fastapi.tiangolo.com) - API framework

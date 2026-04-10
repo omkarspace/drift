@@ -611,6 +611,26 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class SignupRequest(BaseModel):
+    """Signup request"""
+    username: str
+    password: str
+    email: Optional[str] = None
+    full_name: Optional[str] = None
+    tenant_id: Optional[str] = None
+
+
+class ForgotPasswordRequest(BaseModel):
+    """Forgot password request"""
+    email: str
+
+
+class ResetPasswordRequest(BaseModel):
+    """Reset password request"""
+    token: str
+    new_password: str
+
+
 class TokenResponse(BaseModel):
     """Token response"""
     access_token: str
@@ -669,10 +689,80 @@ def authenticate_user(username: str, password: str) -> Optional[UserInDB]:
     """
     user_data = _get_user_from_db(username)
     
-    if user_data and verify_password(password, user_data["hashed_password"]):
+    if user_data and not user_data.get("disabled") and verify_password(password, user_data["hashed_password"]):
         return UserInDB(**user_data)
     
     return None
+
+
+def soft_delete_account(username: str) -> bool:
+    """Soft delete a user account by marking is_active=False and setting deleted_at."""
+    conn = _get_db_connection()
+    if not conn:
+        return False
+    
+    try:
+        cursor = conn.cursor()
+        cursor.execute("""
+            UPDATE users 
+            SET is_active = FALSE, deleted_at = CURRENT_TIMESTAMP 
+            WHERE username = %s
+        """, (username,))
+        success = cursor.rowcount > 0
+        conn.commit()
+        cursor.close()
+        conn.close()
+        return success
+    except Exception as e:
+        logger.error("soft_delete_account_failed: %s", e)
+        if conn:
+            conn.close()
+        return False
+
+
+def register_user(req: SignupRequest) -> Optional[User]:
+    """Register a new user in PostgreSQL."""
+    conn = _get_db_connection()
+    if not conn:
+        raise HTTPException(status_code=503, detail="Database is unavailable. Cannot register user.")
+
+    # Check if user exists
+    if _get_user_from_db(req.username):
+        raise HTTPException(status_code=400, detail="Username already registered")
+
+    try:
+        cursor = conn.cursor()
+        # Default tenant ID if none provided
+        tenant_id = req.tenant_id or "00000000-0000-0000-0000-000000000000"
+        hashed_pw = get_password_hash(req.password)
+        
+        cursor.execute("""
+            INSERT INTO users (username, email, hashed_password, full_name, tenant_id, is_active, is_admin)
+            VALUES (%s, %s, %s, %s, %s, TRUE, FALSE)
+            RETURNING username, email, full_name, tenant_id
+        """, (req.username, req.email, hashed_pw, req.full_name, tenant_id))
+        
+        row = cursor.fetchone()
+        conn.commit()
+        cursor.close()
+        conn.close()
+
+        if row:
+            uname, email, full_name, t_id = row
+            return User(
+                username=uname,
+                tenant_id=str(t_id),
+                email=email,
+                full_name=full_name,
+                disabled=False,
+                scopes=["predict", "metrics", "feedback"]
+            )
+        return None
+    except Exception as e:
+        logger.error("user_registration_failed: %s", e)
+        if conn:
+            conn.close()
+        raise HTTPException(status_code=500, detail="Failed to register user")
 
 
 def get_user_by_username(username: str) -> Optional[User]:
@@ -689,6 +779,71 @@ def get_user_by_username(username: str) -> Optional[User]:
             scopes=user_data["scopes"],
         )
     return None
+
+def process_forgot_password(email: str) -> bool:
+    """Generate a password reset token and simulate emailing it."""
+    conn = _get_db_connection()
+    if not conn: return False
+    
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT username FROM users WHERE email = %s", (email,))
+        row = cursor.fetchone()
+        cursor.close()
+        conn.close()
+        
+        if row:
+            # We found a user. We should generate a reset token and "email" it
+            username = row[0]
+            # Use a short expiration for the reset JWT token (e.g. 15 minutes)
+            expire = datetime.utcnow() + timedelta(minutes=15)
+            payload = {
+                "sub": username,
+                "exp": expire,
+                "token_type": "reset",
+                "iss": JWT_ISSUER,
+                "aud": JWT_AUDIENCE,
+            }
+            # Encode reset token
+            reset_token = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+            
+            # NOTE: In a real environment, you would send via SMTP here. 
+            # For demonstration, we simply log it to the console.
+            logger.info(f"PASSWORD RESET REQUESTED FOR [{email}]. TOKEN: {reset_token}")
+            print(f"\\n--- PASSWORD RESET LINK (LOCAL DEV) ---\\nhttp://localhost:3000/reset-password?token={reset_token}\\n")
+            return True
+        return False
+    except Exception as e:
+        logger.error("process_forgot_password_failed: %s", e)
+        if conn: conn.close()
+        return False
+
+def complete_password_reset(token: str, new_password: str) -> bool:
+    """Validate a reset token and update the user's password."""
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM], audience=JWT_AUDIENCE, issuer=JWT_ISSUER)
+        if payload.get("token_type") != "reset":
+            return False
+            
+        username = payload.get("sub")
+        if not username: return False
+        
+        hashed_pw = get_password_hash(new_password)
+        conn = _get_db_connection()
+        if not conn: return False
+        
+        cursor = conn.cursor()
+        cursor.execute("UPDATE users SET hashed_password = %s WHERE username = %s", (hashed_pw, username))
+        updated = cursor.rowcount > 0
+        conn.commit()
+        cursor.close()
+        conn.close()
+        return updated
+    except JWTError:
+        return False
+    except Exception as e:
+        logger.error("complete_password_reset_failed: %s", e)
+        return False
 
 
 def create_token_response(user: User) -> TokenResponse:

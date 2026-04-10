@@ -1,8 +1,8 @@
 """
-Celery Tasks for Background Drift Detection
-============================================
+Celery Tasks for Background Reflection Detection (Darpan दर्पण)
+============================================================
 
-This module provides asynchronous drift detection tasks that run
+This module provides asynchronous reflection detection tasks that run
 in the background to avoid blocking the FastAPI event loop.
 
 Usage:
@@ -10,14 +10,14 @@ Usage:
     celery -A monitoring.celery_tasks worker --loglevel=info
     
     # Run a task:
-    from monitoring.celery_tasks import run_drift_detection
-    result = run_drift_detection.delay(model_name, production_data_path, reference_data_path)
+    from monitoring.celery_tasks import run_reflection_detection
+    result = run_reflection_detection.delay(model_name, production_data_path, reference_data_path)
 
 Architecture:
     - Celery worker processes heavy computations
     - Results stored in Redis with TTL
     - FastAPI polls for results via task ID
-    - Alerts triggered on drift detection
+    - Alerts triggered on reflection detection
 """
 
 import os
@@ -40,7 +40,7 @@ CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "redis://localhost:6379/
 CELERY_RESULT_BACKEND = os.environ.get("CELERY_RESULT_BACKEND", "redis://localhost:6379/1")
 
 app = Celery(
-    "drift_detection",
+    "reflection_detection",
     broker=CELERY_BROKER_URL,
     backend=CELERY_RESULT_BACKEND,
     include=["monitoring.celery_tasks"]
@@ -72,21 +72,21 @@ app.conf.update(
 
 
 @dataclass
-class DriftDetectionResult:
-    """Result of drift detection task"""
+class ReflectionDetectionResult:
+    """Result of reflection detection task"""
     task_id: str
     model_name: str
     timestamp: str
-    overall_drift_detected: bool
-    drift_score: float
+    overall_reflection_detected: bool
+    mirror_score: float
     feature_results: List[Dict[str, Any]]
     recommendations: List[str]
     processing_time_seconds: float
     status: str  # "completed", "failed", "pending"
 
 
-@app.task(bind=True, name="drift_detection.run")
-def run_drift_detection(
+@app.task(bind=True, name="reflection_detection.run")
+def run_reflection_detection(
     self,
     model_name: str,
     production_data_path: str,
@@ -94,13 +94,13 @@ def run_drift_detection(
     config: Optional[Dict[str, Any]] = None
 ) -> Dict[str, Any]:
     """
-    Run drift detection in background.
+    Run reflection detection in background.
     
     This task:
     1. Loads production and reference data
-    2. Runs multiple drift detection algorithms
+    2. Runs multiple reflection detection algorithms
     3. Stores results in Redis
-    4. Triggers alerts if drift detected
+    4. Triggers alerts if reflection detected
     
     Args:
         model_name: Name of the model to check
@@ -109,7 +109,7 @@ def run_drift_detection(
         config: Optional configuration overrides
         
     Returns:
-        DriftDetectionResult as dict
+        ReflectionDetectionResult as dict
     """
     start_time = datetime.now()
     task_id = self.request.id
@@ -118,9 +118,8 @@ def run_drift_detection(
     
     try:
         # Import here to avoid blocking at startup
-        from monitoring.drift_detector import (
-            detect_dataset_drift,
-            DriftDetectorConfig,
+        from monitoring.reflection_detector import (
+            MultiTestReflectionDetector,
             FeatureType
         )
         
@@ -131,38 +130,35 @@ def run_drift_detection(
         logger.info(f"Loading reference data from {reference_data_path}")
         reference_df = _load_data(reference_data_path)
         
-        # Configure drift detection
-        drift_config = config or {}
-        detector_config = DriftDetectorConfig(
-            detection_threshold=drift_config.get("threshold", 0.3),
-            confidence_level=drift_config.get("confidence", 0.95),
-            feature_types=drift_config.get("feature_types", {}),
-            stat_tests=drift_config.get("stat_tests", ["ks", "wasserstein", "js"])
+        # Configure reflection detection
+        reflection_config = config or {}
+        detector = MultiTestReflectionDetector(
+            numeric_threshold=reflection_config.get("threshold", 0.05),
+            reflection_percentage_threshold=reflection_config.get("reflection_percentage_threshold", 30.0)
         )
         
-        # Run drift detection
-        logger.info("Running drift detection algorithms...")
-        drift_result = detect_dataset_drift(
-            production_df=production_df,
-            reference_df=reference_df,
-            config=detector_config
+        # Run reflection detection
+        logger.info("Running reflection detection algorithms...")
+        reflection_result = detector.analyze_dataset(
+            current_df=production_df,
+            reference_df=reference_df
         )
         
         # Generate recommendations
-        recommendations = _generate_recommendations(drift_result)
+        recommendations = _generate_recommendations(reflection_result)
         
         # Calculate processing time
         processing_time = (datetime.now() - start_time).total_seconds()
         
         # Create result
         now = datetime.now()
-        result = DriftDetectionResult(
+        result = ReflectionDetectionResult(
             task_id=task_id,
             model_name=model_name,
             timestamp=now.isoformat(),
-            overall_drift_detected=drift_result.drift_detected,
-            drift_score=drift_result.overall_score,
-            feature_results=[f.to_dict() for f in drift_result.feature_results],
+            overall_reflection_detected=reflection_result.dataset_level_reflected,
+            mirror_score=reflection_result.dataset_reflection_score,
+            feature_results=[f.to_dict() for f in reflection_result.feature_results],
             recommendations=recommendations,
             processing_time_seconds=processing_time,
             status="completed"
@@ -171,29 +167,29 @@ def run_drift_detection(
         # Store result in Redis for API polling and history indexing
         _store_result(task_id, result, score=now.timestamp())
         
-        # Trigger alerts if drift detected
-        if result.overall_drift_detected:
+        # Trigger alerts if reflection detected
+        if result.overall_reflection_detected:
             _trigger_alerts(result)
         
         logger.info(
-            f"Drift detection completed for {model_name}: "
-            f"drift_detected={result.overall_drift_detected}, "
-            f"score={result.drift_score:.3f}"
+            f"Reflection detection completed for {model_name}: "
+            f"reflection_detected={result.overall_reflection_detected}, "
+            f"score={result.mirror_score:.3f}"
         )
         
         return asdict(result)
         
     except Exception as e:
-        logger.error(f"Drift detection failed: {e}", exc_info=True)
+        logger.error(f"Reflection detection failed: {e}", exc_info=True)
         
         # Store error result
         now = datetime.now()
-        error_result = DriftDetectionResult(
+        error_result = ReflectionDetectionResult(
             task_id=task_id,
             model_name=model_name,
             timestamp=now.isoformat(),
-            overall_drift_detected=False,
-            drift_score=0.0,
+            overall_reflection_detected=False,
+            mirror_score=0.0,
             feature_results=[],
             recommendations=[f"Error: {str(e)}"],
             processing_time_seconds=(now - start_time).total_seconds(),
@@ -205,8 +201,8 @@ def run_drift_detection(
         return asdict(error_result)
 
 
-@app.task(name="drift_detection.batch")
-def run_batch_drift_detection(
+@app.task(name="reflection_detection.batch")
+def run_batch_reflection_detection(
     models: List[Dict[str, Any]],
     schedule: Optional[str] = "hourly"
 ) -> List[Dict[str, Any]]:
@@ -223,7 +219,7 @@ def run_batch_drift_detection(
     results = []
     
     for model_config in models:
-        task = run_drift_detection.delay(
+        task = run_reflection_detection.delay(
             model_name=model_config["name"],
             production_data_path=model_config["production_path"],
             reference_data_path=model_config["reference_path"],
@@ -255,7 +251,7 @@ def _load_data(path: str) -> pd.DataFrame:
         raise ValueError(f"Unsupported data format: {path}")
 
 
-def _store_result(task_id: str, result: DriftDetectionResult, score: float = None):
+def _store_result(task_id: str, result: ReflectionDetectionResult, score: float = None):
     """Store result in Redis and index in model history"""
     import redis
     
@@ -263,7 +259,7 @@ def _store_result(task_id: str, result: DriftDetectionResult, score: float = Non
         redis_client = redis.Redis.from_url(CELERY_RESULT_BACKEND)
         
         # 1. Store the full result with TTL
-        key = f"drift:result:{task_id}"
+        key = f"darpan:result:{task_id}"
         redis_client.setex(
             key,
             3600 * 24,  # Increase TTL to 24 hours for better history visibility
@@ -278,7 +274,7 @@ def _store_result(task_id: str, result: DriftDetectionResult, score: float = Non
             except Exception:
                 score = datetime.now().timestamp()
                 
-        index_key = f"drift:history:{result.model_name}"
+        index_key = f"darpan:history:{result.model_name}"
         redis_client.zadd(index_key, {task_id: score})
         
         # Cap the history at 100 entries per model to prevent memory issues
@@ -288,45 +284,45 @@ def _store_result(task_id: str, result: DriftDetectionResult, score: float = Non
         logger.warning(f"Failed to store result in Redis: {e}")
 
 
-def _trigger_alerts(result: DriftDetectionResult):
-    """Trigger alerts when drift is detected"""
+def _trigger_alerts(result: ReflectionDetectionResult):
+    """Trigger alerts when reflection shift is detected"""
     # Import alert system
     try:
         from monitoring.alerts import send_alert
         
         alert_message = (
-            f"⚠️ DRIFT DETECTED: Model '{result.model_name}'\n"
-            f"Drift Score: {result.drift_score:.3f}\n"
-            f"Features Affected: {len([f for f in result.feature_results if f.get('drifted')])}\n"
+            f"⚠️ REFLECTION SHIFT DETECTED: Model '{result.model_name}'\n"
+            f"Reflection Score: {result.reflection_score:.3f}\n"
+            f"Features Affected: {len([f for f in result.feature_results if f.get('reflected')])}\n"
             f"Recommendations:\n" + "\n".join(f"  - {r}" for r in result.recommendations)
         )
         
         send_alert(
-            title=f"Drift Alert: {result.model_name}",
+            title=f"Reflection Alert: {result.model_name}",
             message=alert_message,
-            severity="warning" if result.drift_score < 0.6 else "critical"
+            severity="warning" if result.reflection_score < 0.6 else "critical"
         )
     except Exception as e:
         logger.error(f"Failed to trigger alert: {e}")
 
 
-def _generate_recommendations(drift_result) -> List[str]:
-    """Generate actionable recommendations based on drift results"""
+def _generate_recommendations(reflection_result) -> List[str]:
+    """Generate actionable recommendations based on reflection results"""
     recommendations = []
     
-    if drift_result.overall_score > 0.7:
-        recommendations.append("URGENT: Consider immediate model retraining")
-    elif drift_result.overall_score > 0.5:
-        recommendations.append("Schedule model retraining within 1 week")
-    elif drift_result.overall_score > 0.3:
-        recommendations.append("Monitor closely, plan retraining soon")
+    if reflection_result.dataset_reflection_score > 70:
+        recommendations.append("URGENT: Consider immediate model re-calibration")
+    elif reflection_result.dataset_reflection_score > 50:
+        recommendations.append("Schedule model review within 1 week")
+    elif reflection_result.dataset_reflection_score > 30:
+        recommendations.append("Monitor closely, plan re-calibration soon")
     else:
-        recommendations.append("No action required - model performing normally")
+        recommendations.append("No action required - mirror is clear")
     
     # Check for specific feature issues
-    drifted_features = [f for f in drift_result.feature_results if f.drifted]
-    if drifted_features:
-        features = ", ".join([f.feature_name for f in drifted_features[:5]])
+    reflected_features = [f for f in reflection_result.feature_results if f.reflected]
+    if reflected_features:
+        features = ", ".join([f.feature_name for f in reflected_features[:5]])
         recommendations.append(f"Investigate features: {features}")
     
     return recommendations
@@ -337,12 +333,12 @@ def _generate_recommendations(drift_result) -> List[str]:
 # ========================
 
 def get_task_status(task_id: str) -> Optional[Dict[str, Any]]:
-    """Get status of a drift detection task"""
+    """Get status of a reflection detection task"""
     import redis
     
     try:
         redis_client = redis.Redis.from_url(CELERY_RESULT_BACKEND)
-        key = f"drift:result:{task_id}"
+        key = f"darpan:result:{task_id}"
         result = redis_client.get(key)
         if result:
             return json.loads(result)
@@ -353,21 +349,75 @@ def get_task_status(task_id: str) -> Optional[Dict[str, Any]]:
 
 
 # ========================
+# GDPR / Compliance Tasks
+# ========================
+
+@app.task(name="compliance.prune_deleted_accounts")
+def prune_deleted_accounts():
+    """
+    Permanently delete accounts that have been soft-deleted for more than 30 days.
+    (GDPR Right to Be Forgotten fulfillment)
+    """
+    database_url = os.environ.get("DATABASE_URL")
+    if not database_url:
+        logger.error("DATABASE_URL not set - cannot prune accounts")
+        return "DATABASE_URL_MISSING"
+
+    import psycopg2
+    conn = None
+    try:
+        conn = psycopg2.connect(database_url)
+        cur = conn.cursor()
+        
+        # Execute deletion of accounts soft-deleted > 30 days ago
+        cur.execute("""
+            DELETE FROM users 
+            WHERE is_active = FALSE 
+            AND deleted_at < NOW() - INTERVAL '30 days'
+        """)
+        
+        deleted_count = cur.rowcount
+        conn.commit()
+        cur.close()
+        
+        if deleted_count > 0:
+            logger.info(f"Compliance: Permanently pruned {deleted_count} accounts from database.")
+        else:
+            logger.info("Compliance check: No accounts found for pruning.")
+            
+        return f"PRUNED_{deleted_count}"
+        
+    except Exception as e:
+        logger.error(f"Compliance pruning failed: {e}")
+        return f"ERROR: {str(e)}"
+    finally:
+        if conn:
+            conn.close()
+
+
+# ========================
 # Celery Beat Schedule
 # ========================
 
 app.conf.beat_schedule = {
-    # Run drift detection every hour for all monitored models
-    "hourly-drift-check": {
-        "task": "drift_detection.batch",
+    # Run reflection detection every hour for all monitored models
+    "hourly-reflection-check": {
+        "task": "reflection_detection.batch",
         "schedule": 3600.0,  # 1 hour
         "args": ([], "hourly")
     },
     
     # Run daily deep analysis
-    "daily-drift-analysis": {
-        "task": "drift_detection.batch",
+    "daily-reflection-analysis": {
+        "task": "reflection_detection.batch",
         "schedule": 86400.0,  # 24 hours
         "args": ([], "daily")
+    },
+
+    # GDPR Compliance: Prune soft-deleted accounts every 24 hours
+    "daily-compliance-pruning": {
+        "task": "compliance.prune_deleted_accounts",
+        "schedule": 86400.0,  # 24 hours
+        "args": ()
     },
 }

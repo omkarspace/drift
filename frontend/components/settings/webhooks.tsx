@@ -21,7 +21,7 @@ export function WebhooksSettings() {
       id: "1",
       url: "https://api.slack.com/webhooks/T012345/B012345/...",
       status: "active",
-      events: ["Drift Detected", "System Critical"],
+      events: ["Mirror Differential Detected", "System Critical"],
       created_at: "2024-03-20T10:00:00Z"
     }
   ])
@@ -31,7 +31,7 @@ export function WebhooksSettings() {
       <EmptyState
         icon={Globe}
         title="No Webhooks"
-        description="Notify external services like Slack, PagerDuty, or your own internal APIs when model drift is detected."
+        description="Notify external services like Slack, PagerDuty, or your own internal APIs when mirror deviation is detected."
         action={{ label: "Add Webhook", onClick: () => toast.info("Add Webhook flow") }}
         accentColor="oklch(0.65 0.2 160)"
       />

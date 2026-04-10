@@ -1,8 +1,7 @@
-#!/usr/bin/env python3
 """
-API Test Script for Drift
+API Test Script for Darpan
 
-This script tests the model API endpoints and checks monitoring status.
+This script tests the Mirror API endpoints and checks reflection status.
 """
 
 import os
@@ -47,10 +46,10 @@ def test_health_endpoints():
     print(f"  Response: {json.dumps(resp.json(), indent=2)}")
 
 
-def test_prediction_endpoint():
-    """Test prediction endpoint with sample data"""
+def test_reflection_endpoint():
+    """Test reflection (prediction) endpoint with sample data"""
     print("\n" + "="*50)
-    print("Testing Prediction Endpoint")
+    print("Testing Reflection Endpoint")
     print("="*50)
     
     # Test with sample data (Iris setosa)
@@ -61,16 +60,16 @@ def test_prediction_endpoint():
         "petal_width": 0.2
     }
     
-    print(f"\n[POST] /predict")
+    print(f"\n[POST] /reflect")
     print(f"  Payload: {json.dumps(sample)}")
     
-    resp = requests.post(f"{API_BASE}/predict", json=sample)
+    resp = requests.post(f"{API_BASE}/reflect", json=sample)
     print(f"  Status: {resp.status_code}")
     
     result = resp.json()
     print(f"  Response: {json.dumps(result, indent=2)}")
     
-    if "prediction_id" in result:
+    if "reflection_id" in result:
         # Test with another sample
         sample2 = {
             "sepal_length": 6.2,
@@ -78,13 +77,13 @@ def test_prediction_endpoint():
             "petal_length": 4.3,
             "petal_width": 1.3
         }
-        resp2 = requests.post(f"{API_BASE}/predict", json=sample2)
+        resp2 = requests.post(f"{API_BASE}/reflect", json=sample2)
         result2 = resp2.json()
         
-        # Test feedback endpoint
+        # Test feedback (refinement) endpoint
         print("\n[POST] /feedback")
         feedback = {
-            "prediction_id": result["prediction_id"],
+            "reflection_id": result["reflection_id"],
             "actual": 0  # Setosa
         }
         print(f"  Payload: {json.dumps(feedback)}")
@@ -93,7 +92,7 @@ def test_prediction_endpoint():
         print(f"  Status: {resp.status_code}")
         print(f"  Response: {resp.json()}")
         
-    return result.get("prediction_id")
+    return result.get("reflection_id")
 
 
 def test_metrics_endpoint():
@@ -110,9 +109,9 @@ def test_metrics_endpoint():
     
     # Parse and display some key metrics
     metrics_text = resp.text
-    print("\n  Key metrics found:")
+    print("\n  Mirror metrics found:")
     for line in metrics_text.split('\n'):
-        if line.startswith('model_') and not line.startswith('#'):
+        if line.startswith('darpan_') and not line.startswith('#'):
             print(f"    {line.split(' ')[0]}")
 
 
@@ -123,13 +122,13 @@ def check_prometheus_metrics():
     print("="*50)
     
     queries = [
-        ("model_requests_total", "Total requests"),
-        ("model_accuracy", "Current accuracy"),
-        ("model_data_drift", "Data drift"),
-        ("model_prediction_drift", "Prediction drift"),
-        ("model_precision", "Precision"),
-        ("model_recall", "Recall"),
-        ("model_f1", "F1 Score"),
+        ("darpan_reflect_total", "Total requests"),
+        ("darpan_accuracy", "Current accuracy"),
+        ("darpan_mirror_differential", "Mirror differential"),
+        ("darpan_prediction_reflection", "Prediction reflection"),
+        ("darpan_precision", "Precision"),
+        ("darpan_recall", "Recall"),
+        ("darpan_f1_score", "F1 Score"),
     ]
     
     for query, desc in queries:
@@ -165,14 +164,14 @@ def check_alertmanager():
 
 def main():
     print("="*50)
-    print("Drift - API Test Suite")
+    print("Darpan - Mirror API Test Suite")
     print("="*50)
     print(f"\nAPI Base: {API_BASE}")
     print(f"Prometheus: {PROMETHEUS_URL}")
     
     # Run tests
     test_health_endpoints()
-    test_prediction_endpoint()
+    test_reflection_endpoint()
     test_metrics_endpoint()
     check_prometheus_metrics()
     check_alertmanager()

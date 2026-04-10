@@ -1,9 +1,8 @@
-#!/usr/bin/env python3
 """
-Sample Data Generator for Drift
+Sample Data Generator for Darpan
 
-This script generates realistic sample prediction data for demonstration purposes.
-It creates both reference data (training data) and prediction logs with some drift.
+This script generates realistic sample reflection data for demonstration purposes.
+It creates both reference data (training data) and reflection logs with some deviation.
 """
 
 import os
@@ -33,7 +32,7 @@ def generate_iris_reference_data(n_samples: int = 150, output_path: str = None) 
     for i in range(n_samples):
         row = {
             'timestamp': int((datetime.now() - timedelta(days=30)).timestamp()) + i * 1800,
-            'prediction_id': f'ref-{i:05d}',
+            'reflection_id': f'ref-{i:05d}',
             'sepal_length': np.random.normal(iris_stats['sepal_length']['mean'], iris_stats['sepal_length']['std']),
             'sepal_width': np.random.normal(iris_stats['sepal_width']['mean'], iris_stats['sepal_width']['std']),
             'petal_length': np.random.normal(iris_stats['petal_length']['mean'], iris_stats['petal_length']['std']),
@@ -60,19 +59,19 @@ def generate_iris_reference_data(n_samples: int = 150, output_path: str = None) 
     return df
 
 
-def generate_prediction_data(
+def generate_reflection_data(
     n_samples: int = 500,
-    drift_factor: float = 0.0,
+    deviation_factor: float = 0.0,
     error_rate: float = 0.05,
     output_path: str = None
 ) -> pd.DataFrame:
     """
-    Generate prediction data with optional drift and errors.
+    Generate reflection data with optional deviation and errors.
     
     Args:
-        n_samples: Number of predictions to generate
-        drift_factor: 0.0 = no drift, 1.0 = maximum drift
-        error_rate: Fraction of predictions with wrong labels
+        n_samples: Number of reflections to generate
+        deviation_factor: 0.0 = no deviation, 1.0 = maximum deviation
+        error_rate: Fraction of reflections with wrong labels
         output_path: Path to save CSV file
     """
     np.random.seed(42)
@@ -85,44 +84,44 @@ def generate_prediction_data(
         'petal_width': {'mean': 1.20, 'std': 0.76},
     }
     
-    # Drift modifications
-    drift_shifts = {
-        'sepal_length': drift_factor * 0.5,
-        'sepal_width': drift_factor * -0.3,
-        'petal_length': drift_factor * 1.0,
-        'petal_width': drift_factor * 0.6,
+    # Deviation modifications
+    deviation_shifts = {
+        'sepal_length': deviation_factor * 0.5,
+        'sepal_width': deviation_factor * -0.3,
+        'petal_length': deviation_factor * 1.0,
+        'petal_width': deviation_factor * 0.6,
     }
     
-    drift_stretch = {
-        'sepal_length': 1 + drift_factor * 0.3,
-        'sepal_width': 1 + drift_factor * 0.2,
-        'petal_length': 1 + drift_factor * 0.4,
-        'petal_width': 1 + drift_factor * 0.3,
+    deviation_stretch = {
+        'sepal_length': 1 + deviation_factor * 0.3,
+        'sepal_width': 1 + deviation_factor * 0.2,
+        'petal_length': 1 + deviation_factor * 0.4,
+        'petal_width': 1 + deviation_factor * 0.3,
     }
     
     data = []
     base_time = datetime.now() - timedelta(days=7)
     
     for i in range(n_samples):
-        # Calculate time-based drift (more drift over time)
+        # Calculate time-based deviation (more deviation over time)
         time_factor = i / n_samples
         
-        # Generate features with drift
+        # Generate features with deviation
         sepal_length = np.random.normal(
-            base_stats['sepal_length']['mean'] + drift_shifts['sepal_length'] * time_factor,
-            base_stats['sepal_length']['std'] * drift_stretch['sepal_length']
+            base_stats['sepal_length']['mean'] + deviation_shifts['sepal_length'] * time_factor,
+            base_stats['sepal_length']['std'] * deviation_stretch['sepal_length']
         )
         sepal_width = np.random.normal(
-            base_stats['sepal_width']['mean'] + drift_shifts['sepal_width'] * time_factor,
-            base_stats['sepal_width']['std'] * drift_stretch['sepal_width']
+            base_stats['sepal_width']['mean'] + deviation_shifts['sepal_width'] * time_factor,
+            base_stats['sepal_width']['std'] * deviation_stretch['sepal_width']
         )
         petal_length = np.random.normal(
-            base_stats['petal_length']['mean'] + drift_shifts['petal_length'] * time_factor,
-            base_stats['petal_length']['std'] * drift_stretch['petal_length']
+            base_stats['petal_length']['mean'] + deviation_shifts['petal_length'] * time_factor,
+            base_stats['petal_length']['std'] * deviation_stretch['petal_length']
         )
         petal_width = np.random.normal(
-            base_stats['petal_width']['mean'] + drift_shifts['petal_width'] * time_factor,
-            base_stats['petal_width']['std'] * drift_stretch['petal_width']
+            base_stats['petal_width']['mean'] + deviation_shifts['petal_width'] * time_factor,
+            base_stats['petal_width']['std'] * deviation_stretch['petal_width']
         )
         
         # Determine ground truth
@@ -141,7 +140,7 @@ def generate_prediction_data(
         
         row = {
             'timestamp': int((base_time + timedelta(minutes=i*2)).timestamp()),
-            'prediction_id': f'pred-{i:06d}',
+            'reflection_id': f'refl-{i:06d}',
             'sepal_length': round(sepal_length, 1),
             'sepal_width': round(sepal_width, 1),
             'petal_length': round(petal_length, 1),
@@ -156,9 +155,9 @@ def generate_prediction_data(
     if output_path:
         os.makedirs(os.path.dirname(output_path), exist_ok=True)
         df.to_csv(output_path, index=False)
-        print(f"Prediction data saved to: {output_path}")
+        print(f"Reflection data saved to: {output_path}")
         print(f"  - Total samples: {len(df)}")
-        print(f"  - Drift factor: {drift_factor}")
+        print(f"  - Deviation factor: {deviation_factor}")
         print(f"  - Error rate: {error_rate:.1%}")
         print(f"  - Class distribution: {df['prediction'].value_counts().to_dict()}")
     
@@ -168,8 +167,8 @@ def generate_prediction_data(
 def generate_sample_data(
     data_dir: str = './data',
     n_reference: int = 150,
-    n_predictions: int = 500,
-    drift_factor: float = 0.2,
+    n_reflections: int = 500,
+    deviation_factor: float = 0.2,
     error_rate: float = 0.08
 ):
     """Generate all sample data files"""
@@ -178,23 +177,23 @@ def generate_sample_data(
     ref_path = os.path.join(data_dir, 'reference.csv')
     generate_iris_reference_data(n_samples=n_reference, output_path=ref_path)
     
-    # Generate prediction data with some drift
-    pred_path = os.path.join(data_dir, 'predictions.csv')
-    generate_prediction_data(
-        n_samples=n_predictions,
-        drift_factor=drift_factor,
+    # Generate reflection data with some deviation
+    refl_path = os.path.join(data_dir, 'reflections.csv')
+    generate_reflection_data(
+        n_samples=n_reflections,
+        deviation_factor=deviation_factor,
         error_rate=error_rate,
-        output_path=pred_path
+        output_path=refl_path
     )
     
     print("\n✅ Sample data generation complete!")
-    print(f"\nTo test with higher drift, run:")
-    print(f"  python scripts/generate_sample_data.py --drift 0.5 --predictions 1000")
+    print(f"\nTo test with higher mirror differential, run:")
+    print(f"  python scripts/generate_sample_data.py --deviation 0.5 --reflections 1000")
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description='Generate sample data for Drift'
+        description='Generate sample data for Darpan'
     )
     parser.add_argument(
         '--data-dir', 
@@ -208,16 +207,16 @@ def main():
         help='Number of reference samples'
     )
     parser.add_argument(
-        '--predictions', 
+        '--reflections', 
         type=int, 
         default=500,
-        help='Number of prediction samples'
+        help='Number of reflection samples'
     )
     parser.add_argument(
-        '--drift', 
+        '--deviation', 
         type=float, 
         default=0.2,
-        help='Drift factor (0.0 = no drift, 1.0 = max drift)'
+        help='Deviation factor (0.0 = no deviation, 1.0 = max deviation)'
     )
     parser.add_argument(
         '--error-rate', 
@@ -231,8 +230,8 @@ def main():
     generate_sample_data(
         data_dir=args.data_dir,
         n_reference=args.reference,
-        n_predictions=args.predictions,
-        drift_factor=args.drift,
+        n_reflections=args.reflections,
+        deviation_factor=args.deviation,
         error_rate=args.error_rate
     )
 

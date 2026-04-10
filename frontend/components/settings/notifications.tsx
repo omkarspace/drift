@@ -57,7 +57,7 @@ export function NotificationsSettings() {
             <div className="flex items-center justify-between py-2 border-t border-border/10">
               <div className="space-y-0.5">
                 <label className="text-sm font-semibold">Daily Health Digest</label>
-                <p className="text-xs text-muted-foreground">Summary of model performance and drift metrics.</p>
+                <p className="text-xs text-muted-foreground">Summary of model performance and reflection metrics.</p>
               </div>
               <Switch checked={preferences.email_digest} onCheckedChange={(val) => setPreferences(p => ({...p, email_digest: val}))} />
             </div>
@@ -86,8 +86,8 @@ export function NotificationsSettings() {
             </div>
             <div className="flex items-center justify-between py-2 border-t border-border/10">
               <div className="space-y-0.5">
-                <label className="text-sm font-semibold">Drift Warnings</label>
-                <p className="text-xs text-muted-foreground">When feature drift exceeds configured thresholds.</p>
+                <label className="text-sm font-semibold">Mirror Deviations</label>
+                <p className="text-xs text-muted-foreground">When mirror differential exceeds configured thresholds.</p>
               </div>
               <Switch checked={preferences.slack_warning} onCheckedChange={(val) => setPreferences(p => ({...p, slack_warning: val}))} />
             </div>

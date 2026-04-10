@@ -1,5 +1,5 @@
 """
-Metrics endpoints: slices, Prometheus, custom metrics, and evaluation.
+Darpan Mirror Metrics: slices, Prometheus, custom metrics, and evaluation.
 """
 
 import re
@@ -252,10 +252,10 @@ def _get_latest_metrics_for_evaluation() -> dict:
     if metrics_history:
         return metrics_history[-1]
     return {
-        "model_data_drift": 0.12, "model_prediction_drift": 0.08,
-        "model_missing_values_ratio": 0.02, "model_accuracy": 0.95,
-        "model_precision": 0.93, "model_recall": 0.94, "model_f1": 0.935,
-        "feature_drift": {"sepal_length": 0.1, "sepal_width": 0.08, "petal_length": 0.15, "petal_width": 0.12},
+        "darpan_data_drift": 0.12, "darpan_prediction_reflection": 0.08,
+        "darpan_missing_ratio": 0.02, "darpan_accuracy": 0.95,
+        "darpan_precision": 0.93, "darpan_recall": 0.94, "darpan_f1_score": 0.935,
+        "feature_reflection": {"sepal_length": 0.1, "sepal_width": 0.08, "petal_length": 0.15, "petal_width": 0.12},
     }
 
 

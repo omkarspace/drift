@@ -1,13 +1,13 @@
 """
-PyTorch integration for Drift SDK.
+PyTorch integration for Darpan SDK.
 Provides auto-wrapping for PyTorch models.
 """
 
 from typing import Any
 
 
-class PyTorchWrapper:
-    """Wrapper for PyTorch models that automatically logs predictions."""
+class PyTorchMirrorWrapper:
+    """Wrapper for PyTorch models that automatically logs reflections."""
     
     def __init__(self, model: Any, client: Any, model_id: str):
         self._model = model
@@ -16,7 +16,7 @@ class PyTorchWrapper:
         self._model.eval()
     
     def predict(self, X: Any) -> Any:
-        """Predict and log to Drift."""
+        """Predict and log reflections to Darpan."""
         import torch
         with torch.no_grad():
             if isinstance(X, torch.Tensor):
@@ -31,7 +31,7 @@ class PyTorchWrapper:
         else:
             prediction = output.tolist() if hasattr(output, 'tolist') else str(output)
         
-        self._client.log_prediction(
+        self._client.log_reflection(
             features=_extract_features(X),
             prediction=prediction,
             model_id=self._model_id,
@@ -59,6 +59,6 @@ def _extract_features(X: Any) -> dict:
     return {"input": str(X)}
 
 
-def wrap_pytorch(model: Any, client: Any, model_id: str) -> PyTorchWrapper:
-    """Wrap a PyTorch model to automatically log predictions."""
-    return PyTorchWrapper(model, client, model_id)
+def wrap_pytorch(model: Any, client: Any, model_id: str) -> PyTorchMirrorWrapper:
+    """Wrap a PyTorch model to automatically log reflections."""
+    return PyTorchMirrorWrapper(model, client, model_id)

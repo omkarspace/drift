@@ -5,26 +5,26 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { AlertTriangle, TrendingUp } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-interface DriftEvent {
+interface ReflectionEvent {
   timestamp: string
-  driftScore: number
+  reflectionScore: number
   alert?: boolean
 }
 
-interface DriftTimelineProps {
-  data: DriftEvent[]
+interface ReflectionTimelineProps {
+  data: ReflectionEvent[]
   threshold?: number
   className?: string
-  onPointClick?: (event: DriftEvent) => void
+  onPointClick?: (event: ReflectionEvent) => void
 }
 
-export function DriftTimeline({
+export function ReflectionTimeline({
   data,
   threshold = 0.3,
   className,
   onPointClick,
-}: DriftTimelineProps) {
-  const [animatedData, setAnimatedData] = useState<DriftEvent[]>([])
+}: ReflectionTimelineProps) {
+  const [animatedData, setAnimatedData] = useState<ReflectionEvent[]>([])
 
   useEffect(() => {
     if (data.length === 0) return
@@ -51,7 +51,7 @@ export function DriftTimeline({
     return (
       <div className={cn("flex items-center justify-center h-48 text-muted-foreground", className)}>
         <TrendingUp className="h-5 w-5 mr-2" />
-        No drift data available
+        No reflection data available
       </div>
     )
   }
@@ -61,7 +61,7 @@ export function DriftTimeline({
       <ResponsiveContainer width="100%" height={260}>
         <AreaChart data={animatedData} margin={{ top: 20, right: 10, left: 0, bottom: 0 }}>
           <defs>
-            <linearGradient id="driftGradient" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="reflectionGradient" x1="0" y1="0" x2="0" y2="1">
               <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
               <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
             </linearGradient>
@@ -94,8 +94,8 @@ export function DriftTimeline({
             cursor={{ stroke: 'hsl(var(--primary))', strokeWidth: 1, strokeDasharray: '4 4' }}
             content={({ active, payload }) => {
               if (active && payload && payload.length) {
-                const data = payload[0].payload as DriftEvent
-                const isAbove = data.driftScore > threshold
+                const data = payload[0].payload as ReflectionEvent
+                const isAbove = data.reflectionScore > threshold
                 return (
                     <div className="premium-card glass-strong border-border/40 p-4 shadow-2xl animate-scale-in min-w-[180px]">
                       <div className="flex items-center justify-between mb-3 border-b border-white/5 pb-2">
@@ -103,21 +103,21 @@ export function DriftTimeline({
                          <span className="text-[10px] font-mono text-muted-foreground">{formatTime(data.timestamp)}</span>
                       </div>
                       <div className="space-y-3">
-                        <div className="flex items-baseline justify-between">
-                          <span className="text-xs font-bold text-muted-foreground">Drift Magnitude</span>
-                          <span className={cn(
-                            "text-xl font-black tracking-tighter",
-                            isAbove ? "text-rose-400" : "text-emerald-400"
-                          )}>
-                            {(data.driftScore * 100).toFixed(1)}%
-                          </span>
-                        </div>
-                        <div className="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
-                          <div 
-                            className={cn("h-full transition-all duration-1000", isAbove ? "bg-rose-500" : "bg-emerald-500")}
-                            style={{ width: `${data.driftScore * 100}%` }}
-                          />
-                        </div>
+                         <div className="flex items-baseline justify-between">
+                           <span className="text-xs font-bold text-muted-foreground">Mirror Differential</span>
+                           <span className={cn(
+                             "text-xl font-black tracking-tighter",
+                             isAbove ? "text-rose-400" : "text-emerald-400"
+                           )}>
+                             {(data.reflectionScore * 100).toFixed(1)}%
+                           </span>
+                         </div>
+                         <div className="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+                           <div 
+                             className={cn("h-full transition-all duration-1000", isAbove ? "bg-rose-500" : "bg-emerald-500")}
+                             style={{ width: `${data.reflectionScore * 100}%` }}
+                           />
+                         </div>
                       </div>
                       {data.alert && (
                         <div className="flex items-center gap-2 mt-4 p-2 rounded-lg bg-rose-500/10 border border-rose-500/20">
@@ -147,20 +147,20 @@ export function DriftTimeline({
           />
           <Area
             type="monotone"
-            dataKey="driftScore"
+            dataKey="reflectionScore"
             stroke="hsl(var(--primary))"
             strokeWidth={3}
             fillOpacity={1}
-            fill="url(#driftGradient)"
-            dot={(props: any) => {
+            fill="url(#reflectionGradient)"
+            dot={((props: any) => {
               const { cx, cy, payload } = props
-              const isAlert = payload.alert
-              const isAbove = payload.driftScore > threshold
+              const isAlert = payload?.alert
+              const isAbove = payload?.reflectionScore > threshold
               
-              if (!isAlert && !isAbove) return null // Hide non-significant dots for cleaner look
+              if (!isAlert && !isAbove) return <circle key={`dot-${cx}-${cy}`} cx={cx} cy={cy} r={0} fill="transparent" />
               
               return (
-                <g className="cursor-pointer group/dot" onClick={() => onPointClick?.(payload)}>
+                <g key={`dot-g-${cx}-${cy}`} className="cursor-pointer group/dot" onClick={() => onPointClick?.(payload)}>
                   <circle
                     cx={cx}
                     cy={cy}
@@ -181,7 +181,7 @@ export function DriftTimeline({
                   )}
                 </g>
               )
-            }}
+            }) as any}
             activeDot={{ 
               r: 8, 
               strokeWidth: 2, 
@@ -189,7 +189,7 @@ export function DriftTimeline({
               className: "shadow-2xl"
             }}
             animationDuration={1500}
-            animationEasing="cubic-bezier(0.16, 1, 0.3, 1)"
+            animationEasing="ease-out"
           />
         </AreaChart>
       </ResponsiveContainer>

@@ -1,10 +1,10 @@
 """
-Database Models for ML Model Monitoring
+Database Models for Darpan (दर्पण) Platform
 SQLAlchemy models for PostgreSQL
 
 Features:
-- Partitioned predictions table by time range
-- Slice metrics for fairness monitoring
+- Partitioned reflections table by time range
+- Slice metrics for high-fidelity monitoring
 - TTL support for data retention
 """
 
@@ -36,7 +36,7 @@ class User(Base):
     
     # Relationships
     api_keys = relationship("APIKey", back_populates="user", cascade="all, delete-orphan")
-    predictions = relationship("Prediction", back_populates="user")
+    reflections = relationship("Reflection", back_populates="user")
     
     def __repr__(self):
         return f"<User {self.username}>"
@@ -67,14 +67,14 @@ class APIKey(Base):
         return f"<APIKey {self.name}>"
 
 
-class Prediction(Base):
+class Reflection(Base):
     """
-    Prediction log model
+    Mirror Reflection log model (The captured state of a prediction)
     
     NOTE: For production, this should be partitioned by time range.
-    Run migration to create partitions: ALTER TABLE predictions ATTACH PARTITION...
+    Run migration to create partitions: ALTER TABLE reflections ATTACH PARTITION...
     """
-    __tablename__ = "predictions"
+    __tablename__ = "reflections"
     
     id = Column(Integer, primary_key=True, index=True)
     prediction_uuid = Column(String(50), unique=True, nullable=False, index=True)
@@ -110,20 +110,20 @@ class Prediction(Base):
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
     
     # Relationships
-    user = relationship("User", back_populates="predictions")
+    user = relationship("User", back_populates="reflections")
     api_key = relationship("APIKey")
     
-    # Indexes - optimized for common queries
+    # Indexes - optimized for capturing reflections
     __table_args__ = (
-        Index('idx_predictions_created', 'created_at'),
-        Index('idx_predictions_user', 'user_id'),
-        Index('idx_predictions_model_version', 'model_version'),
-        Index('idx_predictions_slice', 'slice_name', 'slice_value'),
-        Index('idx_predictions_model_time', 'model_version', 'created_at'),
+        Index('idx_reflections_created', 'created_at'),
+        Index('idx_reflections_user', 'user_id'),
+        Index('idx_reflections_model_version', 'model_version'),
+        Index('idx_reflections_slice', 'slice_name', 'slice_value'),
+        Index('idx_reflections_model_time', 'model_version', 'created_at'),
     )
     
     def __repr__(self):
-        return f"<Prediction {self.prediction_uuid}>"
+        return f"<Reflection {self.reflection_uuid}>"
 
 
 class ModelVersion(Base):
@@ -154,10 +154,10 @@ class ModelVersion(Base):
 
 class SliceMetric(Base):
     """
-    Per-segment model metrics for fairness monitoring.
+    Per-segment model metrics for high-fidelity monitoring.
     
     Tracks accuracy, precision, recall, TPR, FPR per segment
-    to detect bias and ensure fair model behavior.
+    to detect reflective bias and ensure fair model behavior.
     """
     __tablename__ = "slice_metrics"
     
@@ -230,11 +230,11 @@ class SliceMetric(Base):
         return f"<SliceMetric {self.slice_name}={self.slice_value} v{self.model_version}>"
 
 
-class OnlineDriftEvent(Base):
+class OnlineReflectionEvent(Base):
     """
-    Store online drift detection events for auditing.
+    Store online reflection (drift) detection events for auditing.
     """
-    __tablename__ = "online_drift_events"
+    __tablename__ = "online_reflection_events"
     
     id = Column(Integer, primary_key=True, index=True)
     
@@ -242,7 +242,7 @@ class OnlineDriftEvent(Base):
     detector_type = Column(String(50), nullable=False)  # ADWIN, DDM, EDDM
     
     # Event details
-    event_type = Column(String(20), nullable=False)  # 'drift', 'warning', 'reset'
+    event_type = Column(String(20), nullable=False)  # 'reflection_shift', 'warning', 'reset'
     detection_value = Column(Float)
     
     # Context
@@ -253,11 +253,11 @@ class OnlineDriftEvent(Base):
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
     
     __table_args__ = (
-        Index('idx_drift_event_time', 'detector_type', 'created_at'),
+        Index('idx_reflection_event_time', 'detector_type', 'created_at'),
     )
     
     def __repr__(self):
-        return f"<OnlineDriftEvent {self.detector_type}={self.event_type}>"
+        return f"<OnlineReflectionEvent {self.detector_type}={self.event_type}>"
 
 
 class MonitoringMetric(Base):
@@ -386,15 +386,15 @@ class ABExperiment(Base):
     status = Column(String(20), default="active", index=True)  # active, completed, paused
     created_at = Column(DateTime, default=datetime.utcnow)
     
-    predictions = relationship("ABPrediction", back_populates="experiment", cascade="all, delete-orphan")
+    reflections = relationship("ABReflection", back_populates="experiment", cascade="all, delete-orphan")
     
     def __repr__(self):
         return f"<ABExperiment {self.name} ({self.model_a} vs {self.model_b})>"
 
 
-class ABPrediction(Base):
-    """Individual prediction recorded for A/B testing"""
-    __tablename__ = "ab_predictions"
+class ABReflection(Base):
+    """Individual reflection recorded for A/B testing"""
+    __tablename__ = "ab_reflections"
     
     id = Column(Integer, primary_key=True, index=True)
     experiment_id = Column(Integer, ForeignKey("ab_experiments.id", ondelete="CASCADE"), nullable=False, index=True)
@@ -403,7 +403,7 @@ class ABPrediction(Base):
     actual = Column(Integer)
     created_at = Column(DateTime, default=datetime.utcnow)
     
-    experiment = relationship("ABExperiment", back_populates="predictions")
+    experiment = relationship("ABExperiment", back_populates="reflections")
     
     def __repr__(self):
-        return f"<ABPrediction exp={self.experiment_id} model={self.model_version}>"
+        return f"<ABReflection exp={self.experiment_id} model={self.model_version}>"

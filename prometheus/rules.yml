@@ -5,22 +5,22 @@ groups:
     # Reduces cardinality and query latency
     # ============================================
     rules:
-      # Aggregate model metrics by model name only (not per-user)
-      - record: agg:model_requests_total:rate5m
-        expr: sum by (model_name) (rate(model_requests_total[5m]))
+      # Aggregate model metrics by model name only
+      - record: agg:darpan_reflect_total:rate5m
+        expr: sum by (model_name) (rate(darpan_reflect_total[5m]))
       
-      - record: agg:model_accuracy:avg1h
-        expr: avg_over_time(model_accuracy[1h])
+      - record: agg:darpan_accuracy:avg1h
+        expr: avg_over_time(darpan_accuracy[1h])
       
-      - record: agg:model_data_drift:max1h
-        expr: max_over_time(model_data_drift[1h])
+      - record: agg:darpan_mirror_differential:max1h
+        expr: max_over_time(darpan_mirror_differential[1h])
 
-      # Global aggregates (no per-model label)
-      - record: global:model_requests_total:rate5m
-        expr: sum(rate(model_requests_total[5m]))
+      # Global aggregates
+      - record: global:darpan_reflect_total:rate5m
+        expr: sum(rate(darpan_reflect_total[5m]))
       
-      - record: global:model_accuracy:avg1h
-        expr: avg_over_time(model_accuracy[1h])
+      - record: global:darpan_accuracy:avg1h
+        expr: avg_over_time(darpan_accuracy[1h])
 
       # ============================================
       # CARDINALITY ALERTS - Detect metric explosion
@@ -50,184 +50,182 @@ groups:
       # ============================================
       
       # Fast burn rate: >10% error budget burned in 1 hour
-      # Critical: Immediate attention required
-      - alert: MLModelSLOErrorBudgetBurnFast
+      - alert: MirrorReflectionSLOErrorBudgetBurnFast
         expr: |
           (
-            sum(rate(model_requests_total{status="error"}[1h])) 
-            / sum(rate(model_requests_total[1h]))
+            sum(rate(darpan_reflect_total{status="error"}[1h])) 
+            / sum(rate(darpan_reflect_total[1h]))
           ) > (0.1 / 100)
         for: 2m
         labels:
           severity: critical
           slo: "true"
         annotations:
-          summary: "Fast error budget burning - Critical"
+          summary: "Mirror Reflection: Fast error budget burning - Critical"
           description: "Error budget is burning at >10%/hour. Error rate: {{ $value }}"
 
       # Slow burn rate: >1% error budget burned in 24 hours
-      # Warning: Monitor but not critical
-      - alert: MLModelSLOErrorBudgetBurnSlow
+      - alert: MirrorReflectionSLOErrorBudgetBurnSlow
         expr: |
           (
-            sum(rate(model_requests_total{status="error"}[24h])) 
-            / sum(rate(model_requests_total[24h]))
+            sum(rate(darpan_reflect_total{status="error"}[24h])) 
+            / sum(rate(darpan_reflect_total[24h]))
           ) > (0.1 / 100)
         for: 1h
         labels:
           severity: warning
           slo: "true"
         annotations:
-          summary: "Slow error budget burning - Warning"
+          summary: "Mirror Reflection: Slow error budget burning - Warning"
           description: "Error budget is burning at >1%/day. Error rate: {{ $value }}"
 
       # Latency SLO: p99 latency > 1s
-      - alert: MLModelSLOLatencyP99
-        expr: histogram_quantile(0.99, rate(model_request_latency_seconds_bucket[5m])) > 1
+      - alert: MirrorReflectionSLOLatencyP99
+        expr: histogram_quantile(0.99, rate(darpan_reflect_latency_seconds_bucket[5m])) > 1
         for: 5m
         labels:
           severity: warning
           slo: "true"
         annotations:
-          summary: "SLOviolation: p99 latency"
-          description: "p99 latency is {{ $value }}s (> 1s)"
+          summary: "SLO violation: p99 latency"
+          description: "Mirror reflection p99 latency is {{ $value }}s (> 1s)"
 
       # ============================================
       # LEGACY THRESHOLD ALERTS (Gradual Migration)
       # ============================================
 
-      # Data Drift Alerts
-      - alert: HighDataDrift
-        expr: model_data_drift > 0.3
+      # Mirror Reflection Alerts
+      - alert: HighMirrorDeviation
+        expr: darpan_mirror_differential > 0.3
         for: 5m
         labels:
           severity: warning
         annotations:
-          summary: "High data drift detected"
-          description: "Data drift share is {{ $value }} (> 0.3). Review feature distributions."
+          summary: "High mirror deviation detected"
+          description: "Mirror differential is {{ $value }} (> 0.3). Review feature reflections."
 
-      - alert: CriticalDataDrift
-        expr: model_data_drift > 0.6
+      - alert: CriticalMirrorDeviation
+        expr: darpan_mirror_differential > 0.6
         for: 5m
         labels:
           severity: critical
         annotations:
-          summary: "Critical data drift detected"
-          description: "Data drift share is {{ $value }} (> 0.6). Immediate action required."
+          summary: "Critical mirror deviation detected"
+          description: "Mirror differential is {{ $value }} (> 0.6). Immediate investigation required."
 
-      # Prediction Drift Alerts
-      - alert: HighPredictionDrift
-        expr: model_prediction_drift > 0.3
+      # Output Reflection Alerts
+      - alert: HighOutputDeviation
+        expr: darpan_prediction_reflection > 0.3
         for: 5m
         labels:
           severity: warning
         annotations:
-          summary: "High prediction drift detected"
-          description: "Prediction drift score is {{ $value }} (> 0.3). Model predictions differ from reference."
+          summary: "High output deviation detected"
+          description: "Reflection shift score is {{ $value }} (> 0.3)."
 
-      # Accuracy Alerts
-      - alert: LowModelAccuracy
-        expr: model_accuracy < 0.7
+      # Fidelity (Accuracy) Alerts
+      - alert: LowMirrorFidelity
+        expr: darpan_accuracy < 0.7
         for: 10m
         labels:
           severity: critical
         annotations:
-          summary: "Model accuracy has dropped"
-          description: "Accuracy is {{ $value }} (< 0.7). Model retraining may be needed."
+          summary: "Mirror fidelity (accuracy) has dropped"
+          description: "Accuracy is {{ $value }} (< 0.7). Model retraining recommended."
 
-      - alert: DegradedModelAccuracy
-        expr: model_accuracy < 0.85
+      - alert: DegradedMirrorFidelity
+        expr: darpan_accuracy < 0.85
         for: 30m
         labels:
           severity: warning
         annotations:
-          summary: "Model accuracy degraded"
+          summary: "Mirror fidelity degraded"
           description: "Accuracy is {{ $value }} (< 0.85). Monitor closely."
 
-      # Precision/Recall/F1 Alerts
-      - alert: LowModelPrecision
-        expr: model_precision < 0.6
+      # Metrics for Quality
+      - alert: LowMirrorPrecision
+        expr: darpan_precision < 0.6
         for: 15m
         labels:
           severity: warning
         annotations:
-          summary: "Model precision is low"
-          description: "Precision is {{ $value }} (< 0.6). Too many false positives."
+          summary: "Mirror precision is low"
+          description: "Precision is {{ $value }} (< 0.6)."
 
-      - alert: LowModelRecall
-        expr: model_recall < 0.6
+      - alert: LowMirrorRecall
+        expr: darpan_recall < 0.6
         for: 15m
         labels:
           severity: warning
         annotations:
-          summary: "Model recall is low"
-          description: "Recall is {{ $value }} (< 0.6). Too many false negatives."
+          summary: "Mirror recall is low"
+          description: "Recall is {{ $value }} (< 0.6)."
 
-      - alert: LowModelF1
-        expr: model_f1 < 0.6
+      - alert: LowMirrorF1
+        expr: darpan_f1_score < 0.6
         for: 15m
         labels:
           severity: warning
         annotations:
-          summary: "Model F1 score is low"
-          description: "F1 score is {{ $value }} (< 0.6). Overall model performance degraded."
+          summary: "Mirror F1 score is low"
+          description: "F1 score is {{ $value }} (< 0.6)."
 
       # Data Quality Alerts
-      - alert: HighMissingValues
-        expr: model_missing_values_ratio > 0.05
+      - alert: HighMissingReflection
+        expr: darpan_missing_ratio > 0.05
         for: 5m
         labels:
           severity: warning
         annotations:
-          summary: "High missing values ratio"
-          description: "Missing values ratio is {{ $value }} (> 0.05). Check data quality."
+          summary: "High missing values ratio in reflection"
+          description: "Missing values ratio is {{ $value }} (> 0.05)."
 
       # Feature Drift Alerts
-      - alert: HighFeatureDrift
-        expr: model_feature_drift > 0.5
+      - alert: HighFeatureDeviation
+        expr: {__name__=~"darpan_feature_reflection_.*"} > 0.5
         for: 10m
         labels:
           severity: warning
         annotations:
-          summary: "High drift detected in feature"
-          description: "Feature drift for {{ $labels.feature }} is {{ $value }} (> 0.5)."
+          summary: "High deviation witnessed in feature reflection"
+          description: "Reflection status for feature is {{ $value }} (> 0.5)."
 
-      # API Performance Alerts (Updated with proper histogram_quantile)
-      - alert: HighLatencyP50
-        expr: histogram_quantile(0.50, rate(model_request_latency_seconds_bucket[5m])) > 0.1
+      # API Performance Alerts
+      - alert: HighMirrorLatencyP50
+        expr: histogram_quantile(0.50, rate(darpan_reflect_latency_seconds_bucket[5m])) > 0.1
         for: 5m
         labels:
           severity: warning
         annotations:
-          summary: "High API latency (p50)"
+          summary: "High mirror latency (p50)"
           description: "p50 latency is {{ $value }}s (> 0.1s)."
 
-      - alert: HighLatencyP95
-        expr: histogram_quantile(0.95, rate(model_request_latency_seconds_bucket[5m])) > 0.5
+      - alert: HighMirrorLatencyP95
+        expr: histogram_quantile(0.95, rate(darpan_reflect_latency_seconds_bucket[5m])) > 0.5
         for: 5m
         labels:
           severity: warning
         annotations:
-          summary: "High API latency (p95)"
+          summary: "High mirror latency (p95)"
           description: "p95 latency is {{ $value }}s (> 0.5s)."
 
-      - alert: HighLatencyP99
-        expr: histogram_quantile(0.99, rate(model_request_latency_seconds_bucket[5m])) > 1
+      - alert: HighMirrorLatencyP99
+        expr: histogram_quantile(0.99, rate(darpan_reflect_latency_seconds_bucket[5m])) > 1
         for: 5m
         labels:
           severity: critical
         annotations:
-          summary: "Critical API latency (p99)"
-          description: "p99 latency is {{ $value }}s (> 1s). Check for performance issues."
+          summary: "Critical mirror latency (p99)"
+          description: "p99 latency is {{ $value }}s (> 1s)."
 
-      - alert: HighErrorRate
-        expr: rate(model_requests_total[5m]) == 0
+      - alert: MirrorSilence
+        expr: rate(darpan_reflect_total[5m]) == 0
         for: 5m
         labels:
           severity: info
         annotations:
-          summary: "No recent requests"
-          description: "No prediction requests in the last 5 minutes."
+          summary: "Mirror silence detected"
+          description: "No requests reflected in the last 5 minutes."
 
       # Monitoring Job Health
       - alert: MonitoringJobDown

@@ -181,6 +181,39 @@ class APIClient {
   // Authentication
   // ========================
 
+  async signup(username: string, password: string, email?: string, fullName?: string): Promise<TokenResponse> {
+    const response = await this.request<TokenResponse>('/auth/signup', {
+      method: 'POST',
+      body: JSON.stringify({ username, password, email, full_name: fullName }),
+    });
+    
+    this.token = response.access_token;
+    setAuthToken(response.access_token);
+    setRefreshToken(response.refresh_token);
+    
+    return response;
+  }
+
+  async deleteAccount(): Promise<{ message: string }> {
+    return this.request<{ message: string }>('/auth/me', {
+      method: 'DELETE',
+    });
+  }
+
+  async forgotPassword(email: string): Promise<{ message: string }> {
+    return this.request<{ message: string }>('/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+  }
+
+  async resetPassword(token: string, newPassword: string): Promise<{ message: string }> {
+    return this.request<{ message: string }>('/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ token, new_password: newPassword }),
+    });
+  }
+
   async login(username: string, password: string): Promise<TokenResponse> {
     const response = await this.request<TokenResponse>('/auth/login', {
       method: 'POST',
@@ -253,17 +286,17 @@ class APIClient {
   // Predictions
   // ========================
 
-  async predict(features: number[], modelId?: string): Promise<PredictionResponse> {
-    return this.request<PredictionResponse>('/predict', {
+  async reflect(features: number[], modelId?: string): Promise<PredictionResponse> {
+    return this.request<PredictionResponse>('/reflect', {
       method: 'POST',
       body: JSON.stringify({ features, model_id: modelId }),
     });
   }
 
-  async submitFeedback(requestId: string, actual: number, comment?: string): Promise<void> {
+  async submitFeedback(reflectionId: string, actual: number, comment?: string): Promise<void> {
     await this.request('/feedback', {
       method: 'POST',
-      body: JSON.stringify({ request_id: requestId, actual, comment }),
+      body: JSON.stringify({ reflection_id: reflectionId, actual, comment }),
     });
   }
 
@@ -442,7 +475,7 @@ class APIClient {
     return this.request<FeatureAttributionResponse>('/metrics/feature-attribution');
   }
 
-  async getUnstableFeatures(): Promise<{ unstable_features: Array<{ feature: string; variance: number; mean_drift: number; latest_drift: number }>; total_features_tracked: number }> {
+  async getUnstableFeatures(): Promise<{ unstable_features: Array<{ feature: string; variance: number; mean_reflection: number; latest_reflection: number }>; total_features_tracked: number }> {
     return this.request('/metrics/unstable-features');
   }
 

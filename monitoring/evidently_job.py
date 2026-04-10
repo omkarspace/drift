@@ -1,9 +1,9 @@
 """
-Enhanced ML Monitoring Job with:
-- Automated Retraining
+Enhanced Darpan Monitoring Job with:
+- Automated Mirror Tuning (Retraining)
 - Model Registry Integration (MLflow)
-- A/B Testing Support
-- Custom Metrics
+- A/B Testing Support for Reflections
+- Custom Metrics for Mirror Integrity
 - Multiple Alert Channels
 """
 
@@ -90,21 +90,21 @@ CUSTOM_WEBHOOK_URL = os.getenv('CUSTOM_WEBHOOK_URL', '')
 
 MLFLOW_TRACKING_URI = os.getenv('MLFLOW_TRACKING_URI', 'http://localhost:5000')
 WANDB_API_KEY = os.getenv('WANDB_API_KEY', '')
-WANDB_PROJECT = os.getenv('WANDB_PROJECT', 'ml-monitoring')
+WANDB_PROJECT = os.getenv('WANDB_PROJECT', 'darpan-mirror')
 
 PROM_PUSHGATEWAY_URL = os.getenv('PROM_PUSHGATEWAY_URL', 'http://pushgateway:9091')
-REFERENCE_DATA = os.getenv('REFERENCE_DATA', '/data/reference.csv')
-PREDICTIONS_LOG = os.getenv('PREDICTIONS_LOG', '/data/predictions.csv')
+REFERENCE_DATA = os.getenv('REFERENCE_DATA', '/data/baseline.csv')
+PREDICTIONS_LOG = os.getenv('PREDICTIONS_LOG', '/data/reflections.csv')
 MODEL_PATH = os.getenv('MODEL_PATH', '/app/data/model.joblib')
 REPORT_DIR = os.getenv('REPORT_DIR', '/reports')
 
-DRIFT_THRESHOLD = float(os.getenv('DRIFT_THRESHOLD', '0.3'))
+REFLECTION_THRESHOLD = float(os.getenv('REFLECTION_THRESHOLD', '0.3'))
 ACCURACY_THRESHOLD = float(os.getenv('ACCURACY_THRESHOLD', '0.7'))
 
-# Auto-retraining settings
+# Auto-Mirroring (retraining) settings
 AUTO_RETRAIN_ENABLED = os.getenv('AUTO_RETRAIN_ENABLED', 'false').lower() == 'true'
 RETRAIN_ACCURACY_THRESHOLD = float(os.getenv('RETRAIN_ACCURACY_THRESHOLD', '0.6'))
-RETRAIN_DRIFT_THRESHOLD = float(os.getenv('RETRAIN_DRIFT_THRESHOLD', '0.5'))
+RETRAIN_REFLECTION_THRESHOLD = float(os.getenv('RETRAIN_REFLECTION_THRESHOLD', '0.5'))
 
 # Custom metrics configuration file
 CUSTOM_METRICS_CONFIG = os.getenv('CUSTOM_METRICS_CONFIG', '/app/config/custom_metrics.yaml')
@@ -165,17 +165,17 @@ class CustomMetricsManager:
         else:
             # Default custom metrics
             self.metrics = {
-                "custom_drift_mean": {
-                    "query": "avg(model_feature_drift)",
+                "custom_reflection_mean": {
+                    "query": "avg(darpan_feature_reflection_.*)",
                     "threshold": 0.25,
                     "direction": "above",
-                    "description": "Average feature drift across all features"
+                    "description": "Average feature reflection across all features"
                 },
-                "data_quality_score": {
-                    "query": "1 - model_missing_values_ratio",
+                "mirror_health_score": {
+                    "query": "1 - darpan_missing_ratio",
                     "threshold": 0.95,
                     "direction": "above",
-                    "description": "Overall data quality score"
+                    "description": "Overall mirror health score"
                 }
             }
     
@@ -184,20 +184,20 @@ class CustomMetricsManager:
         Evaluate a custom metric query against computed metrics.
         
         Supports:
-        - Direct metric lookup: "model_data_drift"
-        - Aggregations: "avg(feature_drift)", "max(feature_drift)", "min(feature_drift)", "sum(feature_drift)"
-        - Arithmetic: "1 - model_missing_values_ratio", "model_accuracy * 100"
-        - Combined: "avg(feature_drift) + model_prediction_drift"
+        - Direct metric lookup: "darpan_mirror_differential"
+        - Aggregations: "avg(feature_reflection)", "max(feature_reflection)", "min(feature_reflection)", "sum(feature_reflection)"
+        - Arithmetic: "1 - darpan_missing_ratio", "darpan_accuracy * 100"
+        - Combined: "avg(feature_reflection) + darpan_prediction_reflection"
         """
         query = query.strip()
         
-        # Handle aggregation functions on feature_drift dict
+        # Handle aggregation functions on feature_reflection dict
         agg_match = re.match(r'^(avg|mean|max|min|sum|count)\((.+)\)$', query, re.IGNORECASE)
         if agg_match:
             func_name = agg_match.group(1).lower()
             metric_key = agg_match.group(2).strip()
             
-            # Get the metric value - might be a dict for feature_drift
+            # Get the metric value - might be a dict for feature_reflection
             metric_value = metrics.get(metric_key, {})
             
             if isinstance(metric_value, dict):
@@ -223,7 +223,7 @@ class CustomMetricsManager:
         expr = query
         for key, value in sorted(metrics.items(), key=lambda x: -len(x[0])):
             if isinstance(value, dict):
-                # For dict values (like feature_drift), use avg
+                # For dict values (like feature_reflection), use avg
                 dict_values = [v for v in value.values() if isinstance(v, (int, float)) and not np.isnan(v)]
                 numeric_value = float(np.mean(dict_values)) if dict_values else 0.0
             elif isinstance(value, (int, float)) and not np.isnan(value):
@@ -391,7 +391,7 @@ class AlertManager:
         msg = MIMEMultipart()
         msg['From'] = EMAIL_FROM
         msg['To'] = EMAIL_TO
-        msg['Subject'] = f"[ML Monitoring] {title}"
+        msg['Subject'] = f"[Darpan Reflection] {title}"
         
         body = f"""
         <html>
@@ -419,7 +419,7 @@ class AlertManager:
             "payload": {
                 "summary": title,
                 "severity": pd_severity,
-                "source": "ml-monitoring",
+                "source": "darpan-mirror",
                 "custom_details": {"message": message}
             }
         }
@@ -455,7 +455,7 @@ class AlertManager:
             "message": message,
             "severity": severity,
             "timestamp": datetime.now().isoformat(),
-            "source": "ml-monitoring"
+            "source": "darpan-mirror"
         }
         requests.post(CUSTOM_WEBHOOK_URL, json=payload, timeout=10)
 
@@ -614,22 +614,22 @@ class AutoRetrainManager:
                 return False
         
         # Check thresholds
-        drift = metrics.get('model_data_drift', 0.0)
-        accuracy = metrics.get('model_accuracy', 1.0)
+        drift = metrics.get('darpan_mirror_differential', 0.0)
+        accuracy = metrics.get('darpan_accuracy', 1.0)
         
-        if drift > RETRAIN_DRIFT_THRESHOLD:
-            logger.warning(f"High drift detected: {drift}, triggering retrain")
+        if drift > RETRAIN_REFLECTION_THRESHOLD:
+            logger.warning(f"High reflection differential detected: {drift}, triggering mirror update")
             return True
         
         if accuracy and accuracy < RETRAIN_ACCURACY_THRESHOLD:
-            logger.warning(f"Low accuracy detected: {accuracy}, triggering retrain")
+            logger.warning(f"Low accuracy detected: {accuracy}, triggering mirror update")
             return True
         
         return False
     
     def retrain_model(self) -> bool:
-        """Perform model retraining"""
-        logger.info("Starting model retraining...")
+        """Perform model retraining (Mirror Update)"""
+        logger.info("Starting mirror adjustment (retraining)...")
         
         try:
             from sklearn.datasets import load_iris
@@ -704,27 +704,27 @@ def extract_metrics(report) -> dict:
     """Extract metrics from Evidently report"""
     js = report.as_dict()
     result = {
-        'model_data_drift': 0.0,
-        'model_prediction_drift': 0.0,
-        'model_missing_values_ratio': 0.0,
-        'model_accuracy': np.nan,
-        'model_precision': np.nan,
-        'model_recall': np.nan,
-        'model_f1': np.nan,
-        'feature_drift': {},
+        'darpan_mirror_differential': 0.0,
+        'darpan_prediction_reflection': 0.0,
+        'darpan_missing_ratio': 0.0,
+        'darpan_accuracy': np.nan,
+        'darpan_precision': np.nan,
+        'darpan_recall': np.nan,
+        'darpan_f1_score': np.nan,
+        'feature_reflection': {},
     }
     
     try:
         for m in js['metrics']:
             if m.get('metric') == 'DataDriftTable':
-                result['model_data_drift'] = float(m['result'].get('share_of_drifted_columns', 0.0))
+                result['darpan_mirror_differential'] = float(m['result'].get('share_of_drifted_columns', 0.0))
                 drift_by_column = m['result'].get('drift_by_columns', {})
                 for feature, drift_info in drift_by_column.items():
                     if isinstance(drift_info, dict):
-                        result['feature_drift'][feature] = float(drift_info.get('drift_score', 0.0))
+                        result['feature_reflection'][feature] = float(drift_info.get('drift_score', 0.0))
             
             if m.get('metric') == 'DatasetMissingValuesMetric':
-                result['model_missing_values_ratio'] = float(
+                result['darpan_missing_ratio'] = float(
                     m['result']['current'].get('share_of_missing_values', 0.0)
                 )
             
@@ -732,15 +732,15 @@ def extract_metrics(report) -> dict:
                 current = m['result']['current']
                 acc = current.get('accuracy')
                 if acc is not None:
-                    result['model_accuracy'] = float(acc)
-                result['model_precision'] = float(current.get('precision', 0))
-                result['model_recall'] = float(current.get('recall', 0))
-                result['model_f1'] = float(current.get('f1', 0))
+                    result['darpan_accuracy'] = float(acc)
+                result['darpan_precision'] = float(current.get('precision', 0))
+                result['darpan_recall'] = float(current.get('recall', 0))
+                result['darpan_f1_score'] = float(current.get('f1', 0))
             
             if m.get('metric') == 'PredictionDriftMetric':
                 drift_score = m['result'].get('drift_score')
                 if drift_score is not None:
-                    result['model_prediction_drift'] = float(drift_score)
+                    result['darpan_prediction_reflection'] = float(drift_score)
     except Exception as e:
         logger.error(f'Metric extraction error: {e}')
     
@@ -751,23 +751,23 @@ def extract_metrics(report) -> dict:
 # These are module-level so they can be updated and scraped
 REGISTRY = CollectorRegistry()
 
-MODEL_DATA_DRIFT = Gauge('model_data_drift', 'Overall data drift share', [], registry=REGISTRY)
-MODEL_PREDICTION_DRIFT = Gauge('model_prediction_drift', 'Prediction drift score', [], registry=REGISTRY)
-MODEL_MISSING_VALUES = Gauge('model_missing_values_ratio', 'Missing values ratio', [], registry=REGISTRY)
-MODEL_ACCURACY = Gauge('model_accuracy', 'Current accuracy', [], registry=REGISTRY)
-MODEL_PRECISION = Gauge('model_precision', 'Model precision', [], registry=REGISTRY)
-MODEL_RECALL = Gauge('model_recall', 'Model recall', [], registry=REGISTRY)
-MODEL_F1 = Gauge('model_f1', 'Model F1 score', [], registry=REGISTRY)
+MODEL_MIRROR_DIFFERENTIAL = Gauge('darpan_mirror_differential', 'Overall mirror differential reflection', [], registry=REGISTRY)
+MODEL_PREDICTION_REFLECTION = Gauge('darpan_prediction_reflection', 'Prediction reflection score', [], registry=REGISTRY)
+MODEL_MISSING_VALUES = Gauge('darpan_missing_ratio', 'Missing values ratio', [], registry=REGISTRY)
+MODEL_ACCURACY = Gauge('darpan_accuracy', 'Current accuracy', [], registry=REGISTRY)
+MODEL_PRECISION = Gauge('darpan_precision', 'Model precision', [], registry=REGISTRY)
+MODEL_RECALL = Gauge('darpan_recall', 'Model recall', [], registry=REGISTRY)
+MODEL_F1 = Gauge('darpan_f1_score', 'Model F1 score', [], registry=REGISTRY)
 
 # Feature-level drift metrics
 FEATURE_DRIFT_GAUGES = {}
 
 def get_feature_gauge(feature_name: str) -> Gauge:
-    """Get or create a Prometheus gauge for a specific feature"""
+    """Get or create a Prometheus gauge for a specific feature reflection"""
     if feature_name not in FEATURE_DRIFT_GAUGES:
         g = Gauge(
-            f'model_feature_drift_{feature_name.replace(".", "_")}', 
-            f'Drift for {feature_name}', 
+            f'darpan_feature_reflection_{feature_name.replace(".", "_")}', 
+            f'Reflection drift for {feature_name}', 
             ['feature'], 
             registry=REGISTRY
         )
@@ -822,37 +822,37 @@ def start_metrics_server(port: int = 8001):
 
 def push_metrics(metrics: dict):
     """Update Prometheus metrics (for scraping) instead of pushing to Pushgateway"""
-    global MODEL_DATA_DRIFT, MODEL_PREDICTION_DRIFT, MODEL_MISSING_VALUES
+    global MODEL_MIRROR_DIFFERENTIAL, MODEL_PREDICTION_REFLECTION, MODEL_MISSING_VALUES
     global MODEL_ACCURACY, MODEL_PRECISION, MODEL_RECALL, MODEL_F1
     
     # Update gauge metrics
-    MODEL_DATA_DRIFT.set(metrics.get('model_data_drift', 0.0))
-    MODEL_PREDICTION_DRIFT.set(metrics.get('model_prediction_drift', 0.0))
+    MODEL_MIRROR_DIFFERENTIAL.set(metrics.get('darpan_mirror_differential', 0.0))
+    MODEL_PREDICTION_REFLECTION.set(metrics.get('darpan_prediction_reflection', 0.0))
     
-    mv = metrics.get('model_missing_values_ratio')
+    mv = metrics.get('darpan_missing_ratio')
     MODEL_MISSING_VALUES.set(0.0 if mv is None or np.isnan(mv) else mv)
     
-    acc = metrics.get('model_accuracy')
+    acc = metrics.get('darpan_accuracy')
     if acc is not None and not np.isnan(acc):
         MODEL_ACCURACY.set(acc)
     
-    precision = metrics.get('model_precision')
+    precision = metrics.get('darpan_precision')
     if precision is not None and not np.isnan(precision):
         MODEL_PRECISION.set(precision)
     
-    recall = metrics.get('model_recall')
+    recall = metrics.get('darpan_recall')
     if recall is not None and not np.isnan(recall):
         MODEL_RECALL.set(recall)
     
-    f1 = metrics.get('model_f1')
+    f1 = metrics.get('darpan_f1_score')
     if f1 is not None and not np.isnan(f1):
         MODEL_F1.set(f1)
     
-    # Update feature-level drift metrics
-    feature_drift = metrics.get('feature_drift', {})
-    for feature, drift_score in feature_drift.items():
+    # Update feature-level reflection metrics
+    feature_reflection = metrics.get('feature_reflection', {})
+    for feature, reflection_score in feature_reflection.items():
         gauge = get_feature_gauge(feature)
-        gauge.labels(feature=feature).set(drift_score)
+        gauge.labels(feature=feature).set(reflection_score)
     
     # Update monitoring job metrics
     MONITORING_LAST_RUN.set(time.time())
@@ -883,33 +883,33 @@ auto_retrain = AutoRetrainManager()
 model_registry_type = os.getenv('MODEL_REGISTRY_TYPE', 'mlflow')
 model_registry = ModelRegistryManager(model_registry_type)
 
-# Import drift detectors
+# Import reflection detectors
 try:
-    from drift_detector import MultiTestDriftDetector, EvidentlyMultiTestWrapper
-    MULTI_TEST_DETECTOR = MultiTestDriftDetector()
+    from reflection_detector import MultiTestReflectionDetector, EvidentlyMultiTestWrapper
+    MULTI_TEST_DETECTOR = MultiTestReflectionDetector()
     MULTI_TEST_WRAPPER = EvidentlyMultiTestWrapper(MULTI_TEST_DETECTOR)
     MULTI_TEST_AVAILABLE = True
 except ImportError:
     MULTI_TEST_AVAILABLE = False
-    logger.warning("Multi-test drift detector not available")
+    logger.warning("Multi-test reflection detector not available")
 
-# Online drift detector for streaming
+# Online reflection observer for streaming
 try:
-    from online_drift_detector import MultiDetectorDriftMonitor
-    ONLINE_DRIFT_MONITOR = MultiDetectorDriftMonitor()
-    ONLINE_DRIFT_AVAILABLE = True
+    from online_reflection_detector import MultiDetectorReflectionMonitor
+    ONLINE_REFLECTION_MONITOR = MultiDetectorReflectionMonitor()
+    ONLINE_REFLECTION_AVAILABLE = True
 except ImportError:
-    ONLINE_DRIFT_AVAILABLE = False
-    logger.warning("Online drift detector not available")
+    ONLINE_REFLECTION_AVAILABLE = False
+    logger.warning("Online reflection observer not available")
 
-# Add Prometheus metrics for multi-test drift
+# Add Prometheus metrics for multi-test reflection
 if MULTI_TEST_AVAILABLE:
-    MULTI_TEST_DATASET_DRIFT = Gauge('model_multi_test_drift_score', 'Multi-test dataset drift score', [], registry=REGISTRY)
-    MULTI_TEST_DRIFTED_FEATURES = Gauge('model_multi_test_drifted_features', 'Number of features with drift', [], registry=REGISTRY)
+    DARPAN_MIRROR_DIFFERENTIAL_SCORE = Gauge('darpan_mirror_differential_score', 'Multi-test mirror differential score', [], registry=REGISTRY)
+    DARPAN_MIRROR_REFLECTIVE_FEATURES = Gauge('darpan_mirror_reflective_features', 'Number of features with reflection differential', [], registry=REGISTRY)
 
-# Online drift metrics
-if ONLINE_DRIFT_AVAILABLE:
-    ONLINE_DRIFT_STATUS = Gauge('model_online_drift_status', 'Online drift detection status (0=stable, 1=warning, 2=drift)', ['detector'], registry=REGISTRY)
+# Online reflection metrics
+if ONLINE_REFLECTION_AVAILABLE:
+    ONLINE_REFLECTION_STATUS = Gauge('darpan_online_reflection_status', 'Online reflection status (0=stable, 1=warning, 2=differential)', ['detector'], registry=REGISTRY)
 
 
 def run_once():
@@ -942,10 +942,10 @@ def run_once():
     metrics = extract_metrics(report)
     
     # =============================================
-    # Multi-test drift detection (Priority 2)
+    # Multi-test reflection detection (Priority 2)
     # =============================================
     if MULTI_TEST_AVAILABLE:
-        logger.info("Running multi-test drift detection...")
+        logger.info("Running multi-test reflection detection...")
         try:
             # Discover features dynamically
             features = discover_features(cur)
@@ -957,62 +957,62 @@ def run_once():
             multi_test_result = MULTI_TEST_DETECTOR.analyze_dataset(cur, ref)
             
             # Add to metrics
-            metrics['model_multi_test_drift'] = multi_test_result.dataset_drift_score
-            metrics['multi_test_drifted_features'] = multi_test_result.drifted_features
-            metrics['multi_test_total_features'] = multi_test_result.total_features
+            metrics['darpan_mirror_differential'] = multi_test_result.dataset_reflection_score
+            metrics['mirror_reflective_features'] = multi_test_result.reflected_features
+            metrics['mirror_total_features'] = multi_test_result.total_features
             
             # Update Prometheus metrics
-            MULTI_TEST_DATASET_DRIFT.set(multi_test_result.dataset_drift_score)
-            MULTI_TEST_DRIFTED_FEATURES.set(multi_test_result.drifted_features)
+            DARPAN_MIRROR_DIFFERENTIAL_SCORE.set(multi_test_result.dataset_reflection_score)
+            DARPAN_MIRROR_REFLECTIVE_FEATURES.set(multi_test_result.reflected_features)
             
             # Log results
-            logger.info(f"Multi-test drift: {multi_test_result.dataset_drift_score:.2f}% "
-                       f"({multi_test_result.drifted_features}/{multi_test_result.total_features} features)")
+            logger.info(f"Multi-test reflection: {multi_test_result.dataset_reflection_score:.2f}% "
+                       f"({multi_test_result.reflected_features}/{multi_test_result.total_features} features)")
             
-            # Check for drift per feature
+            # Check for reflection per feature
             for feature_name, feature_result in multi_test_result.feature_results.items():
-                if feature_result.drifted:
-                    logger.warning(f"Drift detected in feature '{feature_name}': "
+                if feature_result.reflected:
+                    logger.warning(f"Reflection shift detected in feature '{feature_name}': "
                                  f"score={feature_result.overall_score:.2f}, "
-                                 f"tests={[t.test_name for t in feature_result.test_results if t.drifted]}")
+                                 f"tests={[t.test_name for t in feature_result.test_results if t.reflected]}")
                     
         except Exception as e:
-            logger.error(f"Multi-test drift detection failed: {e}")
+            logger.error(f"Multi-test reflection detection failed: {e}")
     
     # =============================================
-    # Online drift detection (Priority 2)
+    # Online reflection detection (Priority 2)
     # =============================================
-    if ONLINE_DRIFT_AVAILABLE and 'prediction' in cur.columns:
-        logger.info("Running online drift detection...")
+    if ONLINE_REFLECTION_AVAILABLE and 'prediction' in cur.columns:
+        logger.info("Running online reflection observation...")
         try:
-            # Use predictions as input to online drift detector
+            # Use predictions as input to online reflection observer
             predictions = cur['prediction'].dropna().values[:100]  # Use recent predictions
             
             if len(predictions) > 10:
                 # Add predictions to monitors
-                ONLINE_DRIFT_MONITOR.add_probabilities(predictions.tolist())
+                ONLINE_REFLECTION_MONITOR.add_probabilities(predictions.tolist())
                 
                 # Get status
-                status = ONLINE_DRIFT_MONITOR.get_status_summary()
-                consensus = ONLINE_DRIFT_MONITOR.get_consensus_status()
+                status = ONLINE_REFLECTION_MONITOR.get_status_summary()
+                consensus = ONLINE_REFLECTION_MONITOR.get_consensus_status()
                 
                 # Map status to numeric
-                status_map = {'stable': 0, 'warning': 1, 'drift': 2}
+                status_map = {'stable': 0, 'warning': 1, 'reflection': 2}
                 
                 for detector_name, detector_status in status.items():
-                    s = 2 if detector_status['has_drift'] else (1 if detector_status['has_warning'] else 0)
-                    ONLINE_DRIFT_STATUS.labels(detector=detector_name).set(s)
+                    s = 2 if detector_status['has_reflection'] else (1 if detector_status['has_warning'] else 0)
+                    ONLINE_REFLECTION_STATUS.labels(detector=detector_name).set(s)
                 
-                metrics['online_drift_consensus'] = status_map.get(consensus, 0)
+                metrics['online_reflection_consensus'] = status_map.get(consensus, 0)
                 
-                logger.info(f"Online drift status: {consensus} - {status}")
+                logger.info(f"Online reflection status: {consensus} - {status}")
                 
-                # Check if drift detected
-                if ONLINE_DRIFT_MONITOR.any_drift_detected():
-                    logger.warning("Online drift detected! Consider model retraining.")
+                # Check if reflection differential detected
+                if ONLINE_REFLECTION_MONITOR.any_reflection_detected():
+                    logger.warning("Online reflection shift detected! Consider mirror tuning.")
                     
         except Exception as e:
-            logger.error(f"Online drift detection failed: {e}")
+            logger.error(f"Online reflection observation failed: {e}")
     
     # Save reports
     html_path = save_reports(report)
@@ -1028,18 +1028,18 @@ def run_once():
     
     # Check for alerts
     alerts = []
-    drift = metrics.get('model_data_drift', 0.0)
-    acc = metrics.get('model_accuracy')
-    pred_drift = metrics.get('model_prediction_drift', 0.0)
+    reflection = metrics.get('darpan_mirror_differential', 0.0)
+    acc = metrics.get('darpan_accuracy')
+    pred_reflection = metrics.get('darpan_prediction_reflection', 0.0)
     
-    if drift is not None and drift > DRIFT_THRESHOLD:
-        alerts.append(f"Data drift high: {drift:.2f} (> {DRIFT_THRESHOLD})")
+    if reflection is not None and reflection > REFLECTION_THRESHOLD:
+        alerts.append(f"Mirror differential high: {reflection:.2f} (> {REFLECTION_THRESHOLD})")
     
     if acc is not None and not np.isnan(acc) and acc < ACCURACY_THRESHOLD:
         alerts.append(f"Accuracy low: {acc:.2f} (< {ACCURACY_THRESHOLD})")
     
-    if pred_drift is not None and pred_drift > DRIFT_THRESHOLD:
-        alerts.append(f"Prediction drift high: {pred_drift:.2f}")
+    if pred_reflection is not None and pred_reflection > REFLECTION_THRESHOLD:
+        alerts.append(f"Prediction reflection high: {pred_reflection:.2f}")
     
     # Check custom metrics alerts
     for name, result in custom_results.items():
@@ -1048,28 +1048,28 @@ def run_once():
     
     # Send alerts
     if alerts:
-        severity = "critical" if drift > 0.6 else "warning"
+        severity = "critical" if reflection > 0.6 else "warning"
         alert_manager.send_alert(
-            "ML Monitoring Alert",
+            "Darpan Reflection Alert",
             "\n".join(alerts),
             severity
         )
     
-    # Auto-retrain check
+    # Auto-retrain check (Mirror Update)
     if auto_retrain.should_retrain(metrics):
-        logger.info("Triggering automatic model retraining...")
+        logger.info("Triggering automatic mirror update (retraining)...")
         if auto_retrain.retrain_model():
             # Fire the external trigger (GitHub Action / Webhook)
             if RETRAINING_SERVICE_AVAILABLE:
                 retraining_service.run_trigger(
                     model_name=os.getenv("MODEL_NAME", "default_model"),
-                    drift_score=drift,
+                    reflection_score=reflection,
                     metrics=metrics
                 )
                 
             alert_manager.send_alert(
-                "Model Retrained",
-                f"Model automatically retrained due to drift={drift:.2f}, accuracy={acc}",
+                "Mirror Updated",
+                f"Mirror automatically updated (retrained) due to differential={reflection:.2f}, accuracy={acc}",
                 "info"
             )
     

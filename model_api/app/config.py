@@ -68,7 +68,7 @@ GUARDRAIL_THRESHOLD = float(os.environ.get("GUARDRAIL_THRESHOLD", "3.0"))
 # ========================
 # Database / Redis config
 # ========================
-DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/mlmonitoring")
+DATABASE_URL = os.environ.get("DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/darpan_db")
 REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379")
 CACHE_TTL = int(os.environ.get("CACHE_TTL", "300"))
 
@@ -76,11 +76,11 @@ CACHE_TTL = int(os.environ.get("CACHE_TTL", "300"))
 # Sample data (mutable)
 # ========================
 SAMPLE_ALERTS: List[Dict[str, Any]] = [
-    {"id": 1, "alert_name": "HighDataDrift", "severity": "warning", "message": "Data drift score 0.42 exceeds threshold 0.3", "metric_name": "model_data_drift", "metric_value": 0.42, "threshold": 0.3, "status": "firing", "fired_at": datetime.now().isoformat(), "acknowledged_at": None, "resolved_at": None, "notified_channels": "slack"},
-    {"id": 2, "alert_name": "LowModelAccuracy", "severity": "critical", "message": "Model accuracy dropped to 0.65 below threshold 0.7", "metric_name": "model_accuracy", "metric_value": 0.65, "threshold": 0.7, "status": "firing", "fired_at": (datetime.now() - timedelta(hours=1)).isoformat(), "acknowledged_at": None, "resolved_at": None, "notified_channels": "slack,email"},
-    {"id": 3, "alert_name": "HighPredictionDrift", "severity": "warning", "message": "Prediction distribution drift detected at 0.35", "metric_name": "model_prediction_drift", "metric_value": 0.35, "threshold": 0.3, "status": "acknowledged", "fired_at": (datetime.now() - timedelta(hours=2)).isoformat(), "acknowledged_at": (datetime.now() - timedelta(hours=1)).isoformat(), "resolved_at": None, "notified_channels": "slack"},
-    {"id": 4, "alert_name": "HighMissingValues", "severity": "info", "message": "Missing values ratio 0.08 exceeds threshold 0.05", "metric_name": "model_missing_values_ratio", "metric_value": 0.08, "threshold": 0.05, "status": "resolved", "fired_at": (datetime.now() - timedelta(days=1)).isoformat(), "acknowledged_at": (datetime.now() - timedelta(hours=20)).isoformat(), "resolved_at": (datetime.now() - timedelta(hours=18)).isoformat(), "notified_channels": "email"},
-    {"id": 5, "alert_name": "CriticalDataDrift", "severity": "critical", "message": "Critical data drift detected in petal_length feature", "metric_name": "model_data_drift", "metric_value": 0.72, "threshold": 0.6, "status": "resolved", "fired_at": (datetime.now() - timedelta(days=2)).isoformat(), "acknowledged_at": (datetime.now() - timedelta(days=1, hours=20)).isoformat(), "resolved_at": (datetime.now() - timedelta(days=1, hours=18)).isoformat(), "notified_channels": "slack,email"},
+    {"id": 1, "alert_name": "HighMirrorDifferential", "severity": "warning", "message": "Mirror differential score 0.42 exceeds threshold 0.3", "metric_name": "darpan_mirror_differential", "metric_value": 0.42, "threshold": 0.3, "status": "firing", "fired_at": datetime.now().isoformat(), "acknowledged_at": None, "resolved_at": None, "notified_channels": "slack"},
+    {"id": 2, "alert_name": "LowMirrorAccuracy", "severity": "critical", "message": "Mirror accuracy dropped to 0.65 below threshold 0.7", "metric_name": "darpan_accuracy", "metric_value": 0.65, "threshold": 0.7, "status": "firing", "fired_at": (datetime.now() - timedelta(hours=1)).isoformat(), "acknowledged_at": None, "resolved_at": None, "notified_channels": "slack,email"},
+    {"id": 3, "alert_name": "HighReflectionShift", "severity": "warning", "message": "Prediction reflection shift detected at 0.35", "metric_name": "darpan_prediction_reflection", "metric_value": 0.35, "threshold": 0.3, "status": "acknowledged", "fired_at": (datetime.now() - timedelta(hours=2)).isoformat(), "acknowledged_at": (datetime.now() - timedelta(hours=1)).isoformat(), "resolved_at": None, "notified_channels": "slack"},
+    {"id": 4, "alert_name": "HighMissingValues", "severity": "info", "message": "Missing values ratio 0.08 exceeds threshold 0.05", "metric_name": "darpan_missing_ratio", "metric_value": 0.08, "threshold": 0.05, "status": "resolved", "fired_at": (datetime.now() - timedelta(days=1)).isoformat(), "acknowledged_at": (datetime.now() - timedelta(hours=20)).isoformat(), "resolved_at": (datetime.now() - timedelta(hours=18)).isoformat(), "notified_channels": "email"},
+    {"id": 5, "alert_name": "CriticalMirrorDifferential", "severity": "critical", "message": "Critical mirror differential detected in petal_length feature", "metric_name": "darpan_mirror_differential", "metric_value": 0.72, "threshold": 0.6, "status": "resolved", "fired_at": (datetime.now() - timedelta(days=2)).isoformat(), "acknowledged_at": (datetime.now() - timedelta(days=1, hours=20)).isoformat(), "resolved_at": (datetime.now() - timedelta(days=1, hours=18)).isoformat(), "notified_channels": "slack,email"},
 ]
 
 SAMPLE_ALERT_RULES: List[Dict[str, Any]] = []
@@ -96,31 +96,31 @@ _ab_experiments: Dict[int, Dict[str, Any]] = {}
 _ab_next_id: int = 1
 
 _custom_metrics_store: Dict[str, Dict[str, Any]] = {
-    "custom_drift_mean": {
-        "query": "avg(model_feature_drift)",
+    "custom_reflection_mean": {
+        "query": "avg(darpan_mirror_differential)",
         "threshold": 0.25,
         "direction": "above",
-        "description": "Average feature drift across all features"
+        "description": "Average feature reflection across all features"
     },
-    "data_quality_score": {
-        "query": "1 - model_missing_values_ratio",
+    "mirror_health_score": {
+        "query": "1 - darpan_missing_ratio",
         "threshold": 0.95,
         "direction": "above",
-        "description": "Overall data quality score"
+        "description": "Overall mirror health score"
     }
 }
 
 metrics_history: List[Dict[str, Any]] = [
     {
         "timestamp": datetime.now().isoformat(),
-        "model_accuracy": 0.92,
-        "model_precision": 0.90,
-        "model_recall": 0.91,
-        "model_f1_score": 0.905,
-        "drift_data_drift_score": 0.08,
-        "drift_prediction_drift_score": 0.05,
-        "data_missing_values_ratio": 0.02,
+        "darpan_accuracy": 0.92,
+        "darpan_precision": 0.90,
+        "darpan_recall": 0.91,
+        "darpan_f1_score": 0.905,
+        "darpan_mirror_differential_score": 0.08,
+        "darpan_prediction_reflection_score": 0.05,
+        "darpan_missing_ratio": 0.02,
     }
 ]
 
-_feature_drift_history: List[Dict[str, float]] = []
+_feature_reflection_history: List[Dict[str, float]] = []

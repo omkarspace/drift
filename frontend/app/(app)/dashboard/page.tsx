@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Gauge, RefreshCw, Server, AlertTriangle, History, Bell, LayoutDashboard, TrendingUp, ShieldCheck, Activity, Brain } from "lucide-react"
+import { Gauge, RefreshCw, Server, AlertTriangle, History, LayoutDashboard, TrendingUp, ShieldCheck, Activity, Brain, Sparkles, Clock, ChevronDown } from "lucide-react"
 import { useApi } from "@/hooks/use-api"
 import { getMetricValue, METRICS } from "@/lib/prometheus"
 import { TimeRangeSelector, TimeRange } from "@/components/TimeRangeSelector"
@@ -22,8 +22,8 @@ export default function DashboardPage() {
   const { backendHealth, modelInfo } = useApi()
   
   const [metrics, setMetrics] = useState({
-    dataDrift: null as number | null,
-    predictionDrift: null as number | null,
+    mirrorDifferential: null as number | null,
+    predictionReflection: null as number | null,
     accuracy: null as number | null,
     precision: null as number | null,
     recall: null as number | null,
@@ -36,10 +36,12 @@ export default function DashboardPage() {
   const [alertsOpen, setAlertsOpen] = useState(false)
   const [alertHistoryOpen, setAlertHistoryOpen] = useState(false)
   const [isRefreshing, setIsRefreshing] = useState(false)
+  const [lastUpdated, setLastUpdated] = useState<Date>(new Date())
 
   const handleRefresh = async () => {
     setIsRefreshing(true)
     window.dispatchEvent(new Event('dashboard-refresh'))
+    setLastUpdated(new Date())
     setTimeout(() => setIsRefreshing(false), 1000)
   }
 
@@ -47,10 +49,10 @@ export default function DashboardPage() {
     async function fetchMetrics() {
       setMetricsLoading(true)
       try {
-        const [dataDrift, predictionDrift, accuracy, precision, recall, f1, missingValues] = 
+        const [mirrorDifferential, predictionReflection, accuracy, precision, recall, f1, missingValues] = 
           await Promise.all([
-            getMetricValue(METRICS.dataDrift).catch(() => null),
-            getMetricValue(METRICS.predictionDrift).catch(() => null),
+            getMetricValue(METRICS.mirrorDifferential).catch(() => null),
+            getMetricValue(METRICS.predictionReflection).catch(() => null),
             getMetricValue(METRICS.accuracy).catch(() => null),
             getMetricValue(METRICS.precision).catch(() => null),
             getMetricValue(METRICS.recall).catch(() => null),
@@ -59,14 +61,15 @@ export default function DashboardPage() {
           ])
 
         setMetrics({
-          dataDrift,
-          predictionDrift,
+          mirrorDifferential,
+          predictionReflection,
           accuracy,
           precision,
           recall,
           f1,
           dataQuality: missingValues !== null ? 1 - missingValues : null,
         })
+        setLastUpdated(new Date())
       } catch (err) {
         console.error("Failed to fetch metrics", err)
       } finally {
@@ -86,94 +89,113 @@ export default function DashboardPage() {
     }
   }, [selectedModel, timeRange])
 
+  const tabs = [
+    { value: "overview", label: "Overview", icon: Gauge },
+    { value: "performance", label: "Performance", icon: TrendingUp },
+    { value: "quality", label: "Quality", icon: Activity },
+    { value: "inference", label: "Inference", icon: Server },
+    { value: "analytics", label: "Analytics", icon: Brain },
+  ]
+
   return (
-    <div className="w-full max-w-[1600px] mx-auto py-4 sm:py-6 space-y-6">
-      {/* Header Sticky Container */}
-      <div className="glass-strong rounded-3xl border border-border/40 p-3 sm:p-6 shadow-2xl shadow-primary/5">
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary border border-primary/20 shadow-inner">
-              <LayoutDashboard className="h-7 w-7" />
+    <div className="w-full max-w-[1600px] mx-auto py-3 sm:py-5 space-y-5">
+      {/* ── Command Bar ── */}
+      <div className="rounded-2xl border border-border/30 bg-card/40 backdrop-blur-sm p-4 sm:p-5 transition-all">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
+          {/* Left: title + status */}
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500/15 to-violet-500/15 border border-indigo-500/10">
+              <LayoutDashboard className="h-5 w-5 text-indigo-400" />
             </div>
             <div>
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight gradient-text">Model Observatory</h1>
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground/60">
+              <h1 className="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2">
+                Model Observatory
+                <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-indigo-500/10 to-violet-500/10 border border-indigo-500/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-indigo-400">
+                  <Sparkles className="h-2.5 w-2.5" /> Live
+                </span>
+              </h1>
+              <div className="flex items-center gap-3 text-[11px] text-muted-foreground/50">
                 {backendHealth ? (
-                  <span className="flex items-center gap-1.5 text-emerald-500">
-                    <Server className="h-3.5 w-3.5" /> Platform Active
+                  <span className="flex items-center gap-1 text-emerald-500/80">
+                    <span className="relative flex h-1.5 w-1.5">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    </span>
+                    Connected
                   </span>
                 ) : (
-                  <span className="flex items-center gap-1.5 text-red-500">
-                    <AlertTriangle className="h-3.5 w-3.5" /> Platform Offline
+                  <span className="flex items-center gap-1 text-rose-500/80">
+                    <AlertTriangle className="h-3 w-3" /> Offline
                   </span>
                 )}
-                <span>•</span>
-                <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="h-3.5 w-3.5" /> Production Grade
+                <span className="text-border">•</span>
+                <span className="flex items-center gap-1">
+                  <Clock className="h-3 w-3" />
+                  Updated {lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
               </div>
             </div>
           </div>
           
-          <div className="flex flex-col sm:flex-row items-center gap-3">
+          {/* Right: controls */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
             <MultiModelSelector
               selectedModelId={selectedModel}
               onSelectModel={setSelectedModel}
             />
-            <div className="h-10 w-[1px] bg-border/40 hidden sm:block mx-1" />
-            <div className="flex items-center gap-2">
+            
+            <div className="hidden sm:block h-8 w-px bg-border/20" />
+            
+            <div className="flex items-center gap-1.5">
               <TimeRangeSelector value={timeRange} onChange={setTimeRange} />
+              
               <button
                 onClick={handleRefresh}
                 disabled={isRefreshing}
-                className="h-10 w-10 flex items-center justify-center rounded-xl bg-muted/50 hover:bg-muted transition-all border border-border/40 disabled:opacity-50"
+                className="h-9 w-9 flex items-center justify-center rounded-xl border border-border/30 bg-card/40 text-muted-foreground/60 hover:text-foreground hover:bg-card/80 hover:border-border/50 transition-all disabled:opacity-40"
+                aria-label="Refresh metrics"
               >
-                <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
               </button>
+              
               <button
                 onClick={() => setAlertHistoryOpen(true)}
-                className="h-10 w-10 flex items-center justify-center rounded-xl bg-muted/50 hover:bg-muted transition-all border border-border/40"
+                className="h-9 w-9 flex items-center justify-center rounded-xl border border-border/30 bg-card/40 text-muted-foreground/60 hover:text-foreground hover:bg-card/80 hover:border-border/50 transition-all"
+                aria-label="View alert history"
               >
-                <History className="h-4 w-4" />
+                <History className="h-3.5 w-3.5" />
               </button>
+              
               <DataExport data={sampleExportData} />
             </div>
           </div>
         </div>
         
-        <div className="mt-6 pt-6 border-t border-border/20">
+        {/* Model stats strip */}
+        <div className="mt-4 pt-4 border-t border-border/15">
           <ModelStats modelId={selectedModel} />
         </div>
       </div>
 
-      {/* Main Content Tabs */}
-      <Tabs defaultValue="overview" className="space-y-6">
-        <div className="relative">
-          <div className="overflow-x-auto hide-scrollbar glass-mask-edge pb-1">
-            <div className="glass rounded-2xl p-1.5 border border-border/40 inline-flex shadow-sm min-w-max ml-1">
-              <TabsList className="bg-transparent border-none gap-1">
-                <TabsTrigger value="overview" className="rounded-xl data-[state=active]:glass-strong data-[state=active]:shadow-md gap-2 px-4 whitespace-nowrap">
-                  <Gauge className="w-4 h-4" />
-                  <span className="font-bold text-[10px] sm:text-xs uppercase tracking-widest">Overview</span>
-                </TabsTrigger>
-                <TabsTrigger value="performance" className="rounded-xl data-[state=active]:glass-strong data-[state=active]:shadow-md gap-2 px-4 whitespace-nowrap">
-                  <TrendingUp className="w-4 h-4" />
-                  <span className="font-bold text-[10px] sm:text-xs uppercase tracking-widest">Performance</span>
-                </TabsTrigger>
-                <TabsTrigger value="quality" className="rounded-xl data-[state=active]:glass-strong data-[state=active]:shadow-md gap-2 px-4 whitespace-nowrap">
-                  <Activity className="w-4 h-4" />
-                  <span className="font-bold text-[10px] sm:text-xs uppercase tracking-widest">Quality</span>
-                </TabsTrigger>
-                <TabsTrigger value="inference" className="rounded-xl data-[state=active]:glass-strong data-[state=active]:shadow-md gap-2 px-4 whitespace-nowrap">
-                  <Server className="w-4 h-4" />
-                  <span className="font-bold text-[10px] sm:text-xs uppercase tracking-widest">Inference</span>
-                </TabsTrigger>
-                <TabsTrigger value="analytics" className="rounded-xl data-[state=active]:glass-strong data-[state=active]:shadow-md gap-2 px-4 whitespace-nowrap">
-                  <Brain className="w-4 h-4" />
-                  <span className="font-bold text-[10px] sm:text-xs uppercase tracking-widest">Analytics</span>
-                </TabsTrigger>
-              </TabsList>
-            </div>
+      {/* ── Tab Navigation ── */}
+      <Tabs defaultValue="overview" className="space-y-5">
+        <div className="overflow-x-auto hide-scrollbar">
+          <div className="inline-flex rounded-xl border border-border/30 bg-card/30 backdrop-blur-sm p-1 min-w-max">
+            <TabsList className="bg-transparent border-none gap-0.5">
+              {tabs.map((tab) => {
+                const Icon = tab.icon
+                return (
+                  <TabsTrigger
+                    key={tab.value}
+                    value={tab.value}
+                    className="rounded-lg px-4 py-2 gap-2 text-muted-foreground/60 data-[state=active]:bg-card/80 data-[state=active]:text-foreground data-[state=active]:shadow-sm data-[state=active]:border data-[state=active]:border-border/30 transition-all whitespace-nowrap"
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    <span className="text-[11px] font-semibold uppercase tracking-wider">{tab.label}</span>
+                  </TabsTrigger>
+                )
+              })}
+            </TabsList>
           </div>
         </div>
 

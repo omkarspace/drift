@@ -1,5 +1,5 @@
 """
-Decorators for monitoring model predictions with Drift.
+Decorators for monitoring model reflections with Darpan.
 """
 
 import functools
@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 class monitor:
     """
-    Decorator to automatically log predictions to Drift.
+    Decorator to automatically log reflections to Darpan.
     
     Usage:
         @monitor(api_url="http://localhost:8000", model_id="my-model")
@@ -31,10 +31,10 @@ class monitor:
         self._client = None
 
     def _get_client(self):
-        """Lazy-load the DriftClient."""
+        """Lazy-load the DarpanMirror."""
         if self._client is None:
-            from drift_sdk import DriftClient
-            self._client = DriftClient(
+            from darpan_sdk import DarpanMirror
+            self._client = DarpanMirror(
                 api_url=self.api_url,
                 model_id=self.model_id,
                 api_key=self.api_key,
@@ -54,36 +54,36 @@ class monitor:
                 
                 if features is not None:
                     client = self._get_client()
-                    client.log_prediction(
+                    client.log_reflection(
                         features=features,
                         prediction=result,
                         model_id=self.model_id,
                     )
             except Exception as e:
-                logger.warning(f"Failed to log prediction to Drift: {e}")
+                logger.warning(f"Failed to log reflection to Darpan: {e}")
             
             return result
         
         return wrapper
 
 
-def track_prediction(
+def track_reflection(
     api_url: str = "http://localhost:8000",
     model_id: str = "default",
     features_arg: int = 0,
     result_arg: int = 0,
 ):
     """
-    Decorator factory for more control over prediction tracking.
+    Decorator factory for more control over reflection tracking.
     
     Args:
-        api_url: Drift API URL
+        api_url: Darpan API URL
         model_id: Model identifier
         features_arg: Index of features argument (default: 0)
         result_arg: Index of result to track (default: 0 - assumes single return)
     
     Usage:
-        @track_prediction(model_id="fraud-detector", features_arg=0)
+        @track_reflection(model_id="fraud-detector", features_arg=0)
         def predict(features):
             return model.predict(features)
     """
@@ -93,23 +93,23 @@ def track_prediction(
             result = func(*args, **kwargs)
             
             try:
-                from drift_sdk import DriftClient
+                from darpan_sdk import DarpanMirror
                 
                 features = args[features_arg] if features_arg < len(args) else kwargs.get('features')
                 
                 prediction = result[result_arg] if isinstance(result, (list, tuple)) else result
                 
-                client = DriftClient(
+                client = DarpanMirror(
                     api_url=api_url,
                     model_id=model_id,
                     async_mode=True,
                 )
-                client.log_prediction(
+                client.log_reflection(
                     features=features,
                     prediction=prediction,
                 )
             except Exception as e:
-                logger.warning(f"Failed to track prediction: {e}")
+                logger.warning(f"Failed to track reflection: {e}")
             
             return result
         

@@ -1,52 +1,72 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Menu, X, Github, ExternalLink } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { Menu, X, Github, ExternalLink, Sparkles } from "lucide-react";
+import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
 
 const navigation = [
   { name: "Features", href: "#features" },
+  { name: "SDK", href: "#sdk" },
   { name: "Pricing", href: "#pricing" },
-  { name: "Docs", href: "#" },
   { name: "Dashboard", href: "/dashboard" },
-  { name: "Health", href: "/health" },
-  { name: "Models", href: "/models" },
 ];
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    setScrolled(latest > 20);
+  });
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50">
-      <div className="glass-strong mx-auto border-b border-border/30">
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 sm:py-3.5">
+    <motion.header
+      initial={{ y: -100, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+      className="fixed top-0 left-0 right-0 z-50"
+    >
+      <div className={`mx-auto transition-all duration-500 ${
+        scrolled 
+          ? "mx-4 mt-3 rounded-2xl border border-border/30 glass-strong shadow-xl" 
+          : "border-b border-transparent"
+      }`}>
+        <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5 sm:px-6 sm:py-3">
           <div className="flex items-center gap-x-6 lg:gap-x-10">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-500 shadow-sm sm:h-8 sm:w-8">
-                <span className="text-xs font-bold text-white sm:text-sm">D</span>
+            <Link href="/" className="group flex items-center gap-2.5">
+              {/* Animated logo */}
+              <div className="relative flex h-8 w-8 items-center justify-center sm:h-9 sm:w-9">
+                <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-emerald-500 opacity-80 blur-[2px] group-hover:opacity-100 group-hover:blur-[4px] transition-all duration-300" />
+                <div className="relative flex h-full w-full items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-emerald-500 shadow-lg">
+                  <span className="text-xs font-black text-white sm:text-sm tracking-tight" style={{ fontFamily: 'var(--font-devanagari)' }}>द</span>
+                </div>
               </div>
-              <span className="text-sm font-semibold tracking-tight sm:text-base">Drift</span>
+              <div className="flex flex-col">
+                <span className="text-sm font-bold tracking-tight sm:text-base">Darpan</span>
+                <span className="text-[9px] text-muted-foreground/50 leading-none hidden sm:block">दर्पण</span>
+              </div>
             </Link>
-            <div className="hidden items-center gap-x-6 lg:flex lg:gap-x-8">
+            <div className="hidden items-center gap-x-1 lg:flex">
               {navigation.map((item) => (
                 <Link
                   key={item.name}
                   href={item.href}
-                  className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  className="rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-all hover:text-foreground hover:bg-accent/50"
                 >
                   {item.name}
                 </Link>
               ))}
               <Link
                 href="#"
-                className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-all hover:text-foreground hover:bg-accent/50"
               >
-                <Github className="h-4 w-4" />
+                <Github className="h-3.5 w-3.5" />
                 GitHub
-                <ExternalLink className="h-3 w-3 opacity-50" />
+                <ExternalLink className="h-2.5 w-2.5 opacity-40" />
               </Link>
             </div>
           </div>
@@ -54,16 +74,20 @@ export function Header() {
             <ThemeToggle />
             <div className="hidden items-center gap-2 lg:flex">
               <Link href="/login">
-                <Button variant="ghost" size="sm" className="text-sm text-muted-foreground hover:text-foreground">
+                <Button variant="ghost" size="sm" className="text-sm text-muted-foreground hover:text-foreground rounded-lg">
                   Sign in
                 </Button>
               </Link>
               <Link href="/onboarding">
                 <Button 
                   size="sm" 
-                  className="rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 px-4 text-sm text-white shadow-sm shadow-emerald-500/20 hover:shadow-md hover:shadow-emerald-500/25"
+                  className="group relative rounded-full px-5 text-sm text-white overflow-hidden"
                 >
-                  Get Started
+                  <div className="absolute inset-0 bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500 animate-gradient" />
+                  <span className="relative flex items-center gap-1.5">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Get Started
+                  </span>
                 </Button>
               </Link>
             </div>
@@ -86,51 +110,68 @@ export function Header() {
       {/* Mobile menu */}
       <AnimatePresence>
         {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
-            className="glass-strong overflow-hidden border-b border-border/30 lg:hidden"
-          >
-            <div className="space-y-1 px-4 py-4 sm:px-6">
-              {navigation.map((item) => (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-background/80 backdrop-blur-sm lg:hidden"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+            <motion.div
+              initial={{ opacity: 0, y: -10, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 0.98 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute top-full left-4 right-4 mt-2 glass-strong overflow-hidden rounded-2xl border border-border/30 shadow-2xl lg:hidden"
+            >
+              <div className="space-y-0.5 p-3">
+                {navigation.map((item, i) => (
+                  <motion.div
+                    key={item.name}
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.05 }}
+                  >
+                    <Link
+                      href={item.href}
+                      className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      {item.name}
+                    </Link>
+                  </motion.div>
+                ))}
                 <Link
-                  key={item.name}
-                  href={item.href}
-                  className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  href="#"
+                  className="flex items-center gap-2 rounded-xl px-4 py-3 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  {item.name}
+                  <Github className="h-4 w-4" />
+                  GitHub
                 </Link>
-              ))}
-              <Link
-                href="#"
-                className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <Github className="h-4 w-4" />
-                GitHub
-              </Link>
-              <div className="flex flex-col gap-2 pt-3">
-                <Link href="/login">
-                  <Button variant="ghost" size="sm" className="justify-start text-muted-foreground">
-                    Sign in
-                  </Button>
-                </Link>
-                <Link href="/onboarding">
-                  <Button 
-                    size="sm" 
-                    className="rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 text-white shadow-sm"
-                  >
-                    Get Started
-                  </Button>
-                </Link>
+                <div className="border-t border-border/30 pt-3 mt-2 flex flex-col gap-2 px-1">
+                  <Link href="/login">
+                    <Button variant="ghost" size="sm" className="w-full justify-start text-muted-foreground">
+                      Sign in
+                    </Button>
+                  </Link>
+                  <Link href="/onboarding">
+                    <Button 
+                      size="sm" 
+                      className="w-full rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500 text-white"
+                    >
+                      <Sparkles className="mr-1.5 h-3.5 w-3.5" />
+                      Get Started
+                    </Button>
+                  </Link>
+                </div>
               </div>
-            </div>
-          </motion.div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
-    </header>
+    </motion.header>
   );
 }

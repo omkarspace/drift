@@ -1,52 +1,83 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Github } from "lucide-react";
+import { ArrowRight, Github, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 
 export function CTA() {
   return (
     <section className="py-24 lg:py-32">
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="relative overflow-hidden rounded-3xl border border-border/40 bg-card/40 p-10 backdrop-blur-sm lg:p-16"
+          transition={{ duration: 0.6 }}
+          className="relative overflow-hidden rounded-3xl border border-border/30 p-10 lg:p-16"
         >
-          {/* Gaussian blur gradient backgrounds */}
-          <div className="pointer-events-none absolute inset-0 -z-10">
-            <div 
-              className="absolute -top-20 -right-20 h-[350px] w-[350px] animate-pulse-glow rounded-full opacity-25 blur-[100px] dark:opacity-35"
-              style={{ background: 'oklch(0.65 0.2 170)' }}
+          {/* Animated gradient background */}
+          <div className="absolute inset-0 -z-10 bg-gradient-to-br from-indigo-500/10 via-violet-500/5 to-emerald-500/10" />
+          
+          {/* Gradient orbs */}
+          <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+            <motion.div 
+              className="absolute -top-20 -right-20 h-[350px] w-[350px] rounded-full opacity-20 blur-[100px] dark:opacity-30"
+              style={{ background: 'oklch(0.55 0.22 265)' }}
+              animate={{ scale: [1, 1.2, 1] }}
+              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
             />
-            <div 
-              className="absolute -bottom-20 -left-20 h-[300px] w-[300px] animate-float rounded-full opacity-20 blur-[90px] dark:opacity-30"
-              style={{ background: 'oklch(0.6 0.18 210)' }}
+            <motion.div 
+              className="absolute -bottom-20 -left-20 h-[300px] w-[300px] rounded-full opacity-15 blur-[90px] dark:opacity-25"
+              style={{ background: 'oklch(0.7 0.16 160)' }}
+              animate={{ scale: [1, 1.15, 1], x: [0, 20, 0] }}
+              transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
             />
           </div>
+
+          {/* Top gradient line */}
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-500/40 to-transparent" />
           
           <div className="relative mx-auto max-w-2xl text-center">
-            <h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-              Stop flying blind on your ML models
+            <motion.div
+              initial={{ scale: 0 }}
+              whileInView={{ scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ type: "spring", duration: 0.5 }}
+              className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-500 shadow-lg shadow-indigo-500/20"
+            >
+              <Sparkles className="h-7 w-7 text-white" />
+            </motion.div>
+
+            <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+              Stop flying blind.{" "}
+              <span className="gradient-text">Deploy your mirror.</span>
             </h2>
-            <p className="mt-4 text-pretty text-muted-foreground">
-              Get started with Drift in minutes. Deploy with Docker Compose or try
-              the demo mode with a pre-loaded Iris classifier.
+            <p className="mt-4 text-pretty text-muted-foreground sm:text-lg">
+              Get started with Darpan in minutes. Correlate drift with LLM quality 
+              and protect your production traffic with active guardrails.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button size="lg" className="group h-12 rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 px-7 text-white hover:opacity-90">
-                Start Monitoring
-                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              <Button 
+                size="lg" 
+                className="group relative h-12 w-full overflow-hidden rounded-full px-8 text-white shadow-lg shadow-indigo-500/20 sm:w-auto"
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500 animate-gradient" />
+                <span className="relative flex items-center gap-2">
+                  Deploy Your Mirror
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </span>
               </Button>
-              <Button size="lg" variant="outline" className="h-12 rounded-full border-border/60 px-6">
+              <Button 
+                size="lg" 
+                variant="outline" 
+                className="h-12 w-full rounded-full border-border/50 px-6 sm:w-auto hover:bg-white/5 backdrop-blur-sm"
+              >
                 <Github className="mr-2 h-4 w-4" />
                 Star on GitHub
               </Button>
             </div>
-            <p className="mt-6 text-xs text-muted-foreground">
-              Open source under MIT License. No credit card required.
+            <p className="mt-8 text-xs text-muted-foreground/60" style={{ fontFamily: 'var(--font-devanagari)' }}>
+              दर्पण — Quality & Truth Reflected in ML
             </p>
           </div>
         </motion.div>

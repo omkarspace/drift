@@ -93,7 +93,7 @@ class TestAutoRetrainManager:
         
         with patch.dict(os.environ, {'AUTO_RETRAIN_ENABLED': 'false'}):
             # Reload module to pick up env var
-            result = manager.should_retrain({'model_data_drift': 0.8})
+            result = manager.should_retrain({'darpan_mirror_differential': 0.8})
             # Without proper env reload, we test the logic directly
             assert manager.last_retrain_time is None
     
@@ -106,7 +106,7 @@ class TestAutoRetrainManager:
         manager.retrain_cooldown = 0  # Disable cooldown for test
         
         # High drift should trigger retrain
-        result = manager.should_retrain({'model_data_drift': 0.8, 'model_accuracy': 0.9})
+        result = manager.should_retrain({'darpan_mirror_differential': 0.8, 'darpan_accuracy': 0.9})
         # Note: actual result depends on env var
     
     def test_should_retrain_low_accuracy(self):
@@ -118,7 +118,7 @@ class TestAutoRetrainManager:
         manager.retrain_cooldown = 0
         
         # Low accuracy should trigger retrain
-        result = manager.should_retrain({'model_data_drift': 0.1, 'model_accuracy': 0.5})
+        result = manager.should_retrain({'darpan_mirror_differential': 0.1, 'darpan_accuracy': 0.5})
 
 
 class TestABTestManager:

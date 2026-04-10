@@ -1,16 +1,13 @@
 """
-sklearn integration for Drift SDK.
-Provides auto-wrapping for sklearn models.
+XGBoost integration for Darpan SDK.
+Provides auto-wrapping for XGBoost models.
 """
 
-from typing import Any, Optional
-from functools import wraps
+from typing import Any
 
 
-class SklearnWrapper:
-    """
-    Wrapper for sklearn models that automatically logs predictions.
-    """
+class XGBoostMirrorWrapper:
+    """Wrapper for XGBoost models that automatically logs reflections."""
     
     def __init__(self, model: Any, client: Any, model_id: str):
         self._model = model
@@ -18,22 +15,22 @@ class SklearnWrapper:
         self._model_id = model_id
     
     def predict(self, X: Any) -> Any:
-        """Predict and log to Drift."""
+        """Predict and log reflections to Darpan."""
         prediction = self._model.predict(X)
         
-        self._client.log_prediction(
+        self._client.log_reflection(
             features=_extract_features(X),
-            prediction=_extract_prediction_value(prediction),
+            prediction=int(prediction[0]) if hasattr(prediction, '__getitem__') else int(prediction),
             model_id=self._model_id,
         )
         
         return prediction
     
     def predict_proba(self, X: Any) -> Any:
-        """Predict probabilities and log to Drift."""
+        """Predict probabilities and log reflections to Darpan."""
         proba = self._model.predict_proba(X)
         
-        self._client.log_prediction(
+        self._client.log_reflection(
             features=_extract_features(X),
             prediction={"class_probs": proba[0].tolist() if len(proba) > 0 else []},
             model_id=self._model_id,
@@ -67,26 +64,6 @@ def _extract_features(X: Any) -> dict:
     return {"input": str(X)}
 
 
-def _extract_prediction_value(prediction: Any) -> Any:
-    """Extract single prediction value."""
-    if hasattr(prediction, '__iter__') and not isinstance(prediction, (str, dict)):
-        try:
-            return int(prediction[0])
-        except (TypeError, IndexError):
-            pass
-    return prediction
-
-
-def wrap_sklearn(model: Any, client: Any, model_id: str) -> SklearnWrapper:
-    """
-    Wrap an sklearn model to automatically log predictions.
-    
-    Args:
-        model: An sklearn estimator
-        client: DriftClient instance
-        model_id: Model identifier
-    
-    Returns:
-        SklearnWrapper: Wrapped model
-    """
-    return SklearnWrapper(model, client, model_id)
+def wrap_xgboost(model: Any, client: Any, model_id: str) -> XGBoostMirrorWrapper:
+    """Wrap an XGBoost model to automatically log reflections."""
+    return XGBoostMirrorWrapper(model, client, model_id)

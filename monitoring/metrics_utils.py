@@ -15,9 +15,9 @@ import numpy as np
 from prometheus_client import CollectorRegistry, Gauge, push_to_gateway
 
 
-def calculate_drift_statistics(df_current: pd.DataFrame, df_reference: pd.DataFrame) -> Dict[str, float]:
+def calculate_reflection_statistics(df_current: pd.DataFrame, df_reference: pd.DataFrame) -> Dict[str, float]:
     """
-    Calculate drift statistics between current and reference data.
+    Calculate reflection statistics (differentials) between current and reference data.
     """
     numeric_cols = df_current.select_dtypes(include=[np.number]).columns
     stats = {}
@@ -106,41 +106,41 @@ def push_custom_metrics(
     push_to_gateway(gateway_url, job=job, registry=registry)
 
 
-def create_drift_report_summary(metrics: Dict[str, Any], timestamp: Optional[datetime] = None) -> str:
-    """Create a text summary of drift report."""
+def create_reflection_report_summary(metrics: Dict[str, Any], timestamp: Optional[datetime] = None) -> str:
+    """Create a text summary of mirror reflection report."""
     if timestamp is None:
         timestamp = datetime.now()
     
     lines = [
         "=" * 50,
-        "ML Model Monitoring Report Summary",
+        "Darpan Mirror Reflection Summary (दर्पण)",
         f"Generated: {timestamp.isoformat()}",
         "=" * 50,
         "",
-        f"Data Drift: {metrics.get('model_data_drift', 'N/A'):.4f}",
-        f"Prediction Drift: {metrics.get('model_prediction_drift', 'N/A'):.4f}",
-        f"Accuracy: {metrics.get('model_accuracy', 'N/A'):.4f}",
-        f"Precision: {metrics.get('model_precision', 'N/A'):.4f}",
-        f"Recall: {metrics.get('model_recall', 'N/A'):.4f}",
-        f"F1 Score: {metrics.get('model_f1', 'N/A'):.4f}",
-        f"Missing Values: {metrics.get('model_missing_values_ratio', 'N/A'):.4f}",
+        f"Mirror Differential: {metrics.get('darpan_mirror_differential', 'N/A'):.4f}",
+        f"Output Reflection: {metrics.get('darpan_prediction_reflection', 'N/A'):.4f}",
+        f"Accuracy: {metrics.get('darpan_accuracy', 'N/A'):.4f}",
+        f"Precision: {metrics.get('darpan_precision', 'N/A'):.4f}",
+        f"Recall: {metrics.get('darpan_recall', 'N/A'):.4f}",
+        f"F1 Score: {metrics.get('darpan_f1', 'N/A'):.4f}",
+        f"Missing Ratio: {metrics.get('darpan_missing_ratio', 'N/A'):.4f}",
         "",
     ]
     
-    feature_drift = metrics.get('feature_drift', {})
-    if feature_drift:
-        lines.append("Feature Drift:")
-        for feature, drift in feature_drift.items():
-            lines.append(f"  {feature}: {drift:.4f}")
+    feature_reflection = metrics.get('feature_reflection', {})
+    if feature_reflection:
+        lines.append("Feature Reflection Scores:")
+        for feature, reflection_score in feature_reflection.items():
+            lines.append(f"  {feature}: {reflection_score:.4f}")
         lines.append("")
     
-    lines.append("Alerts:")
-    if metrics.get('model_data_drift', 0) > 0.3:
-        lines.append("  WARNING: High data drift detected")
-    if metrics.get('model_accuracy', 1) < 0.7:
-        lines.append("  WARNING: Low model accuracy")
-    if metrics.get('model_prediction_drift', 0) > 0.3:
-        lines.append("  WARNING: High prediction drift")
+    lines.append("Insights:")
+    if metrics.get('darpan_mirror_differential', 0) > 0.3:
+        lines.append("  ALERT: Significant feature reflection shift detected")
+    if metrics.get('darpan_accuracy', 1) < 0.7:
+        lines.append("  ALERT: Fidelity drop - mirror accuracy low")
+    if metrics.get('darpan_prediction_reflection', 0) > 0.3:
+        lines.append("  ALERT: Significant prediction shift detected")
     
     lines.append("=" * 50)
     

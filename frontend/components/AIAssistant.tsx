@@ -17,19 +17,19 @@ function generateSmartResponse(userInput: string, intelligence: any): string {
     return intelligence.summary
   }
   if (t.includes("recommend") || t.includes("suggest") || t.includes("action")) {
-    return `Based on current drift levels, I've identified the following recommendations: ${intelligence.recommendations.join(" ")}`
+    return `Based on current reflection levels, I've identified the following recommendations: ${intelligence.recommendations.join(" ")}`
   }
-  if (t.includes("drift")) {
-    return `Current drift score is ${intelligence.key_metrics.drift}. We consider anything above 0.2 a warning and above 0.4 as critical.`
+  if (t.includes("reflection") || t.includes("mirror") || t.includes("deviation")) {
+    return `Current mirror deviation score is ${intelligence.key_metrics.reflection}. We consider anything above 0.2 a warning and above 0.4 as critical.`
   }
   if (t.includes("llm")) {
-    return `LLM quality metrics are holding steady. We're monitoring correlations between tabular feature drift and model toxicity/flagging.`
+    return `LLM quality metrics are holding steady. We're monitoring correlations between tabular mirror differentials and model toxicity/flagging.`
   }
   
-  return "I'm not sure about that specific query. Try asking about 'system health', 'recommendations', or 'drift status'."
+  return "I'm not sure about that specific query. Try asking about 'system health', 'recommendations', or 'reflection status'."
 }
 
-export function AIAssistant(): JSX.Element {
+export function AIAssistant() {
   const [messages, setMessages] = useState<Msg[]>([
     { id: "ai-1", role: "ai", text: "Connecting to Model Observatory intelligence..." },
   ])
@@ -41,7 +41,7 @@ export function AIAssistant(): JSX.Element {
   const promptTemplates = [
     "Summarize system health",
     "What are your recommendations?",
-    "Check for drift alerts",
+    "Check for deviation alerts",
     "How is the LLM performing?",
   ]
 
@@ -49,6 +49,7 @@ export function AIAssistant(): JSX.Element {
     async function fetchIntelligence() {
       try {
         const res = await fetch('http://localhost:8000/analytics/intelligence')
+        if (!res.ok) throw new Error("API down")
         const data = await res.json()
         setIntelligence(data)
         setMessages(m => [
@@ -57,10 +58,13 @@ export function AIAssistant(): JSX.Element {
         ])
       } catch (err) {
         console.error("AI Assistant intelligence fetch failed", err)
-        setMessages(m => [
-          ...m,
-          { id: "ai-err", role: "ai", text: "I'm having trouble reaching the analytics engine. Some data may be unavailable." }
-        ])
+        setMessages(m => {
+          if (m.some(msg => msg.id === "ai-err")) return m;
+          return [
+            ...m,
+            { id: "ai-err", role: "ai", text: "I'm having trouble reaching the analytics engine. Some data may be unavailable." }
+          ]
+        })
       }
     }
     fetchIntelligence()
@@ -68,7 +72,7 @@ export function AIAssistant(): JSX.Element {
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem("drift_recent_prompts")
+      const raw = localStorage.getItem("darpan_recent_prompts")
       if (raw) setRecentPrompts(JSON.parse(raw))
     } catch {}
   }, [])
@@ -98,7 +102,7 @@ export function AIAssistant(): JSX.Element {
       
       const next = [text, ...recentPrompts.filter((p) => p !== text)].slice(0, 5)
       setRecentPrompts(next)
-      localStorage.setItem("drift_recent_prompts", JSON.stringify(next))
+      localStorage.setItem("darpan_recent_prompts", JSON.stringify(next))
     }, 600)
   }
 
@@ -142,11 +146,11 @@ export function AIAssistant(): JSX.Element {
         <div ref={endRef} />
       </div>
       <div className="flex gap-2 pt-2">
-        <label htmlFor="ai-chat-input" className="sr-only">Ask Drift AI</label>
+        <label htmlFor="ai-chat-input" className="sr-only">Consult Darpan Observer</label>
         <input
           id="ai-chat-input"
           className="flex-1 border rounded-md px-3 py-2 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-primary"
-          placeholder={loading ? "Thinking..." : "Ask Drift AI..."}
+          placeholder={loading ? "Reflecting..." : "Consult Darpan Observer..."}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={onKeyDown}

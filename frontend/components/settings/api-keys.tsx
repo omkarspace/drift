@@ -21,14 +21,14 @@ export function APIKeysSettings() {
     {
       id: "1",
       name: "Production SDK",
-      prefix: "dr_live_...",
+      prefix: "dp_live_...",
       created_at: "2024-03-10T12:00:00Z",
       last_used_at: "2h ago"
     },
     {
       id: "2",
       name: "Staging Pipeline",
-      prefix: "dr_test_...",
+      prefix: "dp_test_...",
       created_at: "2024-04-01T09:30:00Z",
       last_used_at: "1d ago"
     }
@@ -59,7 +59,7 @@ export function APIKeysSettings() {
       <div className="flex items-center justify-between">
         <div className="space-y-1">
           <h2 className="text-xl font-bold tracking-tight">API Keys</h2>
-          <p className="text-sm text-muted-foreground">Manage keys for the Drift SDK and CLI.</p>
+          <p className="text-sm text-muted-foreground">Manage keys for the Darpan SDK and Mirror CLI.</p>
         </div>
         <Button className="rounded-xl shadow-sm gap-2">
           <Plus className="w-4 h-4" />

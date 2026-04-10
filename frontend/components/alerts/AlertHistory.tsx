@@ -34,6 +34,8 @@ export interface AlertHistoryItem {
 
 interface AlertHistoryProps {
   className?: string
+  isOpen?: boolean
+  onClose?: () => void
 }
 
 const severityConfig = {
@@ -63,9 +65,11 @@ const severityConfig = {
   }
 }
 
-export function AlertHistory({ className }: AlertHistoryProps) {
+export function AlertHistory({ className, isOpen = true, onClose }: AlertHistoryProps) {
   const [searchQuery, setSearchQuery] = useState("")
   const [severityFilter, setSeverityFilter] = useState<string>("all")
+
+  if (!isOpen) return null
 
   const formatTimeAgo = (date: Date) => {
     const seconds = Math.floor((new Date().getTime() - date.getTime()) / 1000)
@@ -79,8 +83,10 @@ export function AlertHistory({ className }: AlertHistoryProps) {
   }
 
   return (
-    <div className={cn("flex h-full gap-4", className)}>
-      <div className="flex-1 flex flex-col bg-card rounded-xl border border-border/50 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
+      
+      <div className={cn("relative w-full max-w-2xl h-[80vh] flex flex-col bg-card rounded-xl border border-border/50 overflow-hidden shadow-2xl", className)}>
         <div className="p-4 border-b border-border/50">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
@@ -89,9 +95,17 @@ export function AlertHistory({ className }: AlertHistoryProps) {
                 Alert History
               </h2>
             </div>
-            <button className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">
-              <Download className="w-4 h-4 text-slate-500" />
-            </button>
+            <div className="flex items-center gap-2">
+              <button className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">
+                <Download className="w-4 h-4 text-slate-500" />
+              </button>
+              <button 
+                onClick={onClose}
+                className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+              >
+                <XCircle className="w-4 h-4 text-slate-500" />
+              </button>
+            </div>
           </div>
 
           <div className="relative mb-3">
@@ -109,6 +123,7 @@ export function AlertHistory({ className }: AlertHistoryProps) {
 
           <div className="flex gap-2 flex-wrap">
             <select
+              title="severityFilter"
               value={severityFilter}
               onChange={(e) => setSeverityFilter(e.target.value)}
               className="px-3 py-1.5 text-xs bg-muted/50 border border-border/50 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"

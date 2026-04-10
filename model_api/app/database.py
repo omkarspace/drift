@@ -47,14 +47,14 @@ def get_db_connection():
         return None
 
 
-async def save_prediction_to_db(record: Dict) -> bool:
-    """Save prediction to PostgreSQL"""
+async def save_reflection_to_db(record: Dict) -> bool:
+    """Save reflection to PostgreSQL (Darpan Mirror)"""
     if not POSTGRES_AVAILABLE:
         return False
 
     tenant_id = current_tenant_id.get()
     if not tenant_id and not bypass_rls.get():
-        logger.error("Cannot insert prediction without a tenant_id set in context.")
+        logger.error("Cannot insert reflection without a tenant_id set in context.")
         return False
 
     conn = get_db_connection()
@@ -68,8 +68,8 @@ async def save_prediction_to_db(record: Dict) -> bool:
     try:
         cursor = conn.cursor(cursor_factory=RealDictCursor)
         cursor.execute("""
-            INSERT INTO predictions 
-            (tenant_id, prediction_uuid, created_at, sepal_length, sepal_width, 
+            INSERT INTO reflections 
+            (tenant_id, reflection_uuid, created_at, sepal_length, sepal_width, 
              petal_length, petal_width, prediction, actual_class)
             VALUES (%(tenant_id)s, %(prediction_id)s, %(timestamp)s, %(sepal_length)s, 
                     %(sepal_width)s, %(petal_length)s, %(petal_width)s, 
@@ -86,8 +86,8 @@ async def save_prediction_to_db(record: Dict) -> bool:
         return False
 
 
-async def get_prediction_from_db(prediction_id: str) -> Optional[Dict]:
-    """Get prediction from PostgreSQL"""
+async def get_reflection_from_db(reflection_id: str) -> Optional[Dict]:
+    """Get reflection from PostgreSQL (Darpan Mirror)"""
     if not POSTGRES_AVAILABLE:
         return None
 
@@ -97,7 +97,7 @@ async def get_prediction_from_db(prediction_id: str) -> Optional[Dict]:
 
     try:
         cursor = conn.cursor(cursor_factory=RealDictCursor)
-        cursor.execute("SELECT * FROM predictions WHERE prediction_uuid = %s", (prediction_id,))
+        cursor.execute("SELECT * FROM reflections WHERE reflection_uuid = %s", (reflection_id,))
         result = cursor.fetchone()
         cursor.close()
         conn.close()

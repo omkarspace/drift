@@ -15,14 +15,15 @@ interface PerformanceTabProps {
 
 export function PerformanceTab({ metrics, metricsLoading, selectedModel }: PerformanceTabProps) {
   return (
-    <div className="space-y-6 animate-fade-in-up">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div className="space-y-5 animate-fade-in-up">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <MetricCard
           title="Precision"
           value={metrics.precision}
           description="Model precision score"
           thresholds={{ warning: 0.6, critical: 0.8 }}
           isLoading={metricsLoading}
+          icon={<span className="text-sm">🎯</span>}
         />
         <MetricCard
           title="Recall"
@@ -30,6 +31,7 @@ export function PerformanceTab({ metrics, metricsLoading, selectedModel }: Perfo
           description="Model recall score"
           thresholds={{ warning: 0.6, critical: 0.8 }}
           isLoading={metricsLoading}
+          icon={<span className="text-sm">🔍</span>}
         />
         <MetricCard
           title="F1 Score"
@@ -37,22 +39,33 @@ export function PerformanceTab({ metrics, metricsLoading, selectedModel }: Perfo
           description="Harmonic mean"
           thresholds={{ warning: 0.6, critical: 0.8 }}
           isLoading={metricsLoading}
+          icon={<span className="text-sm">⚡</span>}
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="glass-strong rounded-2xl border border-border/30 p-6">
-          <div className="flex items-center gap-2 mb-6 text-primary">
-            <Binary className="w-5 h-5" />
-            <h3 className="font-bold">Error Analysis</h3>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="rounded-2xl border border-border/30 bg-card/40 backdrop-blur-sm p-5">
+          <div className="flex items-center gap-2.5 mb-5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-500/10">
+              <Binary className="w-4 h-4 text-rose-400" />
+            </div>
+            <div>
+              <h3 className="font-bold text-sm tracking-tight">Error Analysis</h3>
+              <p className="text-[10px] text-muted-foreground/40">Confusion matrix breakdown</p>
+            </div>
           </div>
           <ConfusionMatrix title="Classification Confusion Matrix" modelId={selectedModel} />
         </div>
         
-        <div className="glass-strong rounded-2xl border border-border/30 p-6">
-          <div className="flex items-center gap-2 mb-6 text-violet-500">
-            <BarChart3 className="w-5 h-5" />
-            <h3 className="font-bold">A/B Experiments</h3>
+        <div className="rounded-2xl border border-border/30 bg-card/40 backdrop-blur-sm p-5">
+          <div className="flex items-center gap-2.5 mb-5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/10">
+              <BarChart3 className="w-4 h-4 text-violet-400" />
+            </div>
+            <div>
+              <h3 className="font-bold text-sm tracking-tight">A/B Experiments</h3>
+              <p className="text-[10px] text-muted-foreground/40">Model variant comparison</p>
+            </div>
           </div>
           <ABTestDashboard />
         </div>

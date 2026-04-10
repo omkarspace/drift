@@ -1,5 +1,5 @@
 -- PostgreSQL Initialization Script
--- Creates the database schema for ML Model Monitoring
+-- Creates the database schema for Darpan (दर्पण) Platform
 -- This script runs automatically on first container start
 
 -- Enable UUID extension
@@ -20,7 +20,8 @@ CREATE TABLE IF NOT EXISTS users (
     is_admin BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    last_login TIMESTAMP
+    last_login TIMESTAMP,
+    deleted_at TIMESTAMP
 );
 
 CREATE INDEX IF NOT EXISTS idx_users_username ON users(username);
@@ -49,11 +50,11 @@ CREATE INDEX IF NOT EXISTS idx_api_keys_key_id ON api_keys(key_id);
 CREATE INDEX IF NOT EXISTS idx_api_keys_user ON api_keys(user_id);
 CREATE INDEX IF NOT EXISTS idx_api_keys_tenant ON api_keys(tenant_id);
 
--- Predictions table - Using range partitioning for time-series optimization
-CREATE TABLE IF NOT EXISTS predictions (
+-- Reflections table - Using range partitioning for time-series optimization
+CREATE TABLE IF NOT EXISTS reflections (
     id SERIAL,
     tenant_id UUID NOT NULL,
-    prediction_uuid VARCHAR(50) NOT NULL,
+    reflection_uuid VARCHAR(50) NOT NULL,
     user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
     api_key_id INTEGER REFERENCES api_keys(id) ON DELETE SET NULL,
     sepal_length FLOAT NOT NULL,
@@ -70,22 +71,22 @@ CREATE TABLE IF NOT EXISTS predictions (
     actual_class INTEGER,
     feedback_received_at TIMESTAMP,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE (prediction_uuid, created_at)
+    UNIQUE (reflection_uuid, created_at)
 ) PARTITION BY RANGE (created_at);
 
 -- Create partitions for different time ranges
-CREATE TABLE IF NOT EXISTS predictions_2024_q1 PARTITION OF predictions FOR VALUES FROM ('2024-01-01') TO ('2024-04-01');
-CREATE TABLE IF NOT EXISTS predictions_2024_q2 PARTITION OF predictions FOR VALUES FROM ('2024-04-01') TO ('2024-07-01');
-CREATE TABLE IF NOT EXISTS predictions_2024_q3 PARTITION OF predictions FOR VALUES FROM ('2024-07-01') TO ('2024-10-01');
-CREATE TABLE IF NOT EXISTS predictions_2024_q4 PARTITION OF predictions FOR VALUES FROM ('2024-10-01') TO ('2025-01-01');
-CREATE TABLE IF NOT EXISTS predictions_default PARTITION OF predictions DEFAULT;
+CREATE TABLE IF NOT EXISTS reflections_2024_q1 PARTITION OF reflections FOR VALUES FROM ('2024-01-01') TO ('2024-04-01');
+CREATE TABLE IF NOT EXISTS reflections_2024_q2 PARTITION OF reflections FOR VALUES FROM ('2024-04-01') TO ('2024-07-01');
+CREATE TABLE IF NOT EXISTS reflections_2024_q3 PARTITION OF reflections FOR VALUES FROM ('2024-07-01') TO ('2024-10-01');
+CREATE TABLE IF NOT EXISTS reflections_2024_q4 PARTITION OF reflections FOR VALUES FROM ('2024-10-01') TO ('2025-01-01');
+CREATE TABLE IF NOT EXISTS reflections_default PARTITION OF reflections DEFAULT;
 
 -- Indexes
-CREATE INDEX IF NOT EXISTS idx_predictions_uuid ON predictions(prediction_uuid);
-CREATE INDEX IF NOT EXISTS idx_predictions_user ON predictions(user_id);
-CREATE INDEX IF NOT EXISTS idx_predictions_tenant ON predictions(tenant_id);
-CREATE INDEX IF NOT EXISTS idx_predictions_model_version ON predictions(model_version);
-CREATE INDEX IF NOT EXISTS idx_predictions_request_id ON predictions(request_id);
+CREATE INDEX IF NOT EXISTS idx_reflections_uuid ON reflections(reflection_uuid);
+CREATE INDEX IF NOT EXISTS idx_reflections_user ON reflections(user_id);
+CREATE INDEX IF NOT EXISTS idx_reflections_tenant ON reflections(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_reflections_model_version ON reflections(model_version);
+CREATE INDEX IF NOT EXISTS idx_reflections_request_id ON reflections(request_id);
 
 -- Model versions table
 CREATE TABLE IF NOT EXISTS model_versions (
@@ -186,7 +187,7 @@ CREATE TABLE IF NOT EXISTS ab_experiments (
 CREATE INDEX IF NOT EXISTS idx_ab_experiments_status ON ab_experiments(status);
 CREATE INDEX IF NOT EXISTS idx_ab_experiments_tenant ON ab_experiments(tenant_id);
 
-CREATE TABLE IF NOT EXISTS ab_predictions (
+CREATE TABLE IF NOT EXISTS ab_reflections (
     id SERIAL PRIMARY KEY,
     tenant_id UUID NOT NULL,
     experiment_id INTEGER REFERENCES ab_experiments(id) ON DELETE CASCADE,
@@ -196,9 +197,9 @@ CREATE TABLE IF NOT EXISTS ab_predictions (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX IF NOT EXISTS idx_ab_predictions_exp ON ab_predictions(experiment_id);
-CREATE INDEX IF NOT EXISTS idx_ab_predictions_model ON ab_predictions(model_version);
-CREATE INDEX IF NOT EXISTS idx_ab_predictions_tenant ON ab_predictions(tenant_id);
+CREATE INDEX IF NOT EXISTS idx_ab_reflections_exp ON ab_reflections(experiment_id);
+CREATE INDEX IF NOT EXISTS idx_ab_reflections_model ON ab_reflections(model_version);
+CREATE INDEX IF NOT EXISTS idx_ab_reflections_tenant ON ab_reflections(tenant_id);
 
 -- Audit logs table
 CREATE TABLE IF NOT EXISTS audit_logs (
@@ -230,25 +231,25 @@ CREATE INDEX IF NOT EXISTS idx_audit_tenant ON audit_logs(tenant_id);
 -- In production, the password should be managed via secrets injecting script, not hardcoded.
 DO $$ 
 BEGIN
-  IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'ml_app') THEN
-    CREATE ROLE ml_app WITH LOGIN PASSWORD 'ml_app_secure_pass';
+  IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'darpan_app') THEN
+    CREATE ROLE darpan_app WITH LOGIN PASSWORD 'darpan_app_secure_pass';
   END IF;
 END
 $$;
 
-GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO ml_app;
-GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO ml_app;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO darpan_app;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO darpan_app;
 
 -- Enable RLS on all configured tables
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE api_keys ENABLE ROW LEVEL SECURITY;
-ALTER TABLE predictions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE reflections ENABLE ROW LEVEL SECURITY;
 ALTER TABLE model_versions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE monitoring_metrics ENABLE ROW LEVEL SECURITY;
 ALTER TABLE alerts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE alert_rules ENABLE ROW LEVEL SECURITY;
 ALTER TABLE ab_experiments ENABLE ROW LEVEL SECURITY;
-ALTER TABLE ab_predictions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ab_reflections ENABLE ROW LEVEL SECURITY;
 ALTER TABLE audit_logs ENABLE ROW LEVEL SECURITY;
 
 -- Apply RLS policies
@@ -256,13 +257,13 @@ ALTER TABLE audit_logs ENABLE ROW LEVEL SECURITY;
 DO $$ 
 DECLARE
   t text;
-  tables text[] := ARRAY['users', 'api_keys', 'predictions', 'model_versions', 'monitoring_metrics', 'alerts', 'alert_rules', 'ab_experiments', 'ab_predictions', 'audit_logs'];
+  tables text[] := ARRAY['users', 'api_keys', 'reflections', 'model_versions', 'monitoring_metrics', 'alerts', 'alert_rules', 'ab_experiments', 'ab_reflections', 'audit_logs'];
 BEGIN
   FOREACH t IN ARRAY tables LOOP
     EXECUTE format('
       CREATE POLICY tenant_isolation_%I ON %I 
       FOR ALL
-      TO ml_app
+      TO darpan_app
       USING (
         tenant_id = NULLIF(current_setting(''app.current_tenant'', true), '''')::UUID 
         OR NULLIF(current_setting(''app.bypass_rls'', true), '''') = ''on''

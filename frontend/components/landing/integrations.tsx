@@ -3,140 +3,18 @@
 import { motion } from "framer-motion";
 
 const integrations = [
-  {
-    name: "Prometheus",
-    category: "Metrics",
-    color: "oklch(0.65 0.2 25)",
-    icon: (
-      <svg viewBox="0 0 128 128" className="h-7 w-7" fill="currentColor">
-        <path d="M64 6C32.3 6 6.5 31.8 6.5 63.5S32.3 121 64 121s57.5-25.8 57.5-57.5S95.7 6 64 6zm0 9c26.8 0 48.5 21.7 48.5 48.5S90.8 112 64 112 15.5 90.3 15.5 63.5 37.2 15 64 15zm-5 20v32h10V35H59zm0 38v10h10V73H59z" />
-      </svg>
-    ),
-  },
-  {
-    name: "Grafana",
-    category: "Dashboards",
-    color: "oklch(0.65 0.18 45)",
-    icon: (
-      <svg viewBox="0 0 128 128" className="h-7 w-7" fill="currentColor">
-        <circle cx="64" cy="64" r="52" strokeWidth="0" />
-        <circle cx="64" cy="64" r="52" fill="none" stroke="currentColor" strokeWidth="8" />
-        <path d="M64 24v40l24 24" stroke="currentColor" strokeWidth="8" strokeLinecap="round" fill="none" />
-      </svg>
-    ),
-  },
-  {
-    name: "Slack",
-    category: "Alerts",
-    color: "oklch(0.7 0.15 150)",
-    icon: (
-      <svg viewBox="0 0 128 128" className="h-7 w-7" fill="currentColor">
-        <path d="M27 80a13 13 0 010-26h13V67a13 13 0 01-13 13zM54 107a13 13 0 01-26 0V94h13a13 13 0 0113 13zM101 48a13 13 0 010 26H88V61a13 13 0 0113-13zM74 21a13 13 0 0126 0v13H87a13 13 0 01-13-13z" />
-        <path d="M54 48H27a13 13 0 010-26h13V9a13 13 0 0114 0v39zM101 80H74V41a13 13 0 0114 0v26h13a13 13 0 010 27v-14z" opacity="0.4" />
-      </svg>
-    ),
-  },
-  {
-    name: "PagerDuty",
-    category: "Incidents",
-    color: "oklch(0.65 0.22 25)",
-    icon: (
-      <svg viewBox="0 0 128 128" className="h-7 w-7" fill="currentColor">
-        <rect x="44" y="8" width="40" height="80" rx="20" />
-        <rect x="44" y="104" width="40" height="18" rx="9" />
-      </svg>
-    ),
-  },
-  {
-    name: "OpenAI",
-    category: "LLM",
-    color: "oklch(0.55 0.0 0)",
-    icon: (
-      <svg viewBox="0 0 100 100" className="h-7 w-7" fill="currentColor">
-        <path d="M50 5C25.1 5 5 25.1 5 50s20.1 45 45 45 45-20.1 45-45S74.9 5 50 5zm0 75c-16.6 0-30-13.4-30-30s13.4-30 30-30 30 13.4 30 30-13.4 30-30 30z" />
-      </svg>
-    ),
-  },
-  {
-    name: "scikit-learn",
-    category: "ML Framework",
-    color: "oklch(0.65 0.18 220)",
-    icon: (
-      <svg viewBox="0 0 100 100" className="h-7 w-7" fill="currentColor">
-        <path d="M50 10 L90 30 L90 70 L50 90 L10 70 L10 30 Z" strokeWidth="6" stroke="currentColor" fill="none" />
-        <circle cx="50" cy="50" r="15" />
-      </svg>
-    ),
-  },
-  {
-    name: "PyTorch",
-    category: "ML Framework",
-    color: "oklch(0.65 0.2 30)",
-    icon: (
-      <svg viewBox="0 0 100 100" className="h-7 w-7" fill="currentColor">
-        <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" strokeWidth="8" />
-        <path d="M50 15l20 35H30L50 15z" />
-      </svg>
-    ),
-  },
-  {
-    name: "AWS SageMaker",
-    category: "MLOps",
-    color: "oklch(0.7 0.18 60)",
-    icon: (
-      <svg viewBox="0 0 100 100" className="h-7 w-7" fill="currentColor">
-        <rect x="15" y="35" width="70" height="30" rx="6" />
-        <rect x="30" y="20" width="40" height="20" rx="4" />
-        <rect x="30" y="60" width="40" height="20" rx="4" />
-      </svg>
-    ),
-  },
-  {
-    name: "Kafka",
-    category: "Streaming",
-    color: "oklch(0.55 0.0 0)",
-    icon: (
-      <svg viewBox="0 0 100 100" className="h-7 w-7" fill="currentColor">
-        <circle cx="50" cy="20" r="12" />
-        <circle cx="20" cy="70" r="12" />
-        <circle cx="80" cy="70" r="12" />
-        <path d="M50 32 L20 58 M50 32 L80 58" stroke="currentColor" strokeWidth="5" fill="none" />
-      </svg>
-    ),
-  },
-  {
-    name: "PostgreSQL",
-    category: "Database",
-    color: "oklch(0.6 0.15 240)",
-    icon: (
-      <svg viewBox="0 0 100 100" className="h-7 w-7" fill="currentColor">
-        <ellipse cx="50" cy="25" rx="35" ry="15" />
-        <path d="M15 25 L15 75 Q15 90 50 90 Q85 90 85 75 L85 25" fill="none" stroke="currentColor" strokeWidth="8" />
-        <ellipse cx="50" cy="25" rx="35" ry="15" fill="none" stroke="currentColor" strokeWidth="8" />
-      </svg>
-    ),
-  },
-  {
-    name: "Vertex AI",
-    category: "MLOps",
-    color: "oklch(0.65 0.18 190)",
-    icon: (
-      <svg viewBox="0 0 100 100" className="h-7 w-7" fill="currentColor">
-        <path d="M50 10 L85 70 H15 Z" />
-      </svg>
-    ),
-  },
-  {
-    name: "GitHub Actions",
-    category: "CI/CD",
-    color: "oklch(0.55 0.01 280)",
-    icon: (
-      <svg viewBox="0 0 100 100" className="h-7 w-7" fill="currentColor">
-        <circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" strokeWidth="7" />
-        <circle cx="50" cy="50" r="18" />
-      </svg>
-    ),
-  },
+  { name: "Prometheus", category: "Metrics", gradient: "from-red-500/80 to-orange-500/80" },
+  { name: "Grafana", category: "Dashboards", gradient: "from-orange-500/80 to-amber-500/80" },
+  { name: "Slack", category: "Alerts", gradient: "from-emerald-500/80 to-green-500/80" },
+  { name: "PagerDuty", category: "Incidents", gradient: "from-green-500/80 to-emerald-500/80" },
+  { name: "OpenAI", category: "LLM", gradient: "from-neutral-400/80 to-neutral-600/80" },
+  { name: "scikit-learn", category: "ML Framework", gradient: "from-blue-500/80 to-indigo-500/80" },
+  { name: "PyTorch", category: "ML Framework", gradient: "from-rose-500/80 to-red-500/80" },
+  { name: "SageMaker", category: "MLOps", gradient: "from-amber-500/80 to-yellow-500/80" },
+  { name: "Kafka", category: "Streaming", gradient: "from-neutral-500/80 to-neutral-700/80" },
+  { name: "PostgreSQL", category: "Database", gradient: "from-blue-600/80 to-indigo-600/80" },
+  { name: "Vertex AI", category: "MLOps", gradient: "from-cyan-500/80 to-blue-500/80" },
+  { name: "GitHub Actions", category: "CI/CD", gradient: "from-violet-500/80 to-purple-500/80" },
 ];
 
 export function Integrations() {
@@ -145,34 +23,35 @@ export function Integrations() {
       {/* Background */}
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[800px] rounded-full opacity-10 blur-[140px] dark:opacity-15"
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[800px] rounded-full opacity-8 blur-[140px] dark:opacity-12"
           style={{ background: "oklch(0.6 0.2 160)" }}
         />
       </div>
 
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="mx-auto max-w-2xl text-center mb-16"
+          className="mx-auto max-w-2xl text-center mb-14 sm:mb-16"
         >
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground/60 mb-4">
             Ecosystem
           </p>
-          <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl">
-            Plugs into your existing stack
+          <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
+            Plugs into your{" "}
+            <span className="gradient-text">existing stack</span>
           </h2>
-          <p className="mt-4 text-muted-foreground text-balance">
+          <p className="mt-4 text-muted-foreground text-balance sm:text-lg">
             Native integrations with the tools your team already uses.
             No rip-and-replace required.
           </p>
         </motion.div>
 
         {/* Integration grid */}
-        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
           {integrations.map((integration, i) => (
             <motion.div
               key={integration.name}
@@ -180,22 +59,24 @@ export function Integrations() {
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true, margin: "-20px" }}
               transition={{ duration: 0.35, delay: i * 0.04 }}
-              className="group relative flex flex-col items-center justify-center gap-2.5 rounded-2xl border border-border/40 bg-background/60 p-4 text-center backdrop-blur-sm transition-all duration-200 hover:border-border/80 hover:bg-background hover:-translate-y-0.5 hover:shadow-md cursor-default"
+              className="group relative flex flex-col items-center justify-center gap-3 rounded-2xl border border-border/30 bg-card/20 p-5 text-center backdrop-blur-sm transition-all duration-300 hover:border-border/60 hover:bg-card/40 hover:-translate-y-1 hover:shadow-lg cursor-default"
             >
-              {/* Icon */}
-              <div
-                className="flex items-center justify-center opacity-60 group-hover:opacity-100 transition-opacity duration-200"
-                style={{ color: integration.color }}
-              >
-                {integration.icon}
+              {/* Glow on hover */}
+              <div className={`absolute -top-8 left-1/2 -translate-x-1/2 h-16 w-16 rounded-full bg-gradient-to-br ${integration.gradient} opacity-0 blur-[30px] group-hover:opacity-30 transition-opacity duration-500`} />
+              
+              {/* Icon circle with gradient */}
+              <div className={`relative flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${integration.gradient} shadow-lg transition-transform duration-300 group-hover:scale-110`}>
+                <span className="text-sm font-black text-white">
+                  {integration.name.charAt(0)}
+                </span>
               </div>
 
               {/* Name */}
               <div>
-                <p className="text-[11px] font-semibold text-foreground/80 leading-tight">
+                <p className="text-xs font-semibold text-foreground/80 leading-tight">
                   {integration.name}
                 </p>
-                <p className="text-[9px] text-muted-foreground/50 mt-0.5 uppercase tracking-wide">
+                <p className="text-[9px] text-muted-foreground/50 mt-0.5 uppercase tracking-wider">
                   {integration.category}
                 </p>
               </div>
@@ -203,13 +84,13 @@ export function Integrations() {
           ))}
         </div>
 
-        {/* Bottom CTA */}
+        {/* Bottom note */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.4 }}
-          className="mt-12 text-center"
+          className="mt-10 text-center"
         >
           <p className="text-sm text-muted-foreground">
             + REST API & Webhooks for any custom integration

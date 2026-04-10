@@ -5,13 +5,13 @@
 const PROMETHEUS_URL = process.env.NEXT_PUBLIC_PROMETHEUS_URL || 'http://localhost:9090'
 
 export const METRICS = {
-  dataDrift: 'drift_data_drift_score',
-  predictionDrift: 'drift_prediction_drift_score',
-  accuracy: 'model_accuracy',
-  precision: 'model_precision',
-  recall: 'model_recall',
-  f1: 'model_f1_score',
-  missingValues: 'model_missing_values_ratio',
+  mirrorDifferential: 'darpan_mirror_differential',
+  predictionReflection: 'darpan_prediction_reflection',
+  accuracy: 'darpan_accuracy',
+  precision: 'darpan_precision',
+  recall: 'darpan_recall',
+  f1: 'darpan_f1_score',
+  missingValues: 'darpan_missing_ratio',
 }
 
 export async function getMetricValue(metricName: string): Promise<number | null> {

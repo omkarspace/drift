@@ -1,5 +1,5 @@
 """
-DriftClient - Main client for logging predictions to Drift platform.
+DarpanMirror - Main client for logging reflections to Darpan platform.
 """
 
 import os
@@ -29,56 +29,56 @@ except ImportError:
     PANDAS_AVAILABLE = False
 
 try:
-    from drift_sdk.integrations import sklearn, xgboost, pytorch, huggingface
+    from darpan_sdk.integrations import sklearn, xgboost, pytorch, huggingface
     INTEGRATIONS_AVAILABLE = True
 except ImportError:
     INTEGRATIONS_AVAILABLE = False
 
 
-class PredictionBatch:
-    """Buffer for batching predictions before sending to server."""
+class ReflectionBatch:
+    """Buffer for batching reflections before sending to server."""
 
     def __init__(self, max_size: int = 50, flush_interval: float = 5.0):
         self.max_size = max_size
         self.flush_interval = flush_interval
-        self.predictions: List[Dict[str, Any]] = []
+        self.reflections: List[Dict[str, Any]] = []
         self._lock = threading.Lock()
         self._last_flush = datetime.now()
 
-    def add(self, prediction: Dict[str, Any]) -> bool:
-        """Add a prediction to batch. Returns True if batch should be flushed."""
+    def add(self, reflection: Dict[str, Any]) -> bool:
+        """Add a reflection to batch. Returns True if batch should be flushed."""
         with self._lock:
-            self.predictions.append(prediction)
+            self.reflections.append(reflection)
             should_flush = (
-                len(self.predictions) >= self.max_size or
+                len(self.reflections) >= self.max_size or
                 (datetime.now() - self._last_flush).total_seconds() >= self.flush_interval
             )
             return should_flush
 
     def get_and_clear(self) -> List[Dict[str, Any]]:
-        """Get all predictions and clear the batch."""
+        """Get all reflections and clear the batch."""
         with self._lock:
-            predictions = self.predictions.copy()
-            self.predictions.clear()
+            reflections = self.reflections.copy()
+            self.reflections.clear()
             self._last_flush = datetime.now()
-            return predictions
+            return reflections
 
     def size(self) -> int:
         """Get current batch size."""
         with self._lock:
-            return len(self.predictions)
+            return len(self.reflections)
 
 
-class WrappedModel:
-    """Proxy class that wraps a model and automatically logs predictions."""
+class MirroredModel:
+    """Proxy class that wraps a model and automatically logs reflections."""
 
-    def __init__(self, model: Any, client: 'DriftClient', model_id: str):
+    def __init__(self, model: Any, client: 'DarpanMirror', model_id: str):
         self._model = model
         self._client = client
         self._model_id = model_id
 
     def predict(self, X: Any, **kwargs) -> Any:
-        """Predict and automatically log to Drift."""
+        """Predict and automatically log to Darpan."""
         prediction = self._model.predict(X, **kwargs)
         
         if hasattr(X, 'iloc'):
@@ -88,7 +88,7 @@ class WrappedModel:
         else:
             features = {'input': str(X)}
 
-        self._client.log_prediction(
+        self._client.log_reflection(
             features=features,
             prediction=int(prediction[0]) if hasattr(prediction, '__getitem__') else int(prediction),
             model_id=self._model_id
@@ -100,13 +100,13 @@ class WrappedModel:
         return self.predict(X, **kwargs)
 
 
-class DriftClient:
+class DarpanMirror:
     """
-    Main client for Drift ML Monitoring Platform.
+    Main client for Darpan (Mirror) Monitoring Platform.
     
     Usage:
-        client = DriftClient(api_url="http://localhost:8000", model_id="my-model")
-        client.log_prediction(features={"x": 1.0, "y": 2.0}, prediction=1)
+        client = DarpanMirror(api_url="http://localhost:8000", model_id="my-model")
+        client.log_reflection(features={"x": 1.0, "y": 2.0}, prediction=1)
     """
 
     def __init__(
@@ -120,14 +120,14 @@ class DriftClient:
         fallback_dir: Optional[str] = None,
     ):
         """
-        Initialize DriftClient.
+        Initialize DarpanMirror.
         
         Args:
-            api_url: Base URL of Drift API (e.g., "http://localhost:8000")
-            model_id: Unique identifier for this model in Drift
+            api_url: Base URL of Darpan API (e.g., "http://localhost:8000")
+            model_id: Unique identifier for this model in Darpan
             api_key: Optional API key for authentication
             async_mode: If True, uses background thread for non-blocking logging
-            batch_size: Number of predictions to batch before sending
+            batch_size: Number of reflections to batch before sending
             flush_interval: Seconds to wait before flushing batch
             fallback_dir: Directory for local CSV fallback if API unreachable
         """
@@ -135,9 +135,9 @@ class DriftClient:
         self.model_id = model_id
         self.api_key = api_key
         self.async_mode = async_mode
-        self.fallback_dir = fallback_dir or os.path.expanduser("~/.drift")
+        self.fallback_dir = fallback_dir or os.path.expanduser("~/.darpan")
         
-        self._batch = PredictionBatch(max_size=batch_size, flush_interval=flush_interval)
+        self._batch = ReflectionBatch(max_size=batch_size, flush_interval=flush_interval)
         self._worker_thread: Optional[threading.Thread] = None
         self._request_queue: queue.Queue = queue.Queue()
         self._stop_event = threading.Event()
@@ -160,78 +160,78 @@ class DriftClient:
                 if item is None:
                     continue
                 
-                prediction, flush_batch = item
+                reflection, flush_batch = item
                 
                 if flush_batch:
                     self._flush_batch()
                 
-                self._send_prediction(prediction)
+                self._send_reflection(reflection)
                 
             except queue.Empty:
                 if self._batch.size() > 0:
                     self._flush_batch()
             except Exception as e:
-                logger.error(f"Error in worker: {e}")
+                logger.error(f"Error in reflection worker: {e}")
 
     def _flush_batch(self):
-        """Send all buffered predictions to the server."""
-        predictions = self._batch.get_and_clear()
-        if not predictions:
+        """Send all buffered reflections to the server."""
+        reflections = self._batch.get_and_clear()
+        if not reflections:
             return
         
         try:
             response = requests.post(
-                f"{self.api_url}/predict/log/batch",
-                json={"predictions": predictions},
+                f"{self.api_url}/reflect/log/batch",
+                json={"reflections": reflections},
                 headers=self._get_headers(),
                 timeout=10,
             )
             response.raise_for_status()
         except requests.RequestException as e:
-            logger.warning(f"Failed to send batch: {e}, saving to fallback")
-            self._save_to_fallback(predictions)
+            logger.warning(f"Failed to send reflection batch: {e}, saving to fallback")
+            self._save_to_fallback(reflections)
 
-    def _send_prediction(self, prediction: Dict[str, Any]):
-        """Send a single prediction to the server."""
+    def _send_reflection(self, reflection: Dict[str, Any]):
+        """Send a single reflection to the server."""
         try:
             response = requests.post(
-                f"{self.api_url}/predict/log",
-                json=prediction,
+                f"{self.api_url}/reflect/log",
+                json=reflection,
                 headers=self._get_headers(),
                 timeout=5,
             )
             response.raise_for_status()
-            return response.json().get('prediction_id')
+            return response.json().get('reflection_id')
         except requests.RequestException as e:
-            logger.warning(f"Failed to send prediction: {e}, saving to fallback")
-            self._save_to_fallback([prediction])
+            logger.warning(f"Failed to send reflection: {e}, saving to fallback")
+            self._save_to_fallback([reflection])
             return None
 
-    def _save_to_fallback(self, predictions: List[Dict[str, Any]]):
-        """Save predictions to local CSV fallback."""
-        fallback_file = os.path.join(self.fallback_dir, f"{self.model_id}_predictions.csv")
+    def _save_to_fallback(self, reflections: List[Dict[str, Any]]):
+        """Save reflections to local CSV fallback."""
+        fallback_file = os.path.join(self.fallback_dir, f"{self.model_id}_reflections.csv")
         
         import csv
         
         write_header = not os.path.exists(fallback_file)
         
         with open(fallback_file, 'a', newline='') as f:
-            fieldnames = ['prediction_id', 'model_id', 'features', 'prediction', 'confidence', 'actual', 'metadata', 'client_timestamp']
+            fieldnames = ['reflection_id', 'model_id', 'features', 'prediction', 'confidence', 'actual', 'metadata', 'client_timestamp']
             writer = csv.DictWriter(f, fieldnames=fieldnames)
             
             if write_header:
                 writer.writeheader()
             
-            for pred in predictions:
+            for ref in reflections:
                 row = {
-                    'prediction_id': pred.get('prediction_id', str(uuid.uuid4())),
-                    'model_id': pred.get('model_id', self.model_id),
-                    'features': json.dumps(pred.get('features', {})),
-                    'prediction': json.dumps(pred.get('prediction')),
-                    'confidence': pred.get('confidence', ''),
-                    'actual': pred.get('actual', ''),
-                    'metadata': json.dumps(pred.get('metadata', {})),
-                    'client_timestamp': pred.get('client_timestamp', datetime.utcnow().isoformat()),
+                    'reflection_id': ref.get('reflection_id', str(uuid.uuid4())),
+                    'model_id': ref.get('model_id', self.model_id),
+                    'features': json.dumps(ref.get('features', {})),
+                    'prediction': json.dumps(ref.get('prediction')),
+                    'confidence': ref.get('confidence', ''),
+                    'actual': ref.get('actual', ''),
+                    'metadata': json.dumps(ref.get('metadata', {})),
+                    'client_timestamp': ref.get('client_timestamp', datetime.utcnow().isoformat()),
                 }
                 writer.writerow(row)
 
@@ -242,7 +242,7 @@ class DriftClient:
             headers["X-API-Key"] = self.api_key
         return headers
 
-    def log_prediction(
+    def log_reflection(
         self,
         features: Union[Dict, List, np.ndarray, 'pd.DataFrame'],
         prediction: Any,
@@ -252,7 +252,7 @@ class DriftClient:
         model_id: Optional[str] = None,
     ) -> str:
         """
-        Log a prediction to Drift.
+        Log a reflection to Darpan.
         
         Args:
             features: Input features (dict, list, numpy array, or pandas DataFrame)
@@ -263,15 +263,15 @@ class DriftClient:
             model_id: Optional override for default model_id
         
         Returns:
-            prediction_id: UUID for this prediction
+            reflection_id: UUID for this reflection
         """
-        prediction_id = str(uuid.uuid4())
+        reflection_id = str(uuid.uuid4())
         
-        from drift_sdk.utils import serialize_features
+        from darpan_sdk.utils import serialize_features
         serialized_features = serialize_features(features)
         
-        pred_data = {
-            "prediction_id": prediction_id,
+        ref_data = {
+            "reflection_id": reflection_id,
             "model_id": model_id or self.model_id,
             "features": serialized_features,
             "prediction": prediction,
@@ -282,44 +282,44 @@ class DriftClient:
         }
         
         if self.async_mode:
-            should_flush = self._batch.add(pred_data)
-            self._request_queue.put((pred_data, should_flush))
+            should_flush = self._batch.add(ref_data)
+            self._request_queue.put((ref_data, should_flush))
         else:
-            self._send_prediction(pred_data)
+            self._send_reflection(ref_data)
         
-        return prediction_id
+        return reflection_id
 
-    def wrap(self, model: Any) -> WrappedModel:
+    def wrap(self, model: Any) -> MirroredModel:
         """
-        Wrap a model to automatically log predictions on each call.
+        Wrap a model to automatically log reflections on each call.
         
         Args:
             model: A sklearn, XGBoost, LightGBM, PyTorch, or HuggingFace model
         
         Returns:
-            WrappedModel: A proxy object that logs predictions on predict()
+            MirroredModel: A proxy object that logs reflections on predict()
         """
         if not INTEGRATIONS_AVAILABLE:
-            raise ImportError("Integrations not available. Install with: pip install drift-sdk[integrations]")
+            raise ImportError("Integrations not available. Install with: pip install darpan-sdk[integrations]")
         
-        return WrappedModel(model, self, self.model_id)
+        return MirroredModel(model, self, self.model_id)
 
-    def set_reference_data(
+    def set_mirror_baseline(
         self,
         data: Union['pd.DataFrame', List[Dict], str],
         target_column: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
-        Set reference data for a model (for drift detection).
+        Set mirror baseline data for a model (for reflection/drift detection).
         
         Args:
-            data: Reference data (DataFrame, list of dicts, or CSV path)
+            data: Baseline data (DataFrame, list of dicts, or CSV path)
             target_column: Optional name of target column
         
         Returns:
             Response from server
         """
-        from drift_sdk.utils import serialize_features
+        from darpan_sdk.utils import serialize_features
         
         if isinstance(data, str):
             if PANDAS_AVAILABLE:
@@ -340,7 +340,7 @@ class DriftClient:
         
         try:
             response = requests.post(
-                f"{self.api_url}/model/{self.model_id}/reference",
+                f"{self.api_url}/model/{self.model_id}/baseline",
                 json=payload,
                 headers=self._get_headers(),
                 timeout=30,
@@ -348,10 +348,10 @@ class DriftClient:
             response.raise_for_status()
             return response.json()
         except requests.RequestException as e:
-            logger.error(f"Failed to set reference data: {e}")
+            logger.error(f"Failed to set mirror baseline: {e}")
             raise
 
-    def log_llm(
+    def log_reflexive_prompt(
         self,
         prompt: str,
         response: str,
@@ -366,7 +366,7 @@ class DriftClient:
         flagged: bool = False,
     ) -> Dict[str, Any]:
         """
-        Log an LLM inference event.
+        Log an LLM reflexive prompt event.
         
         Args:
             prompt: User prompt
@@ -401,7 +401,7 @@ class DriftClient:
         
         try:
             response = requests.post(
-                f"{self.api_url}/llm/log",
+                f"{self.api_url}/llm/reflect",
                 json=payload,
                 headers=self._get_headers(),
                 timeout=10,
@@ -409,11 +409,11 @@ class DriftClient:
             response.raise_for_status()
             return response.json()
         except requests.RequestException as e:
-            logger.error(f"Failed to log LLM event: {e}")
+            logger.error(f"Failed to log reflexive prompt: {e}")
             raise
 
     def close(self):
-        """Stop the background worker and flush pending predictions."""
+        """Stop the background worker and flush pending reflections."""
         self._stop_event.set()
         
         if self._batch.size() > 0:
