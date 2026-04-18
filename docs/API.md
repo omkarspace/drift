@@ -1,4 +1,4 @@
-# API Reference
+# Darpan API Reference
 
 Base URL: `http://localhost:8000` (development) or `https://api.yourdomain.com` (production)
 
@@ -23,7 +23,7 @@ X-API-Key: mlapi_<key>
 Both are optional unless `REQUIRE_AUTH=true`.
 
 > [!TIP]
-> **Interactive Management**: While the underlying API supports these features, we recommend using the **Settings Hub** (`/settings`) in the Drift UI for managing **API Keys** and **Webhook** alerting pipelines. This provides real-time validation and a simplified management interface.
+> **Interactive Management**: While the underlying API supports these features, we recommend using the **Settings Hub** (`/settings`) in the Darpan UI for managing **API Keys** and **Webhook** alerting pipelines. This provides real-time validation and a simplified management interface.
 
 ---
 
@@ -78,11 +78,11 @@ Both are optional unless `REQUIRE_AUTH=true`.
 | 45 | `GET` | `/llm/models` | Optional | List LLM models |
 | 46 | `GET` | `/onboarding/status` | Optional | Onboarding progress |
 | 47 | `GET` | `/metrics/plain` | Optional | Metrics with plain English labels |
-| 48 | `POST` | `/api/v1/drift/detect` | Optional | Trigger drift detection |
-| 49 | `GET` | `/api/v1/drift/status/{task_id}` | Optional | Drift task status |
-| 50 | `GET` | `/api/v1/drift/latest/{model_name}` | Optional | Latest drift result |
-| 51 | `POST` | `/api/v1/drift/batch` | Optional | Batch drift detection |
-| 52 | `GET` | `/api/v1/drift/history/{model_name}` | Optional | Drift history |
+| 48 | `POST` | `/api/v1/reflection/detect` | Optional | Trigger reflection/distortion detection |
+| 49 | `GET` | `/api/v1/reflection/status/{task_id}` | Optional | Reflection task status |
+| 50 | `GET` | `/api/v1/reflection/latest/{model_name}` | Optional | Latest reflection result |
+| 51 | `POST` | `/api/v1/reflection/batch` | Optional | Batch reflection/distortion detection |
+| 52 | `GET` | `/api/v1/reflection/history/{model_name}` | Optional | Reflection history |
 
 ---
 
@@ -390,10 +390,10 @@ List alerts with optional filtering.
 [
   {
     "id": 1,
-    "alert_name": "HighDataDrift",
+    "alert_name": "HighDataDistortion",
     "severity": "warning",
-    "message": "Data drift score 0.42 exceeds threshold 0.3",
-    "metric_name": "model_data_drift",
+    "message": "Data distortion score 0.42 exceeds mirror limit 0.3",
+    "metric_name": "model_data_distortion",
     "metric_value": 0.42,
     "threshold": 0.3,
     "status": "firing",

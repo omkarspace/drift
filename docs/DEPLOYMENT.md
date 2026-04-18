@@ -1,18 +1,18 @@
-# Deployment Guide
+# Darpan Deployment Guide
 
 ## Development
 
 ### Prerequisites
 - Docker and Docker Compose
-- Node.js 18+ (for local frontend dev)
-- Python 3.11+ (for local backend dev)
+- Node.js 20+ (for local frontend dev)
+- Python 3.12+ (for local backend dev)
 
 ### Start All Services
 
 ```bash
 # Clone and configure
 git clone <repo-url>
-cd drift
+cd darpan
 cp .env.example .env
 
 # Start (builds on first run, ~5 min)
@@ -29,11 +29,11 @@ docker-compose logs -f model_api
 
 | Service | URL | Notes |
 |---------|-----|-------|
-| Frontend | http://localhost:3000 | Next.js App Shell |
-| API | http://localhost:8000 | FastAPI Gateway |
-| Dashboard | http://localhost:3000/dashboard | Tabbed Monitoring Hub |
-| **Settings** | http://localhost:3000/settings | Interactive Config Hub |
-| **Design Sys** | http://localhost:3000/design-system | UX Primitives Showcase |
+| Frontend | http://localhost:3000 | Darpan App Shell |
+| API | http://localhost:8000 | Darpan Gateway |
+| Dashboard | http://localhost:3000/dashboard | Reflexive Monitoring Hub |
+| **Settings** | http://localhost:3000/settings | Interactive Mirror Config |
+| **Design Sys** | http://localhost:3000/design-system | Brand Primitives Showcase |
 | Prometheus | http://localhost:9090 | Metrics query UI |
 | Grafana | http://localhost:3001 | admin/admin |
 
@@ -160,7 +160,7 @@ kubectl apply -f kubernetes/rollout.yaml
 ### With Helm (Production)
 
 ```bash
-helm upgrade --install drift ./helm \
+helm upgrade --install darpan ./helm \
   -f kubernetes/production/values.yaml \
   --namespace ml-monitoring \
   --create-namespace

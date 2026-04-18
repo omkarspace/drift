@@ -6,9 +6,12 @@ Called after every monitoring loop and after every alert is created.
 """
 
 import logging
+import asyncio
 from dataclasses import dataclass
 from typing import Optional, List, Dict, Any
 from datetime import datetime
+
+from app.orchestrator import orchestrator
 
 logger = logging.getLogger(__name__)
 
@@ -70,7 +73,7 @@ class RecommendationEngine:
         alert: Optional[Alert] = None,
     ) -> List[Recommendation]:
         """
-        Returns a prioritized list of Recommendation objects.
+        Returns a prioritized list of Recommendation objects and triggers autonomous remediation if critical.
         """
         recommendations = []
 
@@ -82,6 +85,24 @@ class RecommendationEngine:
 
         if accuracy is not None:
             recommendations.extend(self._analyze_accuracy(model_id, accuracy, reflection_result))
+
+        # --- AUTONOMOUS ORCHESTRATION ---
+        # Compute health score to see if we should trigger ARO
+        health = self.compute_health_score(
+            model_id, 
+            reflection_score=reflection_result.overall_reflection_score if reflection_result else None,
+            accuracy=accuracy,
+            active_alerts=1 if alert else 0
+        )
+        
+        if health["score"] < 40:
+            # Trigger ARO (non-blocking)
+            asyncio.create_task(orchestrator.trigger_remediation(
+                model_id=model_id,
+                reason=health["status"],
+                metadata={"health_score": health["score"], "recommendations": len(recommendations)}
+            ))
+        # -------------------------------
 
         recommendations.sort(key=self._priority_score, reverse=True)
         return recommendations[:10]

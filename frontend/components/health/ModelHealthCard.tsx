@@ -11,9 +11,9 @@ interface ModelHealthCardProps {
     status_message: string
     trend: string
     metrics: {
-      accuracy: string
-      drift: string
-      predictions_today: number
+      fidelity: string
+      distortion: string
+      observations_today: number
     }
   }
 }
@@ -25,18 +25,18 @@ export function ModelHealthCard({ model }: ModelHealthCardProps) {
     status_color: "gray",
     status_message: "No model data available",
     trend: "stable",
-    metrics: { accuracy: "--", drift: "--", predictions_today: 0 }
+    metrics: { fidelity: "--", distortion: "--", observations_today: 0 }
   }
 
   const data = model || defaultModel
 
   const getStatusColors = (color: string) => {
     switch (color) {
-      case "green": return "border-emerald-500/20 from-emerald-500/5 to-transparent text-emerald-400"
-      case "yellow": return "border-amber-500/20 from-amber-500/5 to-transparent text-amber-400"
-      case "orange": return "border-orange-500/20 from-orange-500/5 to-transparent text-orange-400"
-      case "red": return "border-rose-500/20 from-rose-500/5 to-transparent text-rose-400"
-      default: return "border-slate-500/20 from-slate-500/5 to-transparent text-slate-400"
+      case "green": return "border-emerald-500/20 from-emerald-500/10 to-transparent text-emerald-400"
+      case "yellow": return "border-amber-500/20 from-amber-500/10 to-transparent text-amber-400"
+      case "orange": return "border-orange-500/20 from-orange-500/10 to-transparent text-orange-400"
+      case "red": return "border-rose-500/20 from-rose-500/10 to-transparent text-rose-400"
+      default: return "border-[var(--border)] from-[var(--gradient-start)]/5 to-transparent text-primary"
     }
   }
 
@@ -76,7 +76,7 @@ export function ModelHealthCard({ model }: ModelHealthCardProps) {
             <div>
               <h3 className="font-bold text-lg text-foreground group-hover:translate-x-1 transition-transform duration-500">{data.model_name}</h3>
               <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground/60">
-                <span>Fleet Asset</span>
+                <span>Reflection Target</span>
                 <span className="h-1 w-1 rounded-full bg-border" />
                 {getTrendIcon(data.trend)}
               </div>
@@ -110,9 +110,9 @@ export function ModelHealthCard({ model }: ModelHealthCardProps) {
 
       <div className="grid grid-cols-3 gap-3 mb-6">
         {[
-          { label: "Accuracy", value: data.metrics.accuracy },
-          { label: "Drift", value: data.metrics.drift },
-          { label: "Predicts", value: data.metrics.predictions_today.toLocaleString() }
+          { label: "Fidelity", value: data.metrics.fidelity },
+          { label: "Distortion", value: data.metrics.distortion },
+          { label: "Observations", value: data.metrics.observations_today.toLocaleString() }
         ].map((m, i) => (
           <div key={i} className="text-center p-2.5 rounded-xl bg-background/30 border border-border/5 group-hover:bg-background/40 transition-colors duration-500">
             <p className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest mb-1">{m.label}</p>
@@ -123,9 +123,9 @@ export function ModelHealthCard({ model }: ModelHealthCardProps) {
 
       <div className="flex gap-3">
         <button className="flex-1 py-2.5 px-4 text-xs font-bold rounded-xl bg-foreground/5 hover:bg-foreground/10 border border-foreground/5 text-foreground transition-all duration-500 hover:shadow-lg">
-          ANALYZE
+          REFLECT
         </button>
-        <button className="flex-1 py-2.5 px-4 text-xs font-bold rounded-xl bg-primary text-primary-foreground hover:shadow-[0_0_20px_rgba(var(--primary),0.3)] transition-all duration-500">
+        <button className="flex-1 py-2.5 px-4 text-xs font-bold rounded-xl bg-gradient-to-r from-[var(--gradient-start)] to-[var(--gradient-end)] text-white hover:opacity-90 transition-all duration-500 shadow-lg shadow-primary/20">
           ALERTS
         </button>
       </div>

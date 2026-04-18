@@ -1,16 +1,16 @@
-# Architecture
+# Architecture: The Darpan Mirror
 
 ## System Design
 
-Drift is a monorepo containing three services, a PostgreSQL database, Redis cache, and a full observability stack.
+Darpan is a high-fidelity monorepo containing three core services, a PostgreSQL database, Redis cache, and a full reflexive observability stack.
 
 ```
                          ┌─────────────────────────────────────────────────────────┐
-                         │                    Drift Platform                        │
+                         │                    Darpan Platform                       │
                          │                                                         │
-  User / App             │  ┌──────────┐         ┌──────────────┐                  │
+  Client / SDK           │  ┌──────────┐         ┌──────────────┐                  │
        │                 │  │ Frontend │         │  Model API   │                  │
-       │   TLS           │  │ Next.js  │────────►│   FastAPI    │                  │
+       │   TLS           │  │Next.js 16│────────►│   FastAPI    │                  │
        ├────────────────►│  │   :3000  │  HTTP   │    :8000     │                  │
        │                 │  └──────────┘         └──────┬───────┘                  │
        │                 │                              │                          │
@@ -31,6 +31,16 @@ Drift is a monorepo containing three services, a PostgreSQL database, Redis cach
        │                 │              └──────────┘  └─────────┘  └────────┘    │
        │                 │                                                        │
        │                 │              ┌─────────────────────────┐               │
+       │                 │              │    Reflection Job       │               │
+       │                 │              │  Evidently/River :8001  │               │
+       │                 │              └─────────────────────────┘               │
+                         └─────────────────────────────────────────────────────────┘
+```────────┐  ┌────────┐    │
+       │                 │              │Alertmgr  │  │ Grafana │  │ Tempo  │    │
+       │                 │              │  :9093   │  │  :3001  │  │ :4317  │    │
+       │                 │              └──────────┘  └─────────┘  └────────┘    │
+       │                 │                                                        │
+       │                 │              ┌─────────────────────────┐               │
        │                 │              │    Monitoring Job       │               │
        │                 │              │  Evidently AI :8001     │               │
        │                 │              └─────────────────────────┘               │
@@ -41,7 +51,7 @@ Drift is a monorepo containing three services, a PostgreSQL database, Redis cach
 
 ## Service Responsibilities
 
-### Frontend (Next.js 14)
+### Frontend (Next.js 16)
 
 | Responsibility | Implementation |
 |----------------|----------------|
@@ -113,7 +123,7 @@ main.py
   └── schemas/            (pure Pydantic models, no dependencies)
 ```
 
-### Monitoring Job (Evidently AI)
+### Reflection Service (Evidently AI / River)
 
 | Responsibility | Implementation |
 |----------------|----------------|

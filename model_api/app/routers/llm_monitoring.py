@@ -21,7 +21,7 @@ except ImportError:
 
 from app.config import POSTGRES_AVAILABLE
 from app.database import get_db_connection
-from app.guardrails import redact_pii
+from app.guardrails import redact_pii, guardrail_service
 from app.security import verify_api_key_or_token
 
 
@@ -44,6 +44,8 @@ class LLMLogResponse(BaseModel):
     log_id: int
     model_id: str
     received: bool
+    fidelity_score: float
+    distortions: List[str]
 
 
 class LLMMetricsResponse(BaseModel):
@@ -98,7 +100,15 @@ async def log_llm_inference(
         "flagged": request.flagged,
         "metadata": request.metadata,
         "created_at": datetime.utcnow(),
+        "fidelity_score": 1.0,
+        "distortions": []
     }
+
+    # --- Linguistic Fidelity (Reflexive Observation) ---
+    guard_result = guardrail_service.validate_request({"prompt": request.response}, data_type="llm")
+    if not guard_result.safe:
+        log_entry["fidelity_score"] = 0.5 if guard_result.violations else 1.0
+        log_entry["distortions"] = guard_result.violations
 
     if POSTGRES_AVAILABLE:
         conn = get_db_connection()
@@ -109,9 +119,10 @@ async def log_llm_inference(
                     INSERT INTO llm_logs (
                         model_id, provider, prompt_hash, response_hash,
                         prompt_tokens, completion_tokens, latency_ms, cost_usd,
-                        session_id, user_feedback, flagged, metadata
+                        session_id, user_feedback, flagged, metadata,
+                        fidelity_score, distortions
                     ) VALUES (
-                        %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
+                        %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
                     ) RETURNING id
                 """, (
                     request.model_id, request.provider,
@@ -120,6 +131,7 @@ async def log_llm_inference(
                     request.latency_ms, request.cost_usd,
                     request.session_id, request.user_feedback,
                     request.flagged, str(request.metadata) if request.metadata else None,
+                    log_entry["fidelity_score"], json.dumps(log_entry["distortions"])
                 ))
                 result = cursor.fetchone()
                 conn.commit()
@@ -131,7 +143,13 @@ async def log_llm_inference(
                 logger.error("llm_log_insert_failed: %s", e)
 
     _llm_logs_store.append(log_entry)
-    return LLMLogResponse(log_id=log_entry["id"], model_id=request.model_id, received=True)
+    return LLMLogResponse(
+        log_id=log_entry["id"], 
+        model_id=request.model_id, 
+        received=True,
+        fidelity_score=log_entry["fidelity_score"],
+        distortions=log_entry["distortions"]
+    )
 
 
 @router.get("/llm/{model_id}/metrics", response_model=LLMMetricsResponse)

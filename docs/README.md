@@ -1,6 +1,6 @@
-# Drift — ML Model Monitoring Platform
+# Darpan — The Reflexive ML Monitoring Mirror
 
-A production-grade platform for monitoring live ML model health. Detect data drift, concept drift, accuracy decay, and data quality issues. Get Grafana dashboards, Prometheus metrics, and multi-channel alerts (Slack, Email, PagerDuty) when thresholds are crossed.
+Darpan (Hindi for "Mirror") is a state-of-the-art platform for reflexive ML model monitoring. It provides a precise, undistorted reflection of your models' behavior, detecting data distortion, concept drift, and accuracy decay before they impact production performance. Get high-fidelity dashboards, real-time pulse metrics, and multi-channel alerts when your mirror limits are crossed.
 
 ---
 
@@ -20,28 +20,38 @@ open http://localhost:3000
 The API runs at `http://localhost:8000` with Swagger docs at `/docs`.
 
 ---
+## Architecture: The Reflexive Observer
 
-## Architecture
+Darpan observes model signals through a provider-agnostic intelligence layer, reflecting metrics through a unified monitoring pipeline.
 
 ```
-User / App
-    │
-    ▼
-┌──────────┐    TLS    ┌──────────┐    ┌──────────────┐
-│ Frontend │◄─────────►│  Nginx   │───►│  Model API   │
-│ Next.js  │           │ (prod)   │    │   FastAPI    │
-└──────────┘           └──────────┘    └──────┬───────┘
-                                              │
-                              ┌───────────────┼───────────────┐
-                              ▼               ▼               ▼
-                        ┌──────────┐   ┌──────────┐   ┌─────────────┐
-                        │PostgreSQL│   │  Redis   │   │  Prometheus │
-                        │   15     │   │    7     │   │  + Grafana  │
-                        └──────────┘   └──────────┘   └─────────────┘
-                                                              │
-                                                   ┌──────────┴──────────┐
-                                                   ▼                     ▼
-                                            ┌─────────────┐    ┌──────────────┐
+Client App / SDK
+       │
+       ▼ (Signals / Predictions)
+┌─────────────┐    TLS    ┌─────────────┐    ┌──────────────┐
+│  Frontend   │◄─────────►│    Nginx    │───►│  Model API   │
+│ (Next.js 16)│           │   (Prod)    │    │  (FastAPI)   │
+└─────────────┘           └─────────────┘    └──────┬───────┘
+                                                    │
+                                    ┌───────────────┼───────────────┐
+                                    ▼               ▼               ▼
+                              ┌──────────┐   ┌──────────┐   ┌─────────────┐
+                              │PostgreSQL│   │  Redis   │   │  Prometheus │
+                              │   15     │   │    7     │   │  + Grafana  │
+                              └──────────┘   └──────────┘   └─────────────┘
+                                                                    │
+                                                         ┌──────────┴──────────┐
+                                                         ▼                     ▼
+                                                  ┌─────────────┐    ┌──────────────┐
+                                                  │Alertmanager │    │    Tempo     │
+                                                  │(Recipients) │    │  (Tracing)   │
+                                                  └─────────────┘    └──────────────┘
+
+┌─────────────────┐    Port 8001
+│ Reflection Job  │◄──────── Prometheus scrapes for distortion/accuracy metrics
+│ (Evidently/River)│
+└─────────────────┘
+```                  ┌─────────────┐    ┌──────────────┐
                                             │Alertmanager │    │   Tempo      │
                                             │(Slack/Email)│    │(Distributed  │
                                             └─────────────┘    │  Tracing)    │
@@ -119,20 +129,19 @@ User / App
 
 | Layer | Technology |
 |-------|-----------|
-| **Frontend** | Next.js 14 (App Router), React 18, TypeScript 5.5 |
-| **UI** | Tailwind CSS 3.4, Radix UI, shadcn/ui, Framer Motion |
-| **Charts** | Recharts 2.12 |
-| **State** | React Context + @tanstack/react-query 5.90 |
+| **Frontend** | Next.js 16.2.0 (App Router), React 19, TypeScript 5.7 |
+| **UI** | Tailwind CSS 4.2.0, Radix UI, shadcn/ui, Framer Motion |
+| **Charts** | Recharts 2.15 |
+| **State** | React Context + @tanstack/react-query |
 | **Auth** | Supabase Auth + JWT (python-jose) + API Keys |
-| **Backend** | FastAPI 0.104, Pydantic 2.5, uvicorn |
-| **ML** | scikit-learn 1.3, XGBoost, LightGBM, PyTorch, TensorFlow (optional) |
-| **Database** | PostgreSQL 15 (range-partitioned) |
+| **Backend** | FastAPI, Pydantic 2, uvicorn |
+| **ML Intelligence** | Evidently AI, River (Streaming), scikit-learn |
+| **Database** | PostgreSQL 15 |
 | **Cache** | Redis 7 |
-| **Monitoring** | Evidently AI, Prometheus, Grafana |
-| **Alerting** | Alertmanager (Slack, Email, PagerDuty, Teams) |
+| **Monitoring** | Prometheus, Grafana, Alertmanager |
 | **Tracing** | OpenTelemetry → Grafana Tempo |
-| **Infra** | Docker, Docker Compose, Kubernetes, Nginx, Vault |
-| **CI/CD** | GitHub Actions (tests, lint, build, deploy) |
+| **Testing** | Playwright (E2E), pytest (Unit/Integration) |
+| **Infra** | Docker, Docker Compose, Kubernetes, Nginx |
 
 ---
 

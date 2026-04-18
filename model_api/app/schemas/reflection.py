@@ -78,6 +78,7 @@ class ReflectionResponse(BaseModel):
     reflection_id: str
     reflection: int
     confidence: Optional[float] = None
+    explainability: Optional[Dict[str, float]] = None
     request_id: str
     timestamp: str
     processing_time_ms: float

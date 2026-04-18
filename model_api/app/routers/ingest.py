@@ -11,9 +11,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app.config import POSTGRES_AVAILABLE
-from app.database import get_db_connection, save_prediction_to_db
+from app.database import get_db_connection, save_reflection_to_db
 from app.guardrails import redact_pii
-from app.security import verify_api_key_or_token
+from app.security import verify_api_key_or_token, current_tenant_id
 
 router = APIRouter(tags=["Ingest"])
 
@@ -77,12 +77,14 @@ async def log_prediction(
     
     if POSTGRES_AVAILABLE:
         try:
-            await save_prediction_to_db(record)
+            await save_reflection_to_db(record)
         except Exception as e:
             logger.error("prediction_log_insert_failed: %s", e)
     
+    # Store tenant_id in memory record for filtering
+    record["tenant_id"] = auth.get("tenant_id")
     _predictions_store.append(record)
-    logger.info("logged_prediction: model_id=%s prediction_id=%s", request.model_id, prediction_id)
+    logger.info("logged_prediction: model_id=%s prediction_id=%s tenant=%s", request.model_id, prediction_id, record["tenant_id"])
     
     return PredictionLogResponse(prediction_id=prediction_id, received=True)
 
@@ -107,7 +109,11 @@ async def log_predictions_batch(
             "metadata": pred.metadata or {},
             "client_timestamp": pred.client_timestamp or datetime.utcnow().isoformat(),
             "created_at": datetime.utcnow(),
+            "tenant_id": auth.get("tenant_id")
         }
+        
+        # Redact PII for batch entries
+        log_entry = redact_pii(log_entry)
         
         _predictions_store.append(log_entry)
         count += 1
@@ -124,7 +130,9 @@ async def list_predictions(
     offset: int = 0,
     auth: dict = Depends(verify_api_key_or_token),
 ):
-    predictions = _predictions_store
+    # Enforce tenant isolation
+    tenant_id = auth.get("tenant_id")
+    predictions = [p for p in _predictions_store if p.get("tenant_id") == tenant_id]
     
     if model_id:
         predictions = [p for p in predictions if p.get("model_id") == model_id]

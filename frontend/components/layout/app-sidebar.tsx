@@ -30,23 +30,23 @@ import { cn } from "@/lib/utils"
 // Menu items
 const navItems = [
   {
-    title: "Dashboard",
+    title: "The Mirror",
     url: "/dashboard",
     icon: LayoutDashboard,
     badge: "2.1",
   },
   {
-    title: "Models",
+    title: "Reflectors",
     url: "/models",
     icon: Box,
   },
   {
-    title: "Model Health",
+    title: "System Fidelity",
     url: "/health",
     icon: Activity,
   },
   {
-    title: "LLM Monitor",
+    title: "Linguistic Fidelity",
     url: "/llm",
     icon: BrainCircuit,
     glow: true,
@@ -60,12 +60,12 @@ export function AppSidebar() {
     <Sidebar variant="inset" collapsible="icon" className="border-r border-border/20 bg-background/50 backdrop-blur-xl">
       <SidebarHeader className="h-16 flex justify-center px-4 border-b border-border/10">
         <div className="flex items-center gap-2.5 overflow-hidden">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/20">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--gradient-start)] to-[var(--gradient-end)] shadow-lg shadow-primary/20 animate-gradient">
             <span className="text-sm font-black text-white">D</span>
           </div>
           <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-            <span className="font-bold text-sm tracking-tight leading-none text-foreground">Darpan</span>
-            <span className="text-[9px] font-semibold uppercase tracking-widest text-indigo-500 mt-0.5">Reflexive v2.1</span>
+            <span className="font-bold text-sm tracking-tight leading-none text-foreground gradient-text">Darpan</span>
+            <span className="text-[9px] font-semibold uppercase tracking-widest text-primary mt-0.5">Reflexive v2.1</span>
           </div>
         </div>
       </SidebarHeader>
@@ -85,22 +85,22 @@ export function AppSidebar() {
                       className={cn(
                         "transition-all duration-200 rounded-xl h-10",
                         isActive 
-                          ? "bg-indigo-500/10 text-indigo-500 hover:bg-indigo-500/15 hover:text-indigo-600" 
+                          ? "bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary/80" 
                           : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
                       )}
                     >
                       <a href={item.url} className="flex items-center justify-between w-full">
                         <div className="flex items-center gap-3">
-                          <item.icon className={cn("h-4 w-4", isActive && "text-indigo-500")} />
+                          <item.icon className={cn("h-4 w-4", isActive && "text-primary")} />
                           <span className={cn("font-medium text-sm", isActive && "font-bold")}>{item.title}</span>
                         </div>
                         {item.badge && (
-                          <span className="hidden group-data-[collapsible=icon]:hidden md:inline-flex items-center rounded-full bg-indigo-500/10 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider text-indigo-500 border border-indigo-500/20">
+                          <span className="hidden group-data-[collapsible=icon]:hidden md:inline-flex items-center rounded-full bg-primary/10 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider text-primary border border-primary/20">
                             {item.badge}
                           </span>
                         )}
                         {item.glow && !item.badge && (
-                          <span className="hidden group-data-[collapsible=icon]:hidden md:inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider text-amber-500 border border-amber-500/20">
+                          <span className="hidden group-data-[collapsible=icon]:hidden md:inline-flex items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wider text-primary border border-primary/20 animate-pulse">
                             <Sparkles className="h-2 w-2" /> New
                           </span>
                         )}
@@ -133,10 +133,10 @@ export function AppSidebar() {
       <SidebarFooter className="p-4 border-t border-border/10">
         <SidebarMenu className="gap-1">
           <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip="Profile" className="rounded-xl text-muted-foreground hover:bg-muted/50 hover:text-foreground h-10">
+            <SidebarMenuButton asChild tooltip="Identity" className="rounded-xl text-muted-foreground hover:bg-muted/50 hover:text-foreground h-10">
               <a href="#" className="flex items-center gap-3">
                 <User className="h-4 w-4" />
-                <span className="font-medium text-sm">Profile</span>
+                <span className="font-medium text-sm">Identity</span>
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>

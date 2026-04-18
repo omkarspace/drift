@@ -67,16 +67,16 @@ function FloatingParticle({ delay, x, y, size }: { delay: number; x: number; y: 
 }
 
 const terminalLines = [
-  { text: "pip install darpan-sdk", color: "text-emerald-400", prefix: "$ " },
+  { text: "pip install darpan", color: "text-emerald-400", prefix: "$ " },
   { text: "", color: "", prefix: "" },
-  { text: "from darpan_sdk import DarpanClient", color: "text-violet-300", prefix: ">>> " },
-  { text: "client = DarpanClient(api_key=\"dk_***\")", color: "text-violet-300", prefix: ">>> " },
+  { text: "from darpan import Mirror", color: "text-[var(--gradient-start)]", prefix: ">>> " },
+  { text: "mirror = Mirror(api_key=\"dk_***\")", color: "text-[var(--gradient-mid)]", prefix: ">>> " },
   { text: "", color: "", prefix: "" },
-  { text: "@client.monitor(\"iris-classifier\")", color: "text-amber-300", prefix: ">>> " },
-  { text: "def predict(features):", color: "text-blue-300", prefix: "... " },
-  { text: "    return model.predict(features)", color: "text-blue-300", prefix: "... " },
+  { text: "@mirror.reflect(\"sentiment-api\")", color: "text-amber-300", prefix: ">>> " },
+  { text: "def analyze(text):", color: "text-[var(--gradient-start)]", prefix: "... " },
+  { text: "    return model.predict(text)", color: "text-[var(--gradient-start)]", prefix: "... " },
   { text: "", color: "", prefix: "" },
-  { text: "✓ Monitoring active • 0 drift detected", color: "text-emerald-400", prefix: "" },
+  { text: "✓ Observation active • 0 distortions detected", color: "text-emerald-400", prefix: "" },
 ];
 
 function AnimatedTerminal() {
@@ -228,13 +228,13 @@ export function Hero() {
             className="mb-8 sm:mb-10"
           >
             <div className="group relative inline-flex cursor-default items-center gap-2.5 overflow-hidden rounded-full border border-border/50 bg-card/30 px-4 py-2 text-xs backdrop-blur-sm sm:text-sm">
-              <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/10 via-violet-500/10 to-emerald-500/10 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[var(--gradient-start)]/10 to-[var(--gradient-end)]/10 opacity-0 group-hover:opacity-100 transition-opacity" />
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--gradient-start)] opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--gradient-start)]" />
               </span>
-              <span className="text-muted-foreground font-semibold relative">
-                Darpan v3.0 — The Reflexive Observer
+              <span className="text-muted-foreground font-semibold relative uppercase tracking-wider">
+                Darpan Reflexive — Live Observation
               </span>
               <ChevronRight className="h-3 w-3 text-muted-foreground/50" />
             </div>
@@ -273,11 +273,11 @@ export function Hero() {
           >
             <Button 
               size="lg" 
+              variant="darpan"
               asChild
-              className="group relative h-12 w-full overflow-hidden rounded-full px-7 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition-all hover:shadow-xl hover:shadow-indigo-500/30 sm:h-13 sm:w-auto sm:px-8"
+              className="h-12 w-full rounded-full px-7 text-sm font-semibold sm:h-13 sm:w-auto sm:px-8 shadow-premium"
             >
               <a href="/dashboard">
-                <div className="absolute inset-0 bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500 animate-gradient" />
                 <span className="relative flex items-center gap-2">
                   <Play className="h-4 w-4 fill-current" />
                   Deploy Your Mirror

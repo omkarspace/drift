@@ -83,6 +83,7 @@ class ReflectionDetectionResult:
     recommendations: List[str]
     processing_time_seconds: float
     status: str  # "completed", "failed", "pending"
+    tenant_id: Optional[str] = None
 
 
 @app.task(bind=True, name="reflection_detection.run")
@@ -91,7 +92,8 @@ def run_reflection_detection(
     model_name: str,
     production_data_path: str,
     reference_data_path: str,
-    config: Optional[Dict[str, Any]] = None
+    config: Optional[Dict[str, Any]] = None,
+    tenant_id: Optional[str] = None
 ) -> Dict[str, Any]:
     """
     Run reflection detection in background.
@@ -161,7 +163,8 @@ def run_reflection_detection(
             feature_results=[f.to_dict() for f in reflection_result.feature_results],
             recommendations=recommendations,
             processing_time_seconds=processing_time,
-            status="completed"
+            status="completed",
+            tenant_id=tenant_id
         )
         
         # Store result in Redis for API polling and history indexing
@@ -193,7 +196,8 @@ def run_reflection_detection(
             feature_results=[],
             recommendations=[f"Error: {str(e)}"],
             processing_time_seconds=(now - start_time).total_seconds(),
-            status="failed"
+            status="failed",
+            tenant_id=tenant_id
         )
         
         _store_result(task_id, error_result, score=now.timestamp())
@@ -223,7 +227,8 @@ def run_batch_reflection_detection(
             model_name=model_config["name"],
             production_data_path=model_config["production_path"],
             reference_data_path=model_config["reference_path"],
-            config=model_config.get("config")
+            config=model_config.get("config"),
+            tenant_id=model_config.get("tenant_id")
         )
         results.append({
             "model": model_config["name"],
@@ -267,14 +272,16 @@ def _store_result(task_id: str, result: ReflectionDetectionResult, score: float 
         )
         
         # 2. Add task_id to model history index (Sorted Set)
-        # Score is the timestamp for chronological retrieval
+        # NAMESPACED BY TENANT to prevent cross-tenant visibility
+        tenant_prefix = f"tenant:{result.tenant_id}:" if result.tenant_id else ""
+        
         if score is None:
             try:
                 score = datetime.fromisoformat(result.timestamp).timestamp()
             except Exception:
                 score = datetime.now().timestamp()
                 
-        index_key = f"darpan:history:{result.model_name}"
+        index_key = f"darpan:{tenant_prefix}history:{result.model_name}"
         redis_client.zadd(index_key, {task_id: score})
         
         # Cap the history at 100 entries per model to prevent memory issues

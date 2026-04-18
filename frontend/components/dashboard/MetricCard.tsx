@@ -73,35 +73,35 @@ export function MetricCard({
   const statusConfig = {
     good: {
       color: "text-emerald-500 dark:text-emerald-400",
-      bg: "bg-emerald-500/8",
-      border: "border-emerald-500/15 hover:border-emerald-500/30",
+      bg: "bg-emerald-500/10",
+      border: "border-emerald-500/20 hover:border-emerald-500/40",
       glow: "from-emerald-500/10",
       icon: <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />,
-      label: "Healthy",
+      label: "Reflected",
     },
     warning: {
       color: "text-amber-500 dark:text-amber-400",
-      bg: "bg-amber-500/8",
-      border: "border-amber-500/15 hover:border-amber-500/30",
+      bg: "bg-amber-500/10",
+      border: "border-amber-500/20 hover:border-amber-500/40",
       glow: "from-amber-500/10",
       icon: <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />,
-      label: "Warning",
+      label: "Distorted",
     },
     critical: {
       color: "text-rose-500 dark:text-rose-400",
-      bg: "bg-rose-500/8",
-      border: "border-rose-500/15 hover:border-rose-500/30",
+      bg: "bg-rose-500/10",
+      border: "border-rose-500/20 hover:border-rose-500/40",
       glow: "from-rose-500/10",
       icon: <XCircle className="h-3.5 w-3.5 text-rose-500" />,
-      label: "Critical",
+      label: "Obscured",
     },
     neutral: {
       color: "text-foreground",
       bg: "bg-muted/10",
-      border: "border-border/30 hover:border-border/50",
+      border: "border-border/30 hover:border-border/60",
       glow: "from-primary/5",
       icon: null,
-      label: "",
+      label: "Latent",
     },
   }
 
@@ -121,7 +121,7 @@ export function MetricCard({
 
   return (
     <div className={cn(
-      "group relative overflow-hidden rounded-2xl border bg-card/40 backdrop-blur-sm p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/5",
+      "group relative overflow-hidden rounded-2xl border bg-card/40 backdrop-blur-xl p-5 transition-all duration-500 hover:-translate-y-1 shadow-sm hover:shadow-premium glass-strong",
       config.border
     )}>
       {/* Subtle top accent glow */}
@@ -148,13 +148,13 @@ export function MetricCard({
           {/* Header */}
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              {icon && <div className="text-muted-foreground/50">{icon}</div>}
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+              {icon && <div className="text-primary/60 group-hover:text-primary transition-colors">{icon}</div>}
+              <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">
                 {title}
               </span>
             </div>
-            {showIndicator && config.icon && (
-              <div className={cn("flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider", config.bg)}>
+            {showIndicator && (
+              <div className={cn("flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-tighter border border-current/10", config.bg)}>
                 {config.icon}
                 <span className={config.color}>{config.label}</span>
               </div>

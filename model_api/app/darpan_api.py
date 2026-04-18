@@ -34,6 +34,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, HTTPException, BackgroundTasks, Depends
 from pydantic import BaseModel, Field
+from app.security import verify_api_key_or_token
 
 logger = logging.getLogger(__name__)
 
@@ -100,7 +101,8 @@ class BatchReflectionRequest(BaseModel):
 @router.post("/reflect", response_model=MirrorReflectionResponse)
 async def trigger_mirror_reflection(
     request: MirrorReflectionRequest,
-    background_tasks: BackgroundTasks
+    background_tasks: BackgroundTasks,
+    auth: dict = Depends(verify_api_key_or_token)
 ):
     """
     Trigger asynchronous mirror reflection for a model.
@@ -137,7 +139,8 @@ async def trigger_mirror_reflection(
                 request.model_name,
                 request.production_data_path,
                 request.reference_data_path,
-                request.config
+                request.config,
+                auth.get("tenant_id")
             ],
             kwargs={},
             task_id=None
@@ -158,7 +161,10 @@ async def trigger_mirror_reflection(
 
 
 @router.get("/status/{task_id}", response_model=MirrorStatusResponse)
-async def get_reflection_status(task_id: str):
+async def get_reflection_status(
+    task_id: str,
+    auth: dict = Depends(verify_api_key_or_token)
+):
     """
     Get the status of a mirror reflection task.
     """
@@ -214,7 +220,10 @@ async def get_reflection_status(task_id: str):
 
 
 @router.get("/latest/{model_name}", response_model=MirrorStatusResponse)
-async def get_latest_reflection(model_name: str):
+async def get_latest_reflection(
+    model_name: str,
+    auth: dict = Depends(verify_api_key_or_token)
+):
     """
     Get the most recent mirror reflection result for a model.
     """
@@ -225,7 +234,9 @@ async def get_latest_reflection(model_name: str):
     try:
         client = redis.Redis.from_url(redis_url)
         
-        index_key = f"darpan:history:{model_name}"
+        tenant_id = auth.get("tenant_id")
+        tenant_prefix = f"tenant:{tenant_id}:" if tenant_id else ""
+        index_key = f"darpan:{tenant_prefix}history:{model_name}"
         latest_task_ids = client.zrevrange(index_key, 0, 0)
         
         if not latest_task_ids:
@@ -268,7 +279,10 @@ async def get_latest_reflection(model_name: str):
 
 
 @router.post("/batch-reflect", response_model=List[dict])
-async def trigger_batch_reflection(request: BatchReflectionRequest):
+async def trigger_batch_reflection(
+    request: BatchReflectionRequest,
+    auth: dict = Depends(verify_api_key_or_token)
+):
     """
     Trigger mirror reflection for multiple models at once.
     """
@@ -281,6 +295,11 @@ async def trigger_batch_reflection(request: BatchReflectionRequest):
         )
     
     try:
+        # Add tenant_id to each model config in batch
+        tenant_id = auth.get("tenant_id")
+        for model in request.models:
+            model["tenant_id"] = tenant_id
+
         task = celery_app.send_task(
             "drift_detection.batch",
             args=[request.models, request.schedule]
@@ -302,7 +321,8 @@ async def trigger_batch_reflection(request: BatchReflectionRequest):
 @router.get("/history/{model_name}")
 async def get_reflection_history(
     model_name: str,
-    limit: int = 10
+    limit: int = 10,
+    auth: dict = Depends(verify_api_key_or_token)
 ):
     """
     Get reflection history for a model.
@@ -314,7 +334,9 @@ async def get_reflection_history(
     try:
         client = redis.Redis.from_url(redis_url)
         
-        index_key = f"darpan:history:{model_name}"
+        tenant_id = auth.get("tenant_id")
+        tenant_prefix = f"tenant:{tenant_id}:" if tenant_id else ""
+        index_key = f"darpan:{tenant_prefix}history:{model_name}"
         task_ids = client.zrevrange(index_key, 0, limit - 1)
         
         if not task_ids:

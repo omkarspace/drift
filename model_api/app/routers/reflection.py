@@ -96,8 +96,21 @@ async def reflect(
         # -------------------------
 
         # Perform reflection (prediction)
+        # We need probabilities for confidence calculation
+        try:
+            proba = cfg.model.predict_proba(payload)[0].tolist()
+        except:
+            proba = None
+
         prediction = int(cfg.model.predict(payload)[0])
         CLASS_COUNTER.labels(str(prediction)).inc()
+
+        # --- CORE DEEP LOGIC: XAI & CONFIDENCE ---
+        from app.xai import xai_engine
+        
+        confidence = guardrail_service.compute_confidence_score(features_dict, proba)
+        explainability = xai_engine.explain_prediction(cfg.model, payload, prediction)
+        # -----------------------------------------
 
         reflection_id = str(uuid.uuid4())
         ts = int(time.time())
@@ -107,6 +120,7 @@ async def reflect(
             'sepal_length': req.sepal_length, 'sepal_width': req.sepal_width,
             'petal_length': req.petal_length, 'petal_width': req.petal_width,
             'prediction': prediction, 'actual': None,
+            'confidence': confidence
         }
 
         # --- PII REDACTION ---
@@ -118,24 +132,27 @@ async def reflect(
         if not db_saved:
             _append_reflection_log(record)
 
+        process_time = (time.time() - start_time) * 1000
+        
         response_data = {
-            "reflection_id": reflection_id, "reflection": prediction,
-            "request_id": request_id, "timestamp": datetime.now().isoformat(),
+            "reflection_id": reflection_id, 
+            "reflection": prediction,
+            "confidence": round(confidence, 4),
+            "explainability": explainability,
+            "request_id": request_id, 
+            "timestamp": datetime.now().isoformat(),
+            "processing_time_ms": round(process_time, 2),
         }
+        
         # Standardize cache key
         await set_cached_prediction(reflection_id, response_data)
 
-        process_time = (time.time() - start_time) * 1000
         REFLECT_LATENCY.labels(endpoint="reflect").observe(process_time / 1000)
 
-        logger.info("reflection_captured: reflection_id=%s reflection=%s process_time_ms=%.2f",
-                     reflection_id, prediction, process_time)
+        logger.info("reflection_captured: reflection_id=%s reflection=%s confidence=%.4f process_time_ms=%.2f",
+                     reflection_id, prediction, confidence, process_time)
 
-        return ReflectionResponse(
-            reflection_id=reflection_id, reflection=prediction,
-            request_id=request_id, timestamp=datetime.now().isoformat(),
-            processing_time_ms=round(process_time, 2),
-        )
+        return ReflectionResponse(**response_data)
 
     except InvalidInputException:
         raise

@@ -86,13 +86,45 @@ class Guardrails:
         
         return len(violations) > 0, violations
 
+    def compute_confidence_score(self, features: Dict[str, float], probabilities: Optional[List[float]] = None) -> float:
+        """
+        Calculate a confidence score (0-1) for a prediction.
+        
+        Logic:
+        1. Start with model max probability (if available).
+        2. Deduct penalty based on Out-of-Distribution (OOD) distance.
+        3. If any feature is > 3 sigma away, confidence drops significantly.
+        """
+        base_confidence = max(probabilities) if probabilities else 1.0
+        
+        # OOD Penalty
+        violations = []
+        max_z = 0
+        for feature, value in features.items():
+            if feature in self.reference_stats:
+                stats = self.reference_stats[feature]
+                mean = stats.get("mean", 0)
+                std = stats.get("std", 1)
+                if std > 0:
+                    z = abs((value - mean) / std)
+                    max_z = max(max_z, z)
+        
+        # Quadratic penalty for Z-score
+        # z=0 -> 1.0 multiplier, z=3 -> 0.5 multiplier, z=6 -> 0.1 multiplier
+        ood_multiplier = np.exp(-0.1 * max_z**2)
+        
+        final_confidence = base_confidence * ood_multiplier
+        return float(np.clip(final_confidence, 0.0, 1.0))
+
     def validate_request(self, payload: Dict[str, Any], data_type: str = "tabular") -> GuardrailResult:
         """Run all applicable guardrails"""
         violations = []
+        metadata = {}
         
         if data_type == "tabular":
             is_ood, ood_violations = self.check_tabular_ood(payload)
             violations.extend(ood_violations)
+            metadata["max_z_score"] = self._get_max_z(payload)
         elif data_type == "llm":
             # Check prompt
             prompt = payload.get("prompt", "")
@@ -104,8 +136,18 @@ class Guardrails:
         
         return GuardrailResult(
             safe=len(violations) == 0,
-            violations=violations
+            violations=violations,
+            metadata=metadata
         )
+
+    def _get_max_z(self, features: Dict[str, float]) -> float:
+        max_z = 0
+        for feature, value in features.items():
+            if feature in self.reference_stats:
+                stats = self.reference_stats[feature]
+                z = abs((value - stats.get("mean", 0)) / stats.get("std", 1)) if stats.get("std", 0) > 0 else 0
+                max_z = max(max_z, z)
+        return float(max_z)
 
 # Global guardrail instance with Iris defaults for now
 iris_stats = {

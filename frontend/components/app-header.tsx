@@ -9,10 +9,10 @@ import { Menu, X, Github, ExternalLink } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const navigation = [
-  { name: "Dashboard", href: "/dashboard" },
-  { name: "Health", href: "/health" },
-  { name: "Models", href: "/models" },
-  { name: "LLM", href: "/llm" },
+  { name: "The Mirror", href: "/dashboard" },
+  { name: "System Fidelity", href: "/health" },
+  { name: "Reflectors", href: "/models" },
+  { name: "Linguistic Fidelity", href: "/llm" },
 ];
 
 const externalLinks = [
@@ -29,10 +29,10 @@ export function AppHeader() {
         <nav className="mx-auto flex items-center justify-between px-4 py-2 sm:px-6 sm:py-3">
           <div className="flex items-center gap-x-6 lg:gap-x-10">
             <Link href="/" className="flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-500 shadow-sm sm:h-8 sm:w-8">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--gradient-start)] to-[var(--gradient-end)] shadow-sm sm:h-8 sm:w-8 animate-gradient">
                 <span className="text-xs font-bold text-white sm:text-sm">D</span>
               </div>
-              <span className="text-sm font-semibold tracking-tight sm:text-base">Drift</span>
+              <span className="text-sm font-semibold tracking-tight sm:text-base gradient-text">Darpan</span>
             </Link>
             <div className="hidden items-center gap-x-6 lg:flex lg:gap-x-8">
               {navigation.map((item) => (
@@ -49,7 +49,7 @@ export function AppHeader() {
                   {pathname === item.href && (
                     <motion.div
                       layoutId="nav-active"
-                      className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-emerald-400 to-cyan-400 rounded-full"
+                      className="absolute -bottom-1 left-0 right-0 h-0.5 bg-gradient-to-r from-[var(--gradient-start)] to-[var(--gradient-end)] rounded-full"
                       transition={{ type: "spring", stiffness: 380, damping: 30 }}
                     />
                   )}
@@ -80,9 +80,9 @@ export function AppHeader() {
               <Link href="/onboarding">
                 <Button 
                   size="sm" 
-                  className="rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 px-4 text-sm text-white shadow-sm shadow-emerald-500/20 hover:shadow-md hover:shadow-emerald-500/25"
+                  className="rounded-full bg-gradient-to-r from-[var(--gradient-start)] to-[var(--gradient-end)] px-4 text-sm text-white shadow-sm shadow-primary/20 hover:shadow-md hover:shadow-primary/25 transition-all duration-300"
                 >
-                  Get Started
+                  Reflect Now
                 </Button>
               </Link>
             </div>
@@ -145,9 +145,9 @@ export function AppHeader() {
                 <Link href="/onboarding">
                   <Button 
                     size="sm" 
-                    className="rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 text-white shadow-sm"
+                    className="rounded-full bg-gradient-to-r from-[var(--gradient-start)] to-[var(--gradient-end)] text-white shadow-sm w-full"
                   >
-                    Get Started
+                    Reflect Now
                   </Button>
                 </Link>
               </div>

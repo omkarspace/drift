@@ -10,9 +10,9 @@ interface ModelHealthScoreProps {
 }
 
 const healthDimensions = [
-  { key: "tabular_component", label: "Mirror Differential", icon: "🪞", color: "from-indigo-500 to-violet-500" },
-  { key: "llm_component", label: "LLM Quality", icon: "🧠", color: "from-violet-500 to-purple-500" },
-  { key: "accuracy_component", label: "Inference Accuracy", icon: "🎯", color: "from-emerald-500 to-teal-500" },
+  { key: "tabular_component", label: "Mirror Differential", icon: "🪞", color: "from-[var(--gradient-start)] to-[var(--gradient-mid)]" },
+  { key: "llm_component", label: "LLM Fidelity", icon: "🧠", color: "from-[var(--gradient-mid)] to-[var(--gradient-end)]" },
+  { key: "accuracy_component", label: "Reflection Score", icon: "🎯", color: "from-[var(--gradient-start)] to-[var(--gradient-end)]" },
 ]
 
 export function ModelHealthScore({ modelId = "default", compact = false }: ModelHealthScoreProps) {
@@ -102,20 +102,24 @@ export function ModelHealthScore({ modelId = "default", compact = false }: Model
       {/* Header */}
       <div className="flex items-center justify-between mb-6 relative z-10">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500/15 to-violet-500/15">
-            <Activity className="h-4.5 w-4.5 text-indigo-400" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--gradient-start)]/15 to-[var(--gradient-end)]/15">
+            <Activity className="h-4.5 w-4.5 text-primary" />
           </div>
           <div>
-            <h3 className="font-bold text-sm tracking-tight">Health Intelligence</h3>
-            <p className="text-[10px] text-muted-foreground/50">Composite model score</p>
+            <h3 className="font-bold text-sm tracking-tight leading-none mb-1">Observation Intelligence</h3>
+            <p className="text-[10px] text-muted-foreground/50">Composite reflection fidelity</p>
           </div>
         </div>
         <div className={cn(
-          "flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider",
+          "flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9px] font-black uppercase tracking-tighter",
           getStatusBg(data?.status)
         )}>
           {getStatusIcon(data?.status)}
-          <span className="capitalize">{data?.status}</span>
+          <span className="capitalize">{
+            data?.status === 'healthy' ? 'Reflected' : 
+            data?.status === 'warning' ? 'Distorted' : 
+            data?.status === 'critical' ? 'Obscured' : data?.status
+          }</span>
         </div>
       </div>
 

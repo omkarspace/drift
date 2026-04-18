@@ -1,4 +1,4 @@
-# Configuration
+# Configuration: Mirror Tuning
 
 All configuration is via environment variables. Copy `.env.example` to `.env` and customize.
 
@@ -11,7 +11,7 @@ All configuration is via environment variables. Copy `.env.example` to `.env` an
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `ENVIRONMENT` | `development` | Environment: `development`, `staging`, `production` |
-| `DATA_DIR` | `/app/data` | Directory for model artifacts and CSV logs |
+| `DATA_DIR` | `/app/data` | Directory for mirror artifacts and CSV logs |
 | `MODEL_PATH` | `<app_dir>/models/iris_model.joblib` | Path to ML model file |
 
 ### Authentication
@@ -127,7 +127,7 @@ All configuration is via environment variables. Copy `.env.example` to `.env` an
 
 ---
 
-## Monitoring Service (`monitoring`)
+## Reflection Service (`reflection`)
 
 ### Core
 
@@ -138,9 +138,9 @@ All configuration is via environment variables. Copy `.env.example` to `.env` an
 | `MODEL_PATH` | `/app/data/model.joblib` | Path to ML model |
 | `REPORT_DIR` | `/reports` | Directory for Evidently HTML/JSON reports |
 | `METRICS_PORT` | `8001` | Prometheus metrics scrape port |
-| `MONITOR_LOOP_SECS` | `300` | Monitoring loop interval (seconds) |
-| `DRIFT_THRESHOLD` | `0.3` | Drift score threshold for alerts |
-| `ACCURACY_THRESHOLD` | `0.7` | Accuracy threshold for alerts |
+| `MONITOR_LOOP_SECS` | `300` | Reflection loop interval (seconds) |
+| `REFLECTION_THRESHOLD` | `0.3` | Distortion/Drift score threshold for alerts |
+| `ACCURACY_THRESHOLD` | `0.7` | Accuracy mirror limit for alerts |
 | `PROM_PUSHGATEWAY_URL` | `http://pushgateway:9091` | Prometheus pushgateway URL |
 
 ### Alert Channels
@@ -191,7 +191,7 @@ All configuration is via environment variables. Copy `.env.example` to `.env` an
 
 ## Interactive Configuration (v2.1+)
 
-Many settings can now be managed directly via the Drift UI in the **Settings Hub**, persisting across sessions without requiring environment variable updates or service restarts.
+Many settings can now be managed directly via the Darpan UI in the **Settings Hub**, persisting across sessions without requiring environment variable updates or service restarts.
 
 ### 🔑 Authentication & Access
 - **API Keys**: Generate and track SDK/CLI keys from `/settings`. These act as `X-API-Key` headers for model registry and prediction ingestion.
