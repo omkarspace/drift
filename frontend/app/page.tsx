@@ -3,9 +3,8 @@ import { Hero } from "@/components/landing/hero";
 import { LogoCloud } from "@/components/landing/logo-cloud";
 import { Features } from "@/components/landing/features";
 import { Stats } from "@/components/landing/stats";
-import { LiveCode } from "@/components/landing/live-code";
+import { Vidhi } from "@/components/landing/vidhi";
 import { Integrations } from "@/components/landing/integrations";
-import { Testimonials } from "@/components/landing/testimonials";
 import { Pricing } from "@/components/landing/pricing";
 import { CTA } from "@/components/landing/cta";
 import { Footer } from "@/components/landing/footer";
@@ -21,9 +20,8 @@ export default function Home() {
         <LogoCloud />
         <Features />
         <Stats />
-        <LiveCode />
+        <Vidhi />
         <Integrations />
-        <Testimonials />
         <Pricing />
         <CTA />
       </main>

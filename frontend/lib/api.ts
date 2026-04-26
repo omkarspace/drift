@@ -517,6 +517,13 @@ class APIClient {
     return this.request('/llm/models');
   }
 
+  async listLLMLogs(modelId?: string, limit: number = 50): Promise<import('@/types/api').LLMLogEntry[]> {
+    const params = new URLSearchParams();
+    if (modelId) params.append('model_id', modelId);
+    params.append('limit', String(limit));
+    return this.request(`/llm/logs?${params.toString()}`);
+  }
+
   // ========================
   // Health View (Task 5)
   // ========================

@@ -9,21 +9,22 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: drift-detection-worker
-  namespace: ml-monitoring
+  name: darpan-worker
+  namespace: darpan-mirror
   labels:
-    app: drift-detection
+    app: darpan-worker
     component: celery-worker
+    part-of: darpan
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: drift-detection
+      app: darpan-worker
       component: celery-worker
   template:
     metadata:
       labels:
-        app: drift-detection
+        app: darpan-worker
         component: celery-worker
       annotations:
         # Vault Agent Injector for secrets
@@ -37,7 +38,7 @@ spec:
         runAsUser: 1000
       containers:
         - name: celery-worker
-          image: ml-monitoring/model-api:latest
+          image: darpan/worker:latest
           command: 
             - celery
             - -A
@@ -82,23 +83,24 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: ml-monitoring-data
+            claimName: darpan-data
 
 ---
 # Celery Beat (Scheduler) for periodic drift detection
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: drift-detection-beat
-  namespace: ml-monitoring
+  name: darpan-beat
+  namespace: darpan-mirror
   labels:
-    app: drift-detection
+    app: darpan-beat
     component: celery-beat
+    part-of: darpan
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: drift-detection
+      app: darpan-beat
       component: celery-beat
   template:
     metadata:
@@ -116,7 +118,7 @@ spec:
         runAsUser: 1000
       containers:
         - name: celery-beat
-          image: ml-monitoring/model-api:latest
+          image: darpan/worker:latest
           command:
             - celery
             - -A
@@ -137,10 +139,10 @@ spec:
               memory: "512Mi"
               cpu: "500m"
           volumeMounts:
-            - name: celery-data
+            - name: darpan-celery-data
               mountPath: /app
       volumes:
-        - name: celery-data
+        - name: darpan-celery-data
           emptyDir: {}
 
 ---
@@ -164,13 +166,13 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: drift-detection-worker-hpa
-  namespace: ml-monitoring
+  name: darpan-worker-hpa
+  namespace: darpan-mirror
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: drift-detection-worker
+    name: darpan-worker
   minReplicas: 2
   maxReplicas: 10
   metrics:

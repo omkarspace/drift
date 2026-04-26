@@ -5,7 +5,7 @@ import { ArrowRight, ChevronRight, Play, Terminal } from "lucide-react";
 import { motion, useMotionValue, useTransform, useSpring } from "framer-motion";
 import { useEffect, useState, useRef } from "react";
 
-const words = ["Reflected.", "Monitored.", "Protected.", "Understood."];
+const words = ["Satya.", "Viveka.", "Pramana.", "Darpan."];
 
 function TypingText() {
   const [wordIndex, setWordIndex] = useState(0);
@@ -35,7 +35,7 @@ function TypingText() {
   return (
     <span className="gradient-text inline-block min-w-[180px] sm:min-w-[280px]">
       {text}
-      <span className="animate-pulse text-indigo-400">|</span>
+      <span className="animate-pulse text-[var(--gradient-mid)] opacity-60">|</span>
     </span>
   );
 }
@@ -49,7 +49,7 @@ function FloatingParticle({ delay, x, y, size }: { delay: number; x: number; y: 
         top: `${y}%`,
         width: size,
         height: size,
-        background: `radial-gradient(circle, oklch(0.6 0.2 ${260 + Math.random() * 40}) 0%, transparent 70%)`,
+        background: `radial-gradient(circle, oklch(0.9 0.05 80) 0%, transparent 70%)`,
       }}
       animate={{
         y: [0, -30, 0],
@@ -76,7 +76,7 @@ const terminalLines = [
   { text: "def analyze(text):", color: "text-[var(--gradient-start)]", prefix: "... " },
   { text: "    return model.predict(text)", color: "text-[var(--gradient-start)]", prefix: "... " },
   { text: "", color: "", prefix: "" },
-  { text: "✓ Observation active • 0 distortions detected", color: "text-emerald-400", prefix: "" },
+  { text: "✓ Satya Observation active • 0 distortions", color: "text-[var(--gradient-start)]", prefix: "" },
 ];
 
 function AnimatedTerminal() {
@@ -106,7 +106,7 @@ function AnimatedTerminal() {
     >
       <div className="relative overflow-hidden rounded-2xl border border-border/40 bg-[oklch(0.06_0.01_280)] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.5)]">
         {/* Gradient top line */}
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-500/60 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--gradient-start)]/60 to-transparent" />
         
         {/* Terminal bar */}
         <div className="flex items-center gap-2 border-b border-white/5 px-4 py-2.5">
@@ -142,11 +142,11 @@ function AnimatedTerminal() {
         </div>
 
         {/* Reflection glow effect at bottom */}
-        <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-indigo-500/5 to-transparent pointer-events-none" />
+        <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-[var(--gradient-end)]/5 to-transparent pointer-events-none" />
       </div>
 
       {/* Floating glow behind terminal */}
-      <div className="absolute -inset-4 -z-10 rounded-3xl bg-gradient-to-br from-indigo-500/10 via-violet-500/5 to-emerald-500/10 blur-2xl" />
+      <div className="absolute -inset-4 -z-10 rounded-3xl bg-gradient-to-br from-[var(--gradient-start)]/10 via-[var(--gradient-mid)]/5 to-[var(--gradient-end)]/10 blur-2xl" />
     </motion.div>
   );
 }
@@ -171,42 +171,40 @@ export function Hero() {
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, [mouseX, mouseY]);
 
-  const particles = Array.from({ length: 20 }, (_, i) => ({
-    id: i,
-    x: Math.random() * 100,
-    y: Math.random() * 100,
-    size: 3 + Math.random() * 6,
-    delay: Math.random() * 3,
-  }));
+  const [particles, setParticles] = useState<{id: number, x: number, y: number, size: number, delay: number}[]>([]);
+
+  useEffect(() => {
+    setParticles(Array.from({ length: 20 }, (_, i) => ({
+      id: i,
+      x: Math.random() * 100,
+      y: Math.random() * 100,
+      size: 3 + Math.random() * 6,
+      delay: Math.random() * 3,
+    })));
+  }, []);
 
   return (
     <section ref={containerRef} className="noise-texture relative min-h-[100dvh] overflow-hidden pt-16 sm:pt-20">
       {/* Animated gradient mesh background */}
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        {/* Main gradient orbs */}
+        {/* Main gradient orbs - Minimalist Gold */}
         <motion.div 
-          className="absolute -top-40 -right-40 h-[500px] w-[500px] rounded-full opacity-25 blur-[120px] sm:h-[700px] sm:w-[700px] sm:blur-[160px] dark:opacity-35"
-          style={{ background: 'oklch(0.5 0.25 270)' }}
+          className="absolute -top-40 -right-40 h-[500px] w-[500px] rounded-full opacity-[0.03] blur-[120px] sm:h-[700px] sm:w-[700px] sm:blur-[160px] dark:opacity-[0.05]"
+          style={{ background: 'oklch(0.85 0.08 80)' }}
           animate={{ scale: [1, 1.2, 1], rotate: [0, 60, 0] }}
-          transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
+          transition={{ duration: 30, repeat: Infinity, ease: "easeInOut" }}
         />
         <motion.div 
-          className="absolute top-1/3 -left-40 h-[400px] w-[400px] rounded-full opacity-20 blur-[100px] sm:h-[600px] sm:w-[600px] sm:blur-[140px] dark:opacity-30"
-          style={{ background: 'oklch(0.55 0.2 200)' }}
+          className="absolute top-1/3 -left-40 h-[400px] w-[400px] rounded-full opacity-[0.02] blur-[100px] sm:h-[600px] sm:w-[600px] sm:blur-[140px] dark:opacity-[0.04]"
+          style={{ background: 'oklch(0.95 0.02 80)' }}
           animate={{ scale: [1, 1.15, 1], x: [0, 30, 0] }}
-          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-        />
-        <motion.div 
-          className="absolute -bottom-40 right-1/4 h-[350px] w-[350px] rounded-full opacity-15 blur-[100px] sm:h-[500px] sm:w-[500px] sm:blur-[130px] dark:opacity-25"
-          style={{ background: 'oklch(0.65 0.18 160)' }}
-          animate={{ scale: [1, 1.3, 1], y: [0, -40, 0] }}
-          transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 4 }}
+          transition={{ duration: 25, repeat: Infinity, ease: "easeInOut", delay: 2 }}
         />
         
         {/* Centre glow */}
         <div 
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[300px] w-[500px] rounded-full opacity-10 blur-[120px] dark:opacity-20"
-          style={{ background: 'oklch(0.6 0.22 280)' }}
+          style={{ background: 'oklch(0.9 0.05 80)' }}
         />
 
         {/* Floating particles */}
@@ -233,8 +231,8 @@ export function Hero() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--gradient-start)] opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--gradient-start)]" />
               </span>
-              <span className="text-muted-foreground font-semibold relative uppercase tracking-wider">
-                Darpan Reflexive — Live Observation
+              <span className="text-muted-foreground font-semibold relative uppercase tracking-widest text-[10px]">
+                Darpan • The Mirror of Inference
               </span>
               <ChevronRight className="h-3 w-3 text-muted-foreground/50" />
             </div>
@@ -245,11 +243,11 @@ export function Hero() {
             initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             transition={{ duration: 0.8, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            className="text-balance text-center text-[2.5rem] font-extrabold tracking-tight leading-[1.1] sm:text-6xl md:text-7xl lg:text-8xl"
+            className="text-balance text-center text-[2.5rem] font-medium tracking-tight leading-[1.1] sm:text-6xl md:text-7xl lg:text-8xl"
           >
-            Your Models,
+            The Absolute
             <br />
-            <TypingText />
+            Truth of <TypingText />
           </motion.h1>
 
           {/* Subtitle */}
@@ -257,11 +255,11 @@ export function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-6 max-w-xl px-4 text-pretty text-center text-base text-muted-foreground sm:mt-8 sm:max-w-2xl sm:px-0 sm:text-lg md:text-xl"
+            className="mt-6 max-w-xl px-4 text-pretty text-center text-base text-muted-foreground sm:mt-8 sm:max-w-2xl sm:px-0 sm:text-lg"
           >
-            The <span className="text-foreground font-medium">crystal-clear mirror</span> for production ML. 
-            Uncover data drift, LLM quality shifts, and infrastructure health 
-            before your users notice.
+            A crystalline mirror for enterprise ML. 
+            Identify distortions, secure guardrails, and elevate 
+            linguistic fidelity before your users notice a fracture.
           </motion.p>
 
           {/* Buttons */}
@@ -307,9 +305,9 @@ export function Hero() {
             className="mt-10 flex flex-wrap items-center justify-center gap-3 sm:mt-14 sm:gap-4"
           >
             {[
-              { label: "Data Drift Detection", color: "from-indigo-500 to-violet-500" },
-              { label: "LLM Quality Guard", color: "from-violet-500 to-purple-500" },
-              { label: "Active Guardrails", color: "from-emerald-500 to-teal-500" },
+              { label: "Drishti Observability", color: "from-[var(--gradient-start)] to-[var(--gradient-end)]" },
+              { label: "Viveka Guardrails", color: "from-[var(--gradient-mid)] to-[var(--gradient-start)]" },
+              { label: "Pramana Validation", color: "from-[var(--gradient-end)] to-[var(--gradient-mid)]" },
             ].map((item) => (
               <div
                 key={item.label}

@@ -1,20 +1,22 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: model-api
-  namespace: ml-monitoring
+  name: darpan-api
+  namespace: darpan-mirror
   labels:
-    app: model-api
+    app: darpan-api
+    component: api
     version: v1
+    part-of: darpan
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: model-api
+      app: darpan-api
   template:
     metadata:
       labels:
-        app: model-api
+        app: darpan-api
         version: v1
       annotations:
         istio.io/inject: "true"
@@ -26,8 +28,8 @@ spec:
         runAsGroup: 1000
         fsGroup: 1000
       containers:
-      - name: model-api
-        image: ml-monitoring/model-api:latest
+      - name: darpan-api
+        image: darpan/api:latest
         # Security: Drop all capabilities, read-only root fs
         securityContext:
           allowPrivilegeEscalation: false
@@ -44,7 +46,7 @@ spec:
           name: metrics
         envFrom:
         - configMapRef:
-            name: ml-monitoring-config
+            name: darpan-config
         env:
         # OpenTelemetry - enabled by default
         - name: OTEL_ENABLED
@@ -54,22 +56,22 @@ spec:
         - name: API_KEYS
           valueFrom:
             secretKeyRef:
-              name: ml-monitoring-secrets
+              name: darpan-secrets
               key: api-keys
         - name: DATABASE_URL
           valueFrom:
             secretKeyRef:
-              name: ml-monitoring-secrets
+              name: darpan-secrets
               key: database-url
         - name: REDIS_URL
           valueFrom:
             secretKeyRef:
-              name: ml-monitoring-secrets
+              name: darpan-secrets
               key: redis-url
         - name: SLACK_WEBHOOK_URL
           valueFrom:
             secretKeyRef:
-              name: ml-monitoring-secrets
+              name: darpan-secrets
               key: slack-webhook
         resources:
           requests:
@@ -114,10 +116,10 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: model-api
-  namespace: ml-monitoring
+  name: darpan-api
+  namespace: darpan-mirror
   labels:
-    app: model-api
+    app: darpan-api
 spec:
   ports:
   - port: 8000
@@ -127,15 +129,15 @@ spec:
     targetPort: 9090
     name: metrics
   selector:
-    app: model-api
+    app: darpan-api
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: model-api-metrics
-  namespace: ml-monitoring
+  name: darpan-api-metrics
+  namespace: darpan-mirror
   labels:
-    app: model-api
+    app: darpan-api
 spec:
   clusterIP: None
   ports:
@@ -143,4 +145,4 @@ spec:
     targetPort: 9090
     name: metrics
   selector:
-    app: model-api
+    app: darpan-api

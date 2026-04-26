@@ -20,13 +20,14 @@ class Guardrails:
         # reference_stats: {"feature_name": {"mean": 0.0, "std": 1.0}}
         self.reference_stats = reference_stats or {}
         
-        # PII Regex patterns
+        # PII Regex patterns (Hardened)
         self.pii_patterns = {
             "email": re.compile(r'[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+'),
-            "phone": re.compile(r'\b\d{3}[-.]?\d{3}[-.]?\d{4}\b'),
+            "phone": re.compile(r'(\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b'),
             "credit_card": re.compile(r'\b(?:\d[ -]*?){13,16}\b'),
             "ssn": re.compile(r'\b\d{3}-\d{2}-\d{4}\b'),
             "ip": re.compile(r'\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b'),
+            "api_key": re.compile(r'\b(sk|key|auth|api)[-_]?[a-zA-Z0-9]{20,60}\b', re.IGNORECASE),
         }
 
     def check_tabular_ood(self, features: Dict[str, float], threshold: float = 3.0) -> Tuple[bool, List[str]]:
@@ -78,11 +79,18 @@ class Guardrails:
     def check_llm_toxicity(self, text: str) -> Tuple[bool, List[str]]:
         """Placeholder for Toxicity check (would ideally use a model)"""
         # Basic keyword list for demonstration
-        toxic_keywords = ["badword1", "badword2"] # Expand as needed
+        toxic_keywords = ["badword1", "badword2"] 
         violations = []
         for word in toxic_keywords:
             if word.lower() in text.lower():
                 violations.append(f"Toxicity: keyword '{word}' detected")
+        
+        # Hallucination / AI Refusal Check (The 'Reflexive' Mirror)
+        hallucination_indicators = ["as an ai language model", "i don't have personal", "my knowledge cutoff", "i cannot fulfill this request"]
+        for indicator in hallucination_indicators:
+            if indicator in text.lower():
+                violations.append(f"Hallucination: AI refusal pattern detected")
+                break
         
         return len(violations) > 0, violations
 

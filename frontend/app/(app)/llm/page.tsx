@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Bot, Clock, DollarSign, ThumbsUp, ThumbsDown, AlertTriangle, TrendingUp, TrendingDown, Minus, Activity, LayoutDashboard, Database, Zap } from "lucide-react"
+import { Bot, Clock, DollarSign, ThumbsUp, ThumbsDown, AlertTriangle, TrendingUp, TrendingDown, Minus, Activity, LayoutDashboard, Database, Zap, ShieldAlert, Sparkles, Search } from "lucide-react"
 import { api, type LLMMetricsResponse } from "@/lib/api"
 import { MetricCard } from "@/components/dashboard/MetricCard"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -14,6 +14,7 @@ export default function LLMPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [models, setModels] = useState<string[]>([])
+  const [logs, setLogs] = useState<import('@/types/api').LLMLogEntry[]>([])
 
   useEffect(() => {
     async function fetchModels() {
@@ -36,8 +37,12 @@ export default function LLMPage() {
       setLoading(true)
       setError(null)
       try {
-        const data = await api.getLLMMetrics(selectedModel, selectedWindow)
-        setMetrics(data)
+        const [metricsData, logsData] = await Promise.all([
+          api.getLLMMetrics(selectedModel, selectedWindow),
+          api.listLLMLogs(selectedModel, 20)
+        ])
+        setMetrics(metricsData)
+        setLogs(logsData)
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to load metrics")
       } finally {
@@ -70,14 +75,14 @@ export default function LLMPage() {
             <Bot className="h-7 w-7" />
           </div>
           <div>
-            <h1 className="text-2xl font-black tracking-tight gradient-text">Lexicon Observability</h1>
+            <h1 className="text-2xl font-black tracking-tight gradient-text">Linguistic Fidelity Mirror</h1>
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-muted-foreground/60">
               <span className="flex items-center gap-1.5">
-                <Activity className="h-3.5 w-3.5 text-emerald-500" /> Real-time Sampling
+                <ShieldAlert className="h-3.5 w-3.5 text-emerald-500" /> Active Reflection
               </span>
               <span>•</span>
               <span className="flex items-center gap-1.5">
-                <Database className="h-3.5 w-3.5" /> {displayModels.length} Models Tracked
+                <Sparkles className="h-3.5 w-3.5 text-violet-500" /> High Fidelity
               </span>
             </div>
           </div>
@@ -139,25 +144,28 @@ export default function LLMPage() {
                   thresholds={{ warning: 10, critical: 50 }}
                 />
                 <MetricCard
-                  title="Avg Latency"
-                  value={(metrics?.avg_latency_ms || 0) / 1000}
-                  unit="s"
-                  description={`p95: ${formatLatency(metrics?.p95_latency_ms || 0)}`}
-                  thresholds={{ warning: 0.5, critical: 2.0 }}
+                  title="Total Requests"
+                  value={metrics?.total_requests}
+                  unit=""
+                  description="Inference window volume"
+                  aria-label={`Total requests: ${metrics?.total_requests}`}
                 />
                 <MetricCard
-                  title="Total Tokens"
-                  value={(metrics?.avg_prompt_tokens || 0) + (metrics?.avg_completion_tokens || 0)}
-                  description="Avg tokens per interaction"
-                  thresholds={{ warning: 2000, critical: 4000 }}
-                />
-                <MetricCard
-                  title="Success Rate"
-                  value={metrics?.thumbs_up_rate}
-                  unit="%"
-                  description="User sentiment baseline"
-                  thresholds={{ warning: 0.7, critical: 0.85 }}
+                  title="Mirror Score"
+                  value={metrics?.avg_fidelity_score}
+                  unit=""
+                  description="Aggregate Linguistic Fidelity"
+                  thresholds={{ warning: 0.85, critical: 0.7 }}
                   inverse
+                  aria-label={`Mirror Score: ${metrics?.avg_fidelity_score}`}
+                />
+                <MetricCard
+                  title="Usage Economics"
+                  value={metrics?.total_cost_usd}
+                  unit="$"
+                  description="Normalized model cost"
+                  thresholds={{ warning: 10, critical: 50 }}
+                  aria-label={`Total cost: $${metrics?.total_cost_usd}`}
                 />
               </div>
 
@@ -192,11 +200,67 @@ export default function LLMPage() {
               </div>
             </TabsContent>
 
-            <TabsContent value="quality" className="animate-fade-in-up">
-               <div className="glass-strong rounded-3xl border border-border/30 p-8 text-center space-y-4 py-20">
-                  <ThumbsUp className="w-12 h-12 text-blue-500 mx-auto opacity-20" />
-                  <h3 className="text-xl font-black">Qualitative Feedback Analysis</h3>
-                  <p className="text-muted-foreground max-w-sm mx-auto">Detailed feedback logs and flagged request analysis are being synchronized with the current inference window.</p>
+            <TabsContent value="quality" className="animate-fade-in-up space-y-6">
+               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {Object.entries(metrics?.distortions_count || {}).map(([type, count]) => (
+                    <div key={type} 
+                      className="glass-strong rounded-3xl border border-border/30 p-6 flex items-center justify-between"
+                      role="status"
+                      aria-label={`${type} distortion count: ${count}`}
+                    >
+                      <div>
+                        <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest mb-1">{type}</p>
+                        <p className="text-2xl font-black">{count}</p>
+                      </div>
+                      <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${count > 0 ? 'bg-red-500/10 text-red-500' : 'bg-emerald-500/10 text-emerald-500'}`}>
+                        {count > 0 ? <AlertTriangle className="w-5 h-5" /> : <ShieldAlert className="w-5 h-5" />}
+                      </div>
+                    </div>
+                  ))}
+               </div>
+               
+               <div className="glass-strong rounded-3xl border border-border/30 p-8 space-y-4">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-xl font-black italic tracking-tight">Reflexive Inference Log</h3>
+                    <Badge variant="outline" className="font-bold">{logs.length} Recent Reflections</Badge>
+                  </div>
+                  
+                  <div className="space-y-4 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
+                    {logs.length > 0 ? (
+                      logs.map((log) => (
+                        <div key={log.id} className="glass rounded-2xl border border-border/20 p-4 hover:border-border/60 transition-colors">
+                          <div className="flex items-start justify-between gap-4 mb-2">
+                            <div className="flex items-center gap-2">
+                              <Badge className={log.fidelity_score < 0.8 ? "bg-red-500/10 text-red-500 border-red-500/20" : "bg-emerald-500/10 text-emerald-500 border-emerald-500/20"}>
+                                {log.fidelity_score.toFixed(2)} Score
+                              </Badge>
+                              <span className="text-[10px] font-bold text-muted-foreground uppercase">{log.provider} • {new Date(log.created_at).toLocaleTimeString()}</span>
+                            </div>
+                            <div className="flex gap-1">
+                              {log.distortions.map((d, i) => (
+                                <Badge key={i} variant="outline" className="text-[9px] text-red-400 border-red-400/20">{d}</Badge>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="grid md:grid-cols-2 gap-4 text-sm font-medium">
+                            <div className="bg-black/20 rounded-xl p-3 border border-white/5">
+                              <p className="text-[9px] uppercase text-muted-foreground/60 mb-1 font-black">Prompt Reflection</p>
+                              <p className="line-clamp-2 italic">"{log.prompt_hash ? 'Hashed Content' : 'Raw Content Trace'}"</p>
+                            </div>
+                            <div className="bg-emerald-500/5 rounded-xl p-3 border border-emerald-500/10">
+                              <p className="text-[9px] uppercase text-emerald-500/60 mb-1 font-black">Model Response</p>
+                              <p className="line-clamp-2">"{log.response_hash ? 'Hashed Content' : 'Raw Content Trace'}"</p>
+                            </div>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="text-center py-10 opacity-40">
+                        <Search className="w-10 h-10 mx-auto mb-2" />
+                        <p className="text-sm font-bold">No active reflections detected.</p>
+                      </div>
+                    )}
+                  </div>
                </div>
             </TabsContent>
 

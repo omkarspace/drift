@@ -3,18 +3,18 @@
 import { motion } from "framer-motion";
 
 const integrations = [
-  { name: "Prometheus", category: "Metrics", gradient: "from-red-500/80 to-orange-500/80" },
-  { name: "Grafana", category: "Dashboards", gradient: "from-orange-500/80 to-amber-500/80" },
-  { name: "Slack", category: "Alerts", gradient: "from-emerald-500/80 to-green-500/80" },
-  { name: "PagerDuty", category: "Incidents", gradient: "from-green-500/80 to-emerald-500/80" },
-  { name: "OpenAI", category: "LLM", gradient: "from-neutral-400/80 to-neutral-600/80" },
-  { name: "scikit-learn", category: "ML Framework", gradient: "from-blue-500/80 to-indigo-500/80" },
-  { name: "PyTorch", category: "ML Framework", gradient: "from-rose-500/80 to-red-500/80" },
-  { name: "SageMaker", category: "MLOps", gradient: "from-amber-500/80 to-yellow-500/80" },
-  { name: "Kafka", category: "Streaming", gradient: "from-neutral-500/80 to-neutral-700/80" },
-  { name: "PostgreSQL", category: "Database", gradient: "from-blue-600/80 to-indigo-600/80" },
-  { name: "Vertex AI", category: "MLOps", gradient: "from-cyan-500/80 to-blue-500/80" },
-  { name: "GitHub Actions", category: "CI/CD", gradient: "from-violet-500/80 to-purple-500/80" },
+  { name: "Prometheus", category: "Metrics", gradient: "from-[var(--gradient-start)]/80 to-[var(--gradient-mid)]/80" },
+  { name: "Grafana", category: "Dashboards", gradient: "from-[var(--gradient-start)]/80 to-[var(--gradient-end)]/80" },
+  { name: "Slack", category: "Alerts", gradient: "from-[var(--gradient-end)]/80 to-[var(--gradient-mid)]/80" },
+  { name: "PagerDuty", category: "Incidents", gradient: "from-[var(--gradient-start)]/80 to-[var(--gradient-end)]/80" },
+  { name: "OpenAI", category: "LLM", gradient: "from-[var(--gradient-mid)]/80 to-[var(--gradient-end)]/80" },
+  { name: "scikit-learn", category: "ML Framework", gradient: "from-[var(--gradient-mid)]/80 to-[var(--gradient-start)]/80" },
+  { name: "PyTorch", category: "ML Framework", gradient: "from-[var(--gradient-start)]/80 to-[var(--gradient-mid)]/80" },
+  { name: "SageMaker", category: "MLOps", gradient: "from-[var(--gradient-end)]/80 to-[var(--gradient-start)]/80" },
+  { name: "Kafka", category: "Streaming", gradient: "from-[var(--gradient-mid)]/80 to-[var(--gradient-end)]/80" },
+  { name: "PostgreSQL", category: "Database", gradient: "from-[var(--gradient-start)]/80 to-[var(--gradient-end)]/80" },
+  { name: "Vertex AI", category: "MLOps", gradient: "from-[var(--gradient-mid)]/80 to-[var(--gradient-start)]/80" },
+  { name: "GitHub Actions", category: "CI/CD", gradient: "from-[var(--gradient-end)]/80 to-[var(--gradient-mid)]/80" },
 ];
 
 export function Integrations() {
@@ -23,8 +23,8 @@ export function Integrations() {
       {/* Background */}
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[800px] rounded-full opacity-8 blur-[140px] dark:opacity-12"
-          style={{ background: "oklch(0.6 0.2 160)" }}
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[800px] rounded-full opacity-[0.02] blur-[140px] dark:opacity-[0.03]"
+          style={{ background: "var(--gradient-mid)" }}
         />
       </div>
 
@@ -42,7 +42,7 @@ export function Integrations() {
           </p>
           <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
             Plugs into your{" "}
-            <span className="gradient-text">existing stack</span>
+            <span className="gradient-text italic opacity-90">existing architecture</span>
           </h2>
           <p className="mt-4 text-muted-foreground text-balance sm:text-lg">
             Native integrations with the tools your team already uses.

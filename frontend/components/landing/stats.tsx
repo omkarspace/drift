@@ -38,15 +38,15 @@ const stats = [
     value: 12400,
     suffix: "+",
     icon: Cpu,
-    color: "from-indigo-500 to-violet-500",
+    color: "from-[var(--gradient-start)] to-[var(--gradient-end)]",
     description: "Across all deployments",
   },
   {
-    label: "Drift Events Caught",
+    label: "Distortions Caught",
     value: 890000,
     suffix: "+",
     icon: TrendingUp,
-    color: "from-emerald-500 to-teal-500",
+    color: "from-[var(--gradient-mid)] to-[var(--gradient-start)]",
     description: "Before user impact",
   },
   {
@@ -54,7 +54,7 @@ const stats = [
     value: 340,
     suffix: "+",
     icon: Users,
-    color: "from-violet-500 to-purple-500",
+    color: "from-[var(--gradient-end)] to-[var(--gradient-mid)]",
     description: "Trust Darpan daily",
   },
   {
@@ -62,8 +62,8 @@ const stats = [
     value: 2.4,
     suffix: "s",
     icon: Clock,
-    color: "from-amber-500 to-orange-500",
-    description: "From drift to alert",
+    color: "from-[var(--gradient-start)] to-[var(--gradient-mid)]",
+    description: "From distortion to alert",
   },
 ];
 
@@ -92,10 +92,10 @@ export function Stats() {
                 <div className={`absolute -top-10 left-1/2 -translate-x-1/2 h-20 w-20 rounded-full bg-gradient-to-br ${stat.color} opacity-0 blur-[40px] group-hover:opacity-20 transition-opacity duration-500`} />
                 
                 <div className="relative">
-                  <div className={`mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${stat.color} bg-opacity-10 sm:mb-4`}>
-                    <Icon className="h-5 w-5 text-white" />
+                  <div className={`mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${stat.color} bg-opacity-10 sm:mb-4 border border-[var(--gradient-start)]/20`}>
+                    <Icon className="h-5 w-5 text-foreground" />
                   </div>
-                  <div className="text-2xl font-black tracking-tight sm:text-3xl lg:text-4xl">
+                  <div className="text-2xl font-black tracking-tight sm:text-3xl lg:text-4xl text-[var(--gradient-mid)]">
                     <AnimatedCounter 
                       end={stat.value} 
                       suffix={stat.suffix}

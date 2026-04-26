@@ -6,72 +6,65 @@ import { motion } from "framer-motion";
 const features = [
   {
     icon: Activity,
-    title: "Cross-Modal Analytics",
-    description:
-      "First-of-its-kind correlation between tabular drift and LLM quality. See exactly how a shift in user demographics affects your RAG pipeline.",
-    color: "from-emerald-500 to-teal-500",
-    bg: "bg-emerald-500/10",
-    iconColor: "text-emerald-400",
+    title: "Drishti (Vision)",
+    description: "Deep, cross-modal observability natively integrating tabular data drift with LLM linguistic quality.",
+    color: "from-[var(--gradient-start)] to-[var(--gradient-end)]",
+    bg: "bg-white/5 dark:bg-white/10",
+    iconColor: "text-[var(--gradient-mid)]",
     span: "lg:col-span-2",
   },
   {
     icon: Shield,
-    title: "Active Guardrails",
-    description:
-      "Real-time OOD and safety checks that block suspicious inferences before they reach your users. Not monitoring — protecting.",
-    color: "from-violet-500 to-purple-500",
-    bg: "bg-violet-500/10",
-    iconColor: "text-violet-400",
+    title: "Viveka (Discernment)",
+    description: "Real-time OOD and distortion checks that act as an active guardrail against hallucinations and PII leaks.",
+    color: "from-[var(--gradient-mid)] to-[var(--gradient-start)]",
+    bg: "bg-white/5 dark:bg-white/10",
+    iconColor: "text-[var(--gradient-start)]",
     span: "lg:col-span-1",
   },
   {
     icon: Zap,
     title: "Sub-10ms Overhead",
-    description:
-      "Async event capture with zero impact on inference latency. Monitor everything without sacrificing performance.",
-    color: "from-amber-500 to-orange-500",
-    bg: "bg-amber-500/10",
-    iconColor: "text-amber-400",
+    description: "Async event capture architecture engineered to exert zero impact on inference latency.",
+    color: "from-[var(--gradient-end)] to-[var(--gradient-mid)]",
+    bg: "bg-white/5 dark:bg-white/10",
+    iconColor: "text-[var(--gradient-end)]",
     span: "lg:col-span-1",
   },
   {
     icon: Brain,
-    title: "AI-Powered Insights",
-    description:
-      "Automatic root cause analysis correlates drift events with model degradation. Get actionable fix suggestions, not just alerts.",
-    color: "from-indigo-500 to-blue-500",
-    bg: "bg-indigo-500/10",
-    iconColor: "text-indigo-400",
+    title: "Pramana (Validation)",
+    description: "Root cause analysis that isolates the exact token or feature that distorted your baseline.",
+    color: "from-[var(--gradient-mid)] to-[var(--gradient-end)]",
+    bg: "bg-white/5 dark:bg-white/10",
+    iconColor: "text-[var(--gradient-start)]",
     span: "lg:col-span-2",
   },
   {
     icon: Sparkles,
-    title: "Lifecycle Automation",
-    description:
-      "Automatic retraining triggers via GitHub Actions. When Darpan sees a drift, it kicks off the fix — no human intervention required.",
-    color: "from-cyan-500 to-blue-500",
-    bg: "bg-cyan-500/10",
-    iconColor: "text-cyan-400",
+    title: "Kala (Lifecycle)",
+    description: "Automatic retraining triggers. When the mirror detects a fracture, the pipeline heals it.",
+    color: "from-[var(--gradient-start)] to-[var(--gradient-mid)]",
+    bg: "bg-white/5 dark:bg-white/10",
+    iconColor: "text-[var(--gradient-mid)]",
     span: "lg:col-span-1",
   },
   {
     icon: Eye,
     title: "LLM Observability",
-    description:
-      "Full token-level cost tracking, hallucination detection, and prompt quality scoring for any OpenAI, Anthropic, or custom LLM deployment.",
-    color: "from-rose-500 to-pink-500",
-    bg: "bg-rose-500/10",
-    iconColor: "text-rose-400",
+    description: "Full token-level telemetry encompassing Cost, Toxicity, and AI Refusal metrics.",
+    color: "from-[var(--gradient-end)] to-[var(--gradient-start)]",
+    bg: "bg-white/5 dark:bg-white/10",
+    iconColor: "text-[var(--gradient-end)]",
     span: "lg:col-span-1",
   },
   {
     icon: Layers,
-    title: "One-Line SDK",
-    description:
-      "The @monitor decorator wraps any sklearn, PyTorch, or custom model. Full observability coverage in minutes, not weeks.",
-    color: "from-teal-500 to-emerald-500",
-    bg: "bg-teal-500/10",
-    iconColor: "text-teal-400",
+    title: "Sutra SDK",
+    description: "A single @reflect decorator seamlessly intertwines with any PyTorch, Sklearn, or LLM wrapper.",
+    color: "from-[var(--gradient-mid)] to-[var(--gradient-end)]",
+    bg: "bg-white/5 dark:bg-white/10",
+    iconColor: "text-[var(--gradient-mid)]",
     span: "lg:col-span-1",
   },
 ];
@@ -82,8 +75,8 @@ export function Features() {
       {/* Background effects */}
       <div className="pointer-events-none absolute inset-0 -z-10">
         <motion.div 
-          className="absolute top-1/2 left-1/2 h-[800px] w-[1000px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-10 blur-[160px] dark:opacity-15"
-          style={{ background: 'oklch(0.55 0.22 265)' }}
+          className="absolute top-1/2 left-1/2 h-[800px] w-[1000px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.02] blur-[160px] dark:opacity-[0.03]"
+          style={{ background: 'var(--gradient-mid)' }}
           animate={{ scale: [1, 1.1, 1], rotate: [0, 10, 0] }}
           transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
         />
@@ -101,16 +94,16 @@ export function Features() {
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground/60 mb-4"
+            className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gradient-start)]/80 mb-4"
           >
-            The Mirror Differential
+            Sastra The Architecture
           </motion.p>
           <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
             Everything your ML stack is{" "}
-            <span className="gradient-text">missing</span>
+            <span className="gradient-text italic opacity-90">lacking</span>
           </h2>
           <p className="mt-4 text-pretty text-muted-foreground sm:text-lg">
-            Not just alerts — intelligence. Darpan correlates signals across your entire ML lifecycle.
+            A philosophical alignment of metrics. Darpan isolates noise, uncovers distortions, and preserves truth.
           </p>
         </motion.div>
 

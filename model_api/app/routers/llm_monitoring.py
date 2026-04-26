@@ -7,7 +7,7 @@ import hashlib
 from datetime import datetime, timedelta
 from typing import Optional, List, Dict, Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request, BackgroundTasks
 from pydantic import BaseModel, Field
 
 logger = logging.getLogger(__name__)
@@ -23,6 +23,7 @@ from app.config import POSTGRES_AVAILABLE
 from app.database import get_db_connection
 from app.guardrails import redact_pii, guardrail_service
 from app.security import verify_api_key_or_token
+from app.main import limiter
 
 
 class LLMLogRequest(BaseModel):
@@ -75,8 +76,10 @@ def _hash_text(text: str) -> str:
 
 
 @router.post("/llm/log", response_model=LLMLogResponse)
+@limiter.limit("20/minute")
 async def log_llm_inference(
-    request: LLMLogRequest,
+    request: Request,
+    log: LLMLogRequest,
     auth: dict = Depends(verify_api_key_or_token),
 ):
     global _llm_logs_store
@@ -186,7 +189,9 @@ async def get_llm_metrics(
                         COALESCE(AVG(latency_ms), 0) as avg_latency,
                         PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY latency_ms) as p95_latency,
                         COALESCE(AVG(prompt_tokens), 0) as avg_prompt_tokens,
-                        COALESCE(AVG(completion_tokens), 0) as avg_completion_tokens
+                        COALESCE(AVG(completion_tokens), 0) as avg_completion_tokens,
+                        COALESCE(AVG(fidelity_score), 1.0) as avg_fidelity,
+                        json_agg(distortions) as all_distortions
                     FROM llm_logs 
                     WHERE model_id = %s AND created_at >= %s
                 """, (model_id, start))
@@ -199,6 +204,8 @@ async def get_llm_metrics(
                         "p95_latency_ms": float(result[3] or 0) if result[3] else 0,
                         "avg_prompt_tokens": float(result[4] or 0),
                         "avg_completion_tokens": float(result[5] or 0),
+                        "avg_fidelity_score": float(result[6] or 1.0),
+                        "all_distortions": result[7] if result[7] else []
                     }]
                 conn.close()
             except Exception as e:
@@ -243,12 +250,53 @@ async def get_llm_metrics(
         p95_latency_ms=round(p95_latency, 2),
         avg_prompt_tokens=round(sum(l.get("prompt_tokens", 0) for l in model_logs) / total_requests, 1),
         avg_completion_tokens=round(sum(l.get("completion_tokens", 0) for l in model_logs) / total_requests, 1),
+        avg_fidelity_score=round(sum(l.get("fidelity_score", 1.0) for l in model_logs) / total_requests, 2),
+        distortions_count={d: sum(1 for l in model_logs if d in l.get("distortions", [])) for d in ["Toxicity", "PII", "Hallucination"]}, # Example aggregation
         thumbs_up_rate=round(thumbs_up_rate, 3) if thumbs_up_rate else None,
         flagged_rate=round(flagged_rate, 3) if flagged_rate else None,
         cost_trend="stable",
         latency_trend="stable",
         quality_trend="stable",
     )
+
+
+@router.get("/llm/logs", response_model=List[LLMLogEntry])
+@limiter.limit("30/minute")
+async def list_llm_logs(
+    request: Request,
+    model_id: Optional[str] = None,
+    limit: int = 50,
+    offset: int = 0,
+    auth: dict = Depends(verify_api_key_or_token),
+):
+    """List recent LLM inference logs with fidelity data."""
+    if POSTGRES_AVAILABLE:
+        conn = get_db_connection()
+        if conn:
+            try:
+                cursor = conn.cursor(cursor_factory=RealDictCursor)
+                query = "SELECT * FROM llm_logs"
+                params = []
+                if model_id:
+                    query += " WHERE model_id = %s"
+                    params.append(model_id)
+                
+                query += " ORDER BY created_at DESC LIMIT %s OFFSET %s"
+                params.extend([limit, offset])
+                
+                cursor.execute(query, tuple(params))
+                results = cursor.fetchall()
+                conn.close()
+                return results
+            except Exception as e:
+                logger.error("llm_logs_query_failed: %s", e)
+    
+    # Fallback to in-memory store
+    logs = _llm_logs_store
+    if model_id:
+        logs = [l for l in logs if l.get("model_id") == model_id]
+    
+    return sorted(logs, key=lambda x: x.get("created_at", datetime.min), reverse=True)[offset:offset+limit]
 
 
 @router.get("/llm/models")

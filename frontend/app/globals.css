@@ -4,35 +4,35 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(0.99 0.01 240);
-  --foreground: oklch(0.13 0.02 240);
+  --background: oklch(0.99 0 0); /* Pure White */
+  --foreground: oklch(0.12 0 0); /* Deep Charcoal */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.13 0.02 240);
+  --card-foreground: oklch(0.12 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.13 0.02 240);
-  --primary: oklch(0.48 0.24 264); /* Deep Indigo */
+  --popover-foreground: oklch(0.12 0 0);
+  --primary: oklch(0.12 0 0); /* Contrast Black */
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.96 0.01 240);
-  --secondary-foreground: oklch(0.13 0.02 240);
-  --muted: oklch(0.96 0.01 240);
-  --muted-foreground: oklch(0.45 0.02 240);
-  --accent: oklch(0.9 0.1 200); /* Soft Cyan */
-  --accent-foreground: oklch(0.13 0.02 240);
+  --secondary: oklch(0.96 0 0); /* Subtle Gray */
+  --secondary-foreground: oklch(0.12 0 0);
+  --muted: oklch(0.96 0 0);
+  --muted-foreground: oklch(0.40 0 0);
+  --accent: oklch(0.95 0.02 80); /* Soft Sand/Gold */
+  --accent-foreground: oklch(0.12 0 0);
   --destructive: oklch(0.58 0.25 27);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.92 0.01 240);
-  --input: oklch(0.92 0.01 240);
-  --ring: oklch(0.48 0.24 264);
-  --radius: 0.75rem;
+  --border: oklch(0.92 0 0); /* Soft Border */
+  --input: oklch(0.92 0 0);
+  --ring: oklch(0.60 0.1 80); /* Muted Gold */
+  --radius: 0.5rem; /* Slightly sharper architecture */
   
-  --sidebar-background: oklch(0.98 0.01 240);
-  --sidebar-foreground: oklch(0.13 0.02 240);
-  --sidebar-primary: oklch(0.48 0.24 264);
+  --sidebar-background: oklch(0.98 0 0);
+  --sidebar-foreground: oklch(0.12 0 0);
+  --sidebar-primary: oklch(0.12 0 0);
   --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.96 0.01 240);
-  --sidebar-accent-foreground: oklch(0.13 0.02 240);
-  --sidebar-border: oklch(0.92 0.01 240);
-  --sidebar-ring: oklch(0.48 0.24 264);
+  --sidebar-accent: oklch(0.96 0 0);
+  --sidebar-accent-foreground: oklch(0.12 0 0);
+  --sidebar-border: oklch(0.92 0 0);
+  --sidebar-ring: oklch(0.60 0.1 80);
   
   /* Deep shadows */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
@@ -41,46 +41,46 @@
   --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
   --shadow-premium: 0 0 0 1px rgba(0,0,0,0.05), 0 10px 20px -5px rgba(0,0,0,0.1), 0 20px 40px -10px rgba(0,0,0,0.1);
   
-  /* Brand gradient colors - Darpan Light (Cyan to Indigo) */
-  --gradient-start: oklch(0.7 0.15 200); /* Cyber Cyan */
-  --gradient-mid: oklch(0.6 0.18 230);
-  --gradient-end: oklch(0.5 0.22 264); /* Neon Indigo */
+  /* Brand gradient colors - Darpan Minimalist Gold */
+  --gradient-start: oklch(0.95 0.02 80); /* Soft Crystalline */
+  --gradient-mid: oklch(0.85 0.08 80);
+  --gradient-end: oklch(0.70 0.12 80); /* Gold Edge */
 }
 
 .dark {
-  --background: oklch(0.1 0.02 264); /* Deep Space Navy */
-  --foreground: oklch(0.98 0.01 240);
-  --card: oklch(0.13 0.03 264); /* Obsidian Navy */
-  --card-foreground: oklch(0.98 0.01 240);
-  --popover: oklch(0.11 0.02 264);
-  --popover-foreground: oklch(0.98 0.01 240);
-  --primary: oklch(0.7 0.18 200); /* Bright Cyber Cyan - Focus */
-  --primary-foreground: oklch(0.1 0.02 264);
-  --secondary: oklch(0.18 0.04 264); /* Slate Depth */
-  --secondary-foreground: oklch(0.98 0.01 240);
-  --muted: oklch(0.18 0.02 264);
-  --muted-foreground: oklch(0.65 0.05 240);
-  --accent: oklch(0.25 0.08 264); /* Observation Indigo */
-  --accent-foreground: oklch(0.98 0.01 240);
-  --destructive: oklch(0.6 0.22 15); /* Pulse Rose */
-  --destructive-foreground: oklch(0.98 0.01 240);
-  --border: oklch(0.25 0.05 264);
-  --input: oklch(0.18 0.02 264);
-  --ring: oklch(0.7 0.18 200);
+  --background: oklch(0.08 0 0); /* Obsidian */
+  --foreground: oklch(0.98 0 0);
+  --card: oklch(0.11 0 0); /* Subtle contrast */
+  --card-foreground: oklch(0.98 0 0);
+  --popover: oklch(0.11 0 0);
+  --popover-foreground: oklch(0.98 0 0);
+  --primary: oklch(0.98 0 0); /* Stark White */
+  --primary-foreground: oklch(0.12 0 0);
+  --secondary: oklch(0.15 0 0); 
+  --secondary-foreground: oklch(0.98 0 0);
+  --muted: oklch(0.15 0 0);
+  --muted-foreground: oklch(0.65 0 0);
+  --accent: oklch(0.18 0.05 80); /* Deep Bronze Touch */
+  --accent-foreground: oklch(0.98 0 0);
+  --destructive: oklch(0.6 0.22 15);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.20 0 0);
+  --input: oklch(0.15 0 0);
+  --ring: oklch(0.85 0.08 80);
 
-  --sidebar-background: oklch(0.11 0.02 264);
-  --sidebar-foreground: oklch(0.98 0.01 240);
-  --sidebar-primary: oklch(0.7 0.18 200);
-  --sidebar-primary-foreground: oklch(0.11 0.02 264);
-  --sidebar-accent: oklch(0.18 0.04 264);
-  --sidebar-accent-foreground: oklch(0.98 0.01 240);
-  --sidebar-border: oklch(0.25 0.05 264);
-  --sidebar-ring: oklch(0.7 0.18 200);
+  --sidebar-background: oklch(0.11 0 0);
+  --sidebar-foreground: oklch(0.98 0 0);
+  --sidebar-primary: oklch(0.98 0 0);
+  --sidebar-primary-foreground: oklch(0.11 0 0);
+  --sidebar-accent: oklch(0.15 0 0);
+  --sidebar-accent-foreground: oklch(0.98 0 0);
+  --sidebar-border: oklch(0.20 0 0);
+  --sidebar-ring: oklch(0.85 0.08 80);
   
-  /* Brand gradient colors - Darpan Dark (Cyan to Indigo) */
-  --gradient-start: oklch(0.8 0.15 200); /* Cyber Cyan */
-  --gradient-mid: oklch(0.65 0.18 230);
-  --gradient-end: oklch(0.6 0.22 264); /* Neon Indigo */
+  /* Brand gradient colors - Darpan Dark Minimalist Gold */
+  --gradient-start: oklch(0.99 0.0 0); /* White */
+  --gradient-mid: oklch(0.90 0.05 80);
+  --gradient-end: oklch(0.70 0.12 80); /* Gold Edge */
   
   --shadow-premium: 0 0 0 1px rgba(255,255,255,0.05), 0 10px 20px -5px rgba(0,0,0,0.3), 0 20px 40px -10px rgba(0,0,0,0.5);
 }

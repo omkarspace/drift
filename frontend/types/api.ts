@@ -397,11 +397,32 @@ export interface LLMMetricsResponse {
   p95_latency_ms: number;
   avg_prompt_tokens: number;
   avg_completion_tokens: number;
+  avg_fidelity_score?: number;
+  distortions_count?: Record<string, number>;
   thumbs_up_rate?: number;
   flagged_rate?: number;
   cost_trend: string;
   latency_trend: string;
   quality_trend: string;
+}
+
+export interface LLMLogEntry {
+  id: number;
+  model_id: string;
+  provider: string;
+  prompt_hash?: string;
+  response_hash?: string;
+  prompt_tokens: number;
+  completion_tokens: number;
+  latency_ms: number;
+  cost_usd?: number;
+  session_id?: string;
+  user_feedback?: string;
+  flagged: boolean;
+  metadata?: Record<string, any>;
+  fidelity_score: number;
+  distortions: string[];
+  created_at: string;
 }
 
 // ========================
