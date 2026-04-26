@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Brain, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { api } from '@/lib/api';
+import { signUpWithEmail } from '@/lib/supabase';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -22,7 +22,12 @@ export default function SignupPage() {
     setIsSubmitting(true);
 
     try {
-      await api.signup(username, password, email, fullName);
+      // Sign up via Supabase (store profile data in user metadata)
+      const { user, session } = await signUpWithEmail(email, password, username, fullName);
+      if (session?.access_token) {
+        localStorage.setItem('auth_token', session.access_token);
+      }
+      // Invalidate/updating UX: prompt user to login after signup or auto-login
       router.push('/dashboard');
     } catch (err) {
       setLocalError(err instanceof Error ? err.message : 'Registration failed. Username may already be taken.');

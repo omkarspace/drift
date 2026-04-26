@@ -10,6 +10,7 @@ import { AlertsConfig } from "@/components/alerts/AlertsConfig"
 import { AlertHistory } from "@/components/alerts/AlertHistory"
 import { MultiModelSelector, ModelStats } from "@/components/models/MultiModelSelector"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { signOut } from '@/lib/supabase'
 
 // Tab Components
 import { OverviewTab } from "@/components/dashboard/tabs/overview-tab"
@@ -18,7 +19,26 @@ import { DataQualityTab } from "@/components/dashboard/tabs/data-quality-tab"
 import { InferenceTab } from "@/components/dashboard/tabs/inference-tab"
 import { AnalyticsTab } from "@/components/dashboard/tabs/analytics-tab"
 
+// Simple auth gate (client-side)
+import { useRouter } from 'next/navigation'
+
+function useAuthGuard() {
+  const router = useRouter()
+  useEffect(() => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null
+    if (!token) {
+      // Not authenticated, redirect to login
+      router.replace('/login')
+    }
+  }, [router])
+}
+
 export default function DashboardPage() {
+  // Enforce simple client-side authentication guard
+  useAuthGuard()
+  const { backendHealth, modelInfo } = useApi()
+  
+  const [metrics, setMetrics] = useState({
   const { backendHealth, modelInfo } = useApi()
   
   const [metrics, setMetrics] = useState({
@@ -148,7 +168,7 @@ export default function DashboardPage() {
             
             <div className="flex items-center gap-1.5">
               <TimeRangeSelector value={timeRange} onChange={setTimeRange} />
-              
+
               <button
                 onClick={handleRefresh}
                 disabled={isRefreshing}
@@ -167,6 +187,22 @@ export default function DashboardPage() {
               </button>
               
               <DataExport data={sampleExportData} />
+              <button
+                onClick={async () => {
+                  try {
+                    await signOut()
+                    localStorage.removeItem('auth_token')
+                    // Redirect to login page after sign-out
+                    window.location.href = '/login'
+                  } catch (e) {
+                    console.error('Logout failed', e)
+                  }
+                }}
+                className="h-9 ml-2 flex items-center justify-center rounded-xl border border-border/30 bg-card/40 text-muted-foreground/60 hover:text-foreground hover:bg-card/80 hover:border-border/50 transition-all"
+                aria-label="Sign out"
+              >
+                Logout
+              </button>
             </div>
           </div>
         </div>

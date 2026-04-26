@@ -388,6 +388,7 @@ async def get_supabase_user_info(request: Request):
 # ========================
 
 from app.routers import health, models, alerts, metrics, ab_testing, reflection, distribution, analytics
+from app.routers.frontend_logs import router as frontend_logs_router
 
 app.include_router(health.router)
 app.include_router(models.router)
@@ -397,6 +398,10 @@ app.include_router(ab_testing.router)
 app.include_router(reflection.router)
 app.include_router(distribution.router)
 app.include_router(analytics.router)
+try:
+    app.include_router(frontend_logs_router)
+except Exception:
+    pass
 
 try:
     from app.routers.llm_monitoring import router as llm_router
