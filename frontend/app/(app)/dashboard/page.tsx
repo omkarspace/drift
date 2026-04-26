@@ -12,6 +12,7 @@ import { MultiModelSelector, ModelStats } from "@/components/models/MultiModelSe
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { signOut } from '@/lib/supabase'
 import { setAuthCookie } from '@/lib/cookie'
+import { WorkspaceSwitcher } from '@/components/workspace/WorkspaceSwitcher'
 
 // Tab Components
 import { OverviewTab } from "@/components/dashboard/tabs/overview-tab"
@@ -161,6 +162,7 @@ export default function DashboardPage() {
               selectedModelId={selectedModel}
               onSelectModel={setSelectedModel}
             />
+            <WorkspaceSwitcher />
             
             <div className="hidden sm:block h-8 w-px bg-border/20" />
             

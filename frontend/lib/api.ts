@@ -37,6 +37,7 @@ import type {
   OnboardingStatusResponse,
 } from '@/types/api';
 import logger from './logger';
+import { getCurrentWorkspace } from './workspace';
 
 export type {
   LoginRequest,
@@ -161,9 +162,15 @@ class APIClient {
       (headers as Record<string, string>)['Authorization'] = `Bearer ${token}`;
     }
 
+    // Attach optional workspace header if one is selected
+    const wsId = getCurrentWorkspace();
+    const mergedHeaders: any = { ...headers };
+    if (wsId) {
+      mergedHeaders['X-Workspace-Id'] = wsId;
+    }
     const response = await fetch(url, {
       ...options,
-      headers,
+      headers: mergedHeaders,
     }).catch((networkError) => {
       // Provide more helpful error message for network failures
       logger.error({ endpoint, error: networkError?.message }, 'api_request_error');

@@ -105,6 +105,7 @@ class Reflection(Base):
     # Slice/segment information for fairness monitoring
     slice_name = Column(String(100))  # e.g., "region", "user_type"
     slice_value = Column(String(100))  # e.g., "US", "premium"
+    workspace_id = Column(String(36), ForeignKey('workspaces.id'))
     
     # Feedback (ground truth)
     actual_class = Column(Integer)
@@ -114,6 +115,7 @@ class Reflection(Base):
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
     
     # Relationships
+    workspace = relationship("Workspace", back_populates="reflections")
     user = relationship("User", back_populates="reflections")
     api_key = relationship("APIKey")
     
@@ -128,6 +130,17 @@ class Reflection(Base):
     
     def __repr__(self):
         return f"<Reflection {self.reflection_uuid}>"
+
+
+class Workspace(Base):
+    __tablename__ = 'workspaces'
+    id = Column(String(36), primary_key=True, index=True)
+    name = Column(String(100), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    reflections = relationship("Reflection", back_populates="workspace")
+
+    def __repr__(self):
+        return f"<Workspace {self.name} {self.id}>"
 
 
 class ModelVersion(Base):

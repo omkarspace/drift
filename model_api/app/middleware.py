@@ -238,6 +238,11 @@ class TenantContextMiddleware(BaseHTTPMiddleware):
     Prevents context leakage between requests in the same thread/worker.
     """
     async def dispatch(self, request: Request, call_next: Callable) -> Response:
+        # Attach workspace context if provided (Phase 3 tenancy)
+        ws = request.headers.get('X-Workspace-Id') or request.headers.get('X_WORKSPACE_ID')
+        if ws:
+            request.state.workspace_id = ws
+
         token = current_tenant_id.set(None)
         try:
             response = await call_next(request)

@@ -115,12 +115,14 @@ async def reflect(
         reflection_id = str(uuid.uuid4())
         ts = int(time.time())
 
+        workspace_id = getattr(request.state, 'workspace_id', None)
         record = {
             'timestamp': ts, 'prediction_id': reflection_id,
             'sepal_length': req.sepal_length, 'sepal_width': req.sepal_width,
             'petal_length': req.petal_length, 'petal_width': req.petal_width,
             'prediction': prediction, 'actual': None,
-            'confidence': confidence
+            'confidence': confidence,
+            'workspace_id': workspace_id
         }
 
         # --- PII REDACTION ---
@@ -233,18 +235,28 @@ async def submit_feedback(
 
 
 @router.get('/reflections/unlabeled')
-async def get_unlabeled_reflections(limit: int = 100):
+async def get_unlabeled_reflections(limit: int = 100, request: Request = None):
     """Get reflections that are missing actual labels (ground truth)"""
+    workspace_id = None
+    if request is not None:
+        workspace_id = getattr(request.state, 'workspace_id', None) or request.headers.get('X-Workspace-Id') or request.headers.get('X_WORKSPACE_ID')
     if POSTGRES_AVAILABLE:
         conn = get_db_connection()
         if conn:
             try:
                 cursor = conn.cursor()
-                cursor.execute("""
-                    SELECT reflection_uuid, created_at, sepal_length, sepal_width, petal_length, petal_width, prediction 
-                    FROM reflections WHERE actual_class IS NULL 
-                    ORDER BY created_at DESC LIMIT %s
-                """, (limit,))
+                if workspace_id:
+                    cursor.execute("""
+                        SELECT reflection_uuid, created_at, sepal_length, sepal_width, petal_length, petal_width, prediction 
+                        FROM reflections WHERE actual_class IS NULL AND workspace_id = %s
+                        ORDER BY created_at DESC LIMIT %s
+                    """, (workspace_id, limit))
+                else:
+                    cursor.execute("""
+                        SELECT reflection_uuid, created_at, sepal_length, sepal_width, petal_length, petal_width, prediction 
+                        FROM reflections WHERE actual_class IS NULL 
+                        ORDER BY created_at DESC LIMIT %s
+                    """, (limit,))
                 results = cursor.fetchall()
                 cursor.close()
                 conn.close()
