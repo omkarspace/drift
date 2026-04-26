@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Brain, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { signInWithPassword } from '@/lib/supabase';
+import { setAuthCookie } from '@/lib/cookie';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -26,6 +27,7 @@ export default function LoginPage() {
       const token = session?.access_token;
       if (token) {
         localStorage.setItem('auth_token', token);
+        setAuthCookie(token);
       }
       router.push('/dashboard');
     } catch (err) {

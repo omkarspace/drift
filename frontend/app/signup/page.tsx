@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Brain, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { signUpWithEmail } from '@/lib/supabase';
+import { setAuthCookie } from '@/lib/cookie';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -26,6 +27,7 @@ export default function SignupPage() {
       const { user, session } = await signUpWithEmail(email, password, username, fullName);
       if (session?.access_token) {
         localStorage.setItem('auth_token', session.access_token);
+        setAuthCookie(session.access_token);
       }
       // Invalidate/updating UX: prompt user to login after signup or auto-login
       router.push('/dashboard');

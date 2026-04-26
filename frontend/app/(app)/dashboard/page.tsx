@@ -11,6 +11,7 @@ import { AlertHistory } from "@/components/alerts/AlertHistory"
 import { MultiModelSelector, ModelStats } from "@/components/models/MultiModelSelector"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { signOut } from '@/lib/supabase'
+import { setAuthCookie } from '@/lib/cookie'
 
 // Tab Components
 import { OverviewTab } from "@/components/dashboard/tabs/overview-tab"
@@ -192,6 +193,7 @@ export default function DashboardPage() {
                   try {
                     await signOut()
                     localStorage.removeItem('auth_token')
+                    setAuthCookie(null)
                     // Redirect to login page after sign-out
                     window.location.href = '/login'
                   } catch (e) {
