@@ -34,6 +34,7 @@ from app.config import (
 )
 from app.database import get_db_connection, POSTGRES_AVAILABLE
 from app.cache import get_redis_client, REDIS_AVAILABLE
+from app.workspace_bootstrap import bootstrap_workspace_for_user
 from app.observability import initialize_observability, get_logger, RequestContext
 
 initialize_observability()
@@ -284,6 +285,14 @@ async def signup(signup_request: SignupRequest):
     user = register_user(signup_request)
     if not user:
         raise HTTPException(status_code=400, detail="Failed to register user")
+    # Phase 3.2: Bootstrap a workspace for the new user
+    try:
+        user_id = getattr(user, 'id', None)
+        if user_id is not None:
+            workspace_name = f"Workspace for {getattr(user, 'username', getattr(user, 'email', 'user'))}"
+            bootstrap_workspace_for_user(user_id, workspace_name)
+    except Exception as e:
+        logger.warning("workspace_bootstrap_failed_on_signup: %s", e)
     return create_token_response(user)
 
 
@@ -387,7 +396,7 @@ async def get_supabase_user_info(request: Request):
 # Include routers
 # ========================
 
-from app.routers import health, models, alerts, metrics, ab_testing, reflection, distribution, analytics
+from app.routers import health, models, alerts, metrics, ab_testing, reflection, distribution, analytics, workspaces
 from app.routers.frontend_logs import router as frontend_logs_router
 
 app.include_router(health.router)
@@ -398,6 +407,7 @@ app.include_router(ab_testing.router)
 app.include_router(reflection.router)
 app.include_router(distribution.router)
 app.include_router(analytics.router)
+app.include_router(workspaces.router)
 try:
     app.include_router(frontend_logs_router)
 except Exception:

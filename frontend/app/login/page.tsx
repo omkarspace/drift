@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { Brain, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { signInWithPassword } from '@/lib/supabase';
-import { setAuthCookie } from '@/lib/cookie';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -31,11 +30,16 @@ export default function LoginPage() {
     try {
       // Use Supabase authentication (Email/Password)
       const session = await signInWithPassword(email, password);
-      // Persist the access token for backend API calls
+      // Persist the access token via server-side session cookie (Phase 3)
       const token = session?.access_token;
       if (token) {
-        localStorage.setItem('auth_token', token);
-        setAuthCookie(token);
+        await fetch('/api/auth/set-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token }),
+        })
+        // Do not rely on localStorage for auth in production-grade session management
+        // If you need a quick UX, you may still keep a non-critical client state here
       }
       router.push(redirectPath);
     } catch (err) {

@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { Brain, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { signUpWithEmail } from '@/lib/supabase';
-import { setAuthCookie } from '@/lib/cookie';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -34,8 +33,12 @@ export default function SignupPage() {
       // Sign up via Supabase (store profile data in user metadata)
       const { user, session } = await signUpWithEmail(email, password, username, fullName);
       if (session?.access_token) {
-        localStorage.setItem('auth_token', session.access_token);
-        setAuthCookie(session.access_token);
+        // Persist via session cookie (Phase 3)
+        await fetch('/api/auth/set-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: session.access_token }),
+        })
       }
       // After signup, redirect to original destination if provided
       router.push(redirectPath);
