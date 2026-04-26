@@ -1,6 +1,7 @@
 "use client";
 
 import React from 'react'
+import { isEnabled } from '@/lib/feature_flags'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { setCurrentWorkspace } from '@/lib/workspace'
@@ -15,6 +16,11 @@ const WORKSPACES: Workspace[] = [
 
 export default function WorkspacesOnboarding() {
   const router = useRouter()
+  const canEnable = isEnabled('TENANCY_ONBOARDING')
+  if (!canEnable) {
+    router.push('/dashboard')
+    return null
+  }
 
   const pick = (ws: Workspace) => {
     setCurrentWorkspace(ws.id)
