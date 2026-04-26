@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Brain, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
@@ -10,6 +10,14 @@ import { setAuthCookie } from '@/lib/cookie';
 
 export default function SignupPage() {
   const router = useRouter();
+  const [redirectPath, setRedirectPath] = useState('/dashboard')
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const qp = new URLSearchParams(window.location.search)
+      const r = qp.get('redirect') || '/dashboard'
+      setRedirectPath(r)
+    }
+  }, [])
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [fullName, setFullName] = useState('');
@@ -29,8 +37,8 @@ export default function SignupPage() {
         localStorage.setItem('auth_token', session.access_token);
         setAuthCookie(session.access_token);
       }
-      // Invalidate/updating UX: prompt user to login after signup or auto-login
-      router.push('/dashboard');
+      // After signup, redirect to original destination if provided
+      router.push(redirectPath);
     } catch (err) {
       setLocalError(err instanceof Error ? err.message : 'Registration failed. Username may already be taken.');
       setIsSubmitting(false);

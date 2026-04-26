@@ -1,15 +1,24 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Brain, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { signInWithPassword } from '@/lib/supabase';
 import { setAuthCookie } from '@/lib/cookie';
+import { useEffect } from 'react';
 
 export default function LoginPage() {
   const router = useRouter();
+  const [redirectPath, setRedirectPath] = useState<string>('/dashboard')
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const qp = new URLSearchParams(window.location.search)
+      const r = qp.get('redirect') || '/dashboard'
+      setRedirectPath(r)
+    }
+  }, [])
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -29,7 +38,7 @@ export default function LoginPage() {
         localStorage.setItem('auth_token', token);
         setAuthCookie(token);
       }
-      router.push('/dashboard');
+      router.push(redirectPath);
     } catch (err) {
       setLocalError(err instanceof Error ? err.message : 'Login failed. Please check your credentials.');
       setIsSubmitting(false);
