@@ -148,32 +148,20 @@ class CSRFProtectionMiddleware(BaseHTTPMiddleware):
             
             return response
         
-        # For state-changing methods, validate CSRF token
+        # For state-changing methods, enforce CSRF token strictly
         request_csrf_token = request.headers.get(self.header_name, "")
         cookie_csrf_token = request.cookies.get(self.cookie_name, "")
-        
-        # Also check origin for additional security
         origin = request.headers.get("origin", "")
         allowed_origins = os.environ.get("ALLOWED_ORIGINS", "").split(",")
-        
-        # Validate CSRF token
-        if not request_csrf_token or not cookie_csrf_token:
-            # Allow if no cookie exists (first request)
-            pass
-        elif request_csrf_token != cookie_csrf_token:
-            # Tokens don't match - potential CSRF attack
-            return Response(
-                content="CSRF validation failed",
-                status_code=403,
-                headers={"X-CSRF-Result": "failed"}
-            )
-        
-        # Validate origin if provided
-        if origin and allowed_origins:
-            if origin not in allowed_origins and "*" not in allowed_origins:
-                # Origin mismatch - potential CSRF attack
-                pass  # Could add strict enforcement here
-        
+        SAFE_METHODS = ["GET", "HEAD", "OPTIONS"]
+        if request.method not in SAFE_METHODS:
+            if not request_csrf_token or not cookie_csrf_token:
+                return Response(content="CSRF validation failed: missing tokens", status_code=403, headers={"X-CSRF-Result": "failed"})
+            if request_csrf_token != cookie_csrf_token:
+                return Response(content="CSRF validation failed: token mismatch", status_code=403, headers={"X-CSRF-Result": "failed"})
+            if origin and allowed_origins and origin not in allowed_origins and "*" not in allowed_origins:
+                return Response(content="CSRF validation failed: origin not allowed", status_code=403, headers={"X-CSRF-Result": "failed"})
+
         response = await call_next(request)
         return response
 
