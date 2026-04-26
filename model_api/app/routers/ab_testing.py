@@ -317,8 +317,8 @@ def _calculate_ab_significance(cursor, exp_id: int, model_a: str, model_b: str):
             confidence = round(1 - p_value, 4) if p_value is not None else None
 
             return round(p_value, 4) if p_value is not None else None, winner, confidence
-    except Exception:
-        pass
+    except Exception as e:
+        logger.error(f"A/B significance calculation failed: {e}", exc_info=True)
 
     return None, None, None
 

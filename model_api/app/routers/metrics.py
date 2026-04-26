@@ -246,8 +246,8 @@ def _get_latest_metrics_for_evaluation() -> dict:
             result = {row["metric_name"]: row["value"] for row in rows}
             if result:
                 return result
-    except Exception:
-        pass
+    except Exception as e:
+        logger.error(f"Failed to fetch latest metrics from DB: {e}")
 
     if metrics_history:
         return metrics_history[-1]
@@ -301,8 +301,8 @@ def _evaluate_custom_query(query: str, metrics: dict) -> float:
             # Use restricted eval — only math operators, no builtins
             result = eval(expr, {"__builtins__": {}}, {})  # noqa: S307
             return float(result) if result is not None else 0.0
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning(f"Safe eval failed for expr '{expr}': {e}")
 
     if query in metrics and isinstance(metrics[query], (int, float)):
         return float(metrics[query])

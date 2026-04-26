@@ -48,8 +48,8 @@ async def health_check(
             if conn:
                 conn.close()
                 db_connected = True
-        except Exception:
-            pass
+        except Exception as e:
+            logger.debug(f"Database health check failed: {e}")
 
     cache_connected = False
     if REDIS_AVAILABLE:
@@ -58,8 +58,8 @@ async def health_check(
             if redis_client:
                 redis_client.ping()
                 cache_connected = True
-        except Exception:
-            pass
+        except Exception as e:
+            logger.debug(f"Redis health check failed: {e}")
 
     return HealthResponse(
         status="healthy" if model_loaded else "unhealthy",

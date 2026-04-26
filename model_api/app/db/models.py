@@ -9,6 +9,7 @@ Features:
 """
 
 from datetime import datetime
+import uuid
 from typing import Optional
 from sqlalchemy import (
     Column, Integer, String, Float, DateTime, Boolean, 
@@ -33,6 +34,9 @@ class User(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     last_login = Column(DateTime)
+    tenant_id = Column(String(36), nullable=False, default=lambda: str(uuid.uuid4()))
+    supabase_id = Column(String(255), unique=True, nullable=True)
+    deleted_at = Column(DateTime, nullable=True)
     
     # Relationships
     api_keys = relationship("APIKey", back_populates="user", cascade="all, delete-orphan")
@@ -77,7 +81,7 @@ class Reflection(Base):
     __tablename__ = "reflections"
     
     id = Column(Integer, primary_key=True, index=True)
-    prediction_uuid = Column(String(50), unique=True, nullable=False, index=True)
+    reflection_uuid = Column(String(50), unique=True, nullable=False, index=True)
     user_id = Column(Integer, ForeignKey("users.id"))
     api_key_id = Column(Integer, ForeignKey("api_keys.id"))
     

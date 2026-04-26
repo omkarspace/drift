@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS users (
     tenant_id UUID NOT NULL DEFAULT uuid_generate_v4(),
     username VARCHAR(50) UNIQUE NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
+    supabase_id VARCHAR(255) UNIQUE,
     hashed_password VARCHAR(255) NOT NULL,
     full_name VARCHAR(255),
     is_active BOOLEAN DEFAULT TRUE,

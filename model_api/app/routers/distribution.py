@@ -90,8 +90,9 @@ async def get_feature_attribution(
                             label_dict = json.loads(labels) if isinstance(labels, str) else labels
                             feature_name = label_dict.get("feature", "unknown")
                             feature_drift[feature_name] = row["value"]
-                        except Exception:
-                            pass
+                        except Exception as e:
+                            logger.warning(f"Failed to parse metric label: {e}")
+                            continue
 
                 if feature_drift:
                     return _build_attribution_response(feature_drift)
