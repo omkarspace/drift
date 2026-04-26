@@ -32,7 +32,14 @@ try:
     
     OPENTELEMETRY_AVAILABLE = True
 except ImportError:
-    OPENTELEMETRY_AVAILABLE = False
+OPENTELEMETRY_AVAILABLE = False
+
+# JSON logging support for production-grade logs
+try:
+    from pythonjsonlogger import jsonlogger
+    JSON_LOGGING_AVAILABLE = True
+except Exception:
+    JSON_LOGGING_AVAILABLE = False
 
 
 # ========================
@@ -78,6 +85,39 @@ class ObservabilityConfig:
     LOG_INCLUDE_TRACE_ID = os.environ.get("LOG_INCLUDE_TRACE_ID", "true").lower() == "true"
     LOG_INCLUDE_SPAN_ID = os.environ.get("LOG_INCLUDE_SPAN_ID", "true").lower() == "true"
 
+def configure_logging():
+    """Configure production-grade logging (JSON if available)."""
+    import os
+    root_logger = logging.getLogger()
+    # Determine log level
+    level = getattr(logging, ObservabilityConfig.LOG_LEVEL.upper(), logging.INFO)
+    root_logger.setLevel(level)
+    # Clear existing handlers to avoid duplicates
+    while root_logger.handlers:
+        root_logger.removeHandler(root_logger.handlers[0])
+
+    # Console/Stdout handler
+    console_handler = logging.StreamHandler()
+    if JSON_LOGGING_AVAILABLE:
+        console_formatter = jsonlogger.JsonFormatter()
+    else:
+        console_formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+    console_handler.setFormatter(console_formatter)
+    root_logger.addHandler(console_handler)
+
+    # Optional file logging for local environments
+    if os.environ.get("LOG_TO_FILE", "false").lower() == "true":
+        try:
+            import pathlib
+            logs_dir = pathlib.Path("logs")
+            logs_dir.mkdir(exist_ok=True)
+            file_handler = logging.FileHandler(str(logs_dir / "app.log"), mode="a", encoding="utf-8")
+            file_handler.setFormatter(console_formatter)
+            root_logger.addHandler(file_handler)
+        except Exception:
+            pass
+    return root_logger
+
 
 # ========================
 # Tracing
@@ -96,6 +136,8 @@ class TracingManager:
     @classmethod
     def initialize(cls):
         """Initialize OpenTelemetry tracing"""
+        # Configure logging early for production-grade logs
+        configure_logging()
         if not OPENTELEMETRY_AVAILABLE or cls._initialized:
             return
         
@@ -437,11 +479,7 @@ def initialize_observability():
     # Initialize metrics
     MetricsManager.initialize()
     
-    # Configure logging
-    logging.basicConfig(
-        level=getattr(logging, ObservabilityConfig.LOG_LEVEL),
-        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-    )
+    # Logging is configured via configure_logging() during initialization
 
 
 # Auto-initialize on import

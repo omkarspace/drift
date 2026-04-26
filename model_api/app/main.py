@@ -34,8 +34,10 @@ from app.config import (
 )
 from app.database import get_db_connection, POSTGRES_AVAILABLE
 from app.cache import get_redis_client, REDIS_AVAILABLE
+from app.observability import initialize_observability, get_logger, RequestContext
 
-logger = logging.getLogger("ml_api")
+initialize_observability()
+logger = get_logger("ml_api")
 
 # ========================
 # ML Model
@@ -226,6 +228,7 @@ except ImportError:
 async def log_requests(request: Request, call_next):
     start_time = time.time()
     request_id = str(uuid.uuid4())
+    RequestContext.set("request_id", request_id)
     request.state.request_id = request_id
     response = await call_next(request)
     process_time = time.time() - start_time

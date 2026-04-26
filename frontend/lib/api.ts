@@ -36,6 +36,7 @@ import type {
   SimpleModelHealthResponse,
   OnboardingStatusResponse,
 } from '@/types/api';
+import logger from './logger';
 
 export type {
   LoginRequest,
@@ -146,6 +147,8 @@ class APIClient {
     options: RequestInit = {}
   ): Promise<T> {
     const url = `${this.baseURL}${endpoint}`;
+    const start = Date.now();
+    const method = (options as any).method ?? 'GET';
     
     const headers: HeadersInit = {
       'Content-Type': 'application/json',
@@ -163,6 +166,7 @@ class APIClient {
       headers,
     }).catch((networkError) => {
       // Provide more helpful error message for network failures
+      logger.error({ endpoint, error: networkError?.message }, 'api_request_error');
       throw new Error(
         `Failed to connect to API. Please check that the backend server is running. ` +
         `(Network error: ${networkError.message})`
@@ -171,9 +175,11 @@ class APIClient {
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({ detail: 'Request failed' }));
+      logger.warn({ endpoint, method, status: response.status, detail: error?.detail }, 'api_request_failed');
       throw new Error(error.detail || `HTTP ${response.status}`);
     }
-
+    const durationMs = Date.now() - start;
+    logger.info({ endpoint, method, status: response.status, durationMs }, 'api_request_success');
     return response.json();
   }
 

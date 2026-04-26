@@ -69,15 +69,17 @@ services:
     depends_on:
       - model_api
 
-  # frontend:
-  #   build: ./frontend
-  #   container_name: frontend
-  #   ports:
-  #     - "3000:3000"
-  #   environment:
-  #     - NEXT_PUBLIC_PROMETHEUS_URL=http://prometheus:9090
-  #   depends_on:
-  #     - prometheus
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - 3000:3000
+    environment:
+      - NEXT_PUBLIC_PROMETHEUS_URL=http://prometheus:9090
+      - NEXT_PUBLIC_API_URL=http://model_api:8000
+    depends_on:
+      - prometheus
+      - model_api
 
 volumes:
   postgres_data:
