@@ -7,7 +7,6 @@ import { Brain, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { signInWithPassword } from '@/lib/supabase';
 import { setAuthCookie } from '@/lib/cookie';
-import { useEffect } from 'react';
 
 export default function LoginPage() {
   const router = useRouter();

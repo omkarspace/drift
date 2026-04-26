@@ -40,9 +40,6 @@ export default function DashboardPage() {
   const { backendHealth, modelInfo } = useApi()
   
   const [metrics, setMetrics] = useState({
-  const { backendHealth, modelInfo } = useApi()
-  
-  const [metrics, setMetrics] = useState({
     mirrorDifferential: null as number | null,
     predictionReflection: null as number | null,
     accuracy: null as number | null,
