@@ -38,11 +38,8 @@ services:
     container_name: model_api
     ports:
       - "8000:8000"
-    environment:
-      - PROMETHEUS_MULTIPROC_DIR=/tmp
-      - OTEL_ENABLED=false
-      - DATABASE_URL=postgresql://ml_app:ml_app_secure_pass@postgres:5432/mlmonitoring
-      - REDIS_URL=redis://redis:6379
+    env_file:
+      - ./model_api/.env
     volumes:
       - ./data:/app/data
       - ./model_api/app/logs:/app/app/logs

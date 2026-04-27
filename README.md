@@ -180,20 +180,32 @@ cd darpan
 
 ### 2. Configure Environment
 
+For development, you can either use the global environment template at the repo root or opt into per-service env templates. The recommended approach is:
+
 ```bash
-# Copy environment template
+# Copy repository-wide environment template (optional for quick-start)
 cp .env.example .env
 
-# Edit .env with your settings
+# Or per-service env templates (if you prefer decoupled configuration):
+cp model_api/.env.example model_api/.env
+cp mcp-server/.env.example mcp-server/.env
+cp monitoring/.env.example monitoring/.env
+
+# Edit env files as needed
 # Required for Slack alerts:
 # SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...
 ```
 
 ### 3. Start the Stack
 
+Development stacks are orchestrated via a conventional Compose setup that wires the backend, frontend, and supporting services. Use the dev version of the compose files to ensure proper service linkage (db alias, API URLs, etc.).
+
 ```bash
 # Development (all services)
-docker compose up -d --build
+docker compose -f docker-compose.yml -f development/docker-compose.dev.yml up -d --build
+
+# Optional: verify endpoints quickly
+./scripts/verify-endpoints.sh
 
 # Or production mode
 docker compose -f docker-compose.prod.yml up -d
