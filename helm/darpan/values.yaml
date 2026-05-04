@@ -1,0 +1,186 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/anomalyco/darpan
+  pullPolicy: IfNotPresent
+  tag: "2.1.0"
+
+imagePullSecrets: []
+nameOverride: ""
+fullNameOverride: "darpan"
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8000"
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+
+securityContext:
+  capabilities:
+    drop:
+      - ALL
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  privileged: false
+
+service:
+  type: ClusterIP
+  port: 8000
+  targetPort: 8000
+  annotations: {}
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  hosts:
+    - host: darpan.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: darpan-tls
+      hosts:
+        - darpan.example.com
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchLabels:
+              app: darpan
+          topologyKey: kubernetes.io/hostname
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8000
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8000
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+env:
+  - name: ENVIRONMENT
+    value: "production"
+  - name: LOG_LEVEL
+    value: "info"
+  - name: DATABASE_URL
+    valueFrom:
+      secretKeyRef:
+        name: darpan-secrets
+        key: database-url
+  - name: REDIS_URL
+    valueFrom:
+      secretKeyRef:
+        name: darpan-secrets
+        key: redis-url
+  - name: API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: darpan-secrets
+        key: api-key
+
+config:
+  prometheus:
+    url: "http://prometheus-server:9090"
+  grafana:
+    url: "http://grafana:3000"
+  jaeger:
+    url: "http://jaeger:14268"
+
+persistence:
+  enabled: true
+  storageClass: "gp3"
+  accessMode: ReadWriteOnce
+  size: 10Gi
+
+prometheus:
+  enabled: true
+  server:
+    persistentVolume:
+      size: 20Gi
+    retention: 15d
+
+grafana:
+  enabled: false
+  adminPassword: ""
+  persistence:
+    enabled: true
+    size: 5Gi
+
+postgres:
+  enabled: true
+  persistence:
+    enabled: true
+    size: 10Gi
+
+redis:
+  enabled: true
+  persistence:
+    enabled: true
+    size: 5Gi
+
+monitoring:
+  prometheus:
+    enabled: true
+  grafana:
+    enabled: false
+  alerts:
+    enabled: true
+  slack:
+    webhookUrl: ""
+
+rbac:
+  enabled: true
+  roles:
+    - name: admin
+      permissions: ["*"]
+    - name: data_scientist
+      permissions: ["read", "write"]
+    - name: ml_engineer
+      permissions: ["read", "write", "deploy"]
+    - name: ops
+      permissions: ["read", "monitor"]
+    - name: viewer
+      permissions: ["read"]

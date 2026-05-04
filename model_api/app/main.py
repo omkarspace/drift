@@ -111,9 +111,36 @@ async def lifespan(app: FastAPI):
         except Exception as e:
             logger.warning("cache_connection_failed: %s", e)
 
+    # Startup complete
+    logger.info("api_ready: version=%s", API_VERSION)
+    
     yield
-    logger.info("api_shutting_down")
-
+    
+    # Graceful shutdown
+    logger.info("api_shutting_down: starting")
+    
+    # Close database connections
+    if POSTGRES_AVAILABLE:
+        try:
+            conn = get_db_connection()
+            if conn:
+                conn.close()
+                logger.info("database_connection_closed")
+        except Exception as e:
+            logger.warning("database_close_failed: %s", e)
+    
+    # Flush and close Redis
+    if REDIS_AVAILABLE:
+        try:
+            redis_client = get_redis_client()
+            if redis_client:
+                redis_client.flushdb()
+                redis_client.close()
+                logger.info("cache_connection_closed")
+        except Exception as e:
+            logger.warning("cache_close_failed: %s", e)
+    
+    logger.info("api_shutdown_complete")
 
 # ========================
 # FastAPI App
@@ -128,34 +155,54 @@ except Exception:
 
 app = FastAPI(
     title="Darpan Mirror API",
-    description="High-fidelity ML monitoring and reflexive observation engine (The Reflexive Observer)",
+    description="Darpan - ML Observability Platform. Features: Mirror Differential, Privacy Profiling, Data Lineage, Remediation, Guardrails. Authentication: Use X-User-Role header (admin, data_scientist, ml_engineer, ops, viewer). Rate Limits: 100 requests/minute.",
     version=API_VERSION,
     lifespan=lifespan,
+    contact={
+        "name": "Darpan Team",
+        "url": "https://github.com/anomalyco/darpan"
+    },
+    license_info={
+        "name": "MIT",
+        "url": "https://opensource.org/licenses/MIT"
+    },
+    tags=[
+        {"name": "Health", "description": "Health check endpoints"},
+        {"name": "Models", "description": "ML model management"},
+        {"name": "Reflection", "description": "Mirror differential detection"},
+        {"name": "Alerts", "description": "Alert configuration"},
+        {"name": "Remediation", "description": "Automated remediation"},
+        {"name": "Authentication", "description": "Auth endpoints"},
+    ]
 )
 
 # Rate limiting
 if RATE_LIMIT_ENABLED:
     limiter = SlowApiLimiter(key_func=get_remote_address)
-    app.state.limiter = limiter
 
-    @app.exception_handler(RateLimitExceeded)
-    async def rate_limit_handler(request: Request, exc: RateLimitExceeded):
-        return JSONResponse(
-            status_code=429,
-            content={"error": "rate_limit_exceeded", "detail": str(exc), "retry_after": 60},
-            headers={"Retry-After": "60"},
-        )
+@app.exception_handler(RateLimitExceeded)
+async def rate_limit_handler(request: Request, exc: RateLimitExceeded):
+    return JSONResponse(
+        status_code=429,
+        content={"error": "rate_limit_exceeded", "detail": str(exc), "retry_after": 60},
+        headers={"Retry-After": "60"},
+    )
 
-# Global Exception Handler
+
+async def global_exception_handler(request: Request, exc: Exception):
+    """Catch-all for unhandled exceptions."""
+    request_id = getattr(request.state, "request_id", "unknown")
+    logger.error("unhandled_exception: request_id=%s error=%s", request_id, str(exc))
     return JSONResponse(
         status_code=500,
         content={
             "error": "internal_server_error",
-            "message": detail,
+            "message": "An unexpected error occurred",
             "request_id": request_id,
             "timestamp": datetime.now().isoformat()
         }
     )
+
 
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request: Request, exc: HTTPException):
@@ -432,6 +479,13 @@ except Exception:
     audit_router = None
 from app.routers.frontend_logs import router as frontend_logs_router
 
+# Auth router for token refresh
+try:
+    from app.routers.auth import router as auth_router
+    app.include_router(auth_router)
+except Exception:
+    pass
+
 app.include_router(health.router)
 app.include_router(models.router)
 app.include_router(alerts.router)
@@ -453,6 +507,13 @@ try:
     from app.routers.llm_monitoring import router as llm_router
     app.include_router(llm_router)
 except ImportError:
+    pass
+
+# Unstructured drift router (pilot for Phase 2)
+try:
+    from app.routers.unstructured_drift import router as unstructured_drift_router
+    app.include_router(unstructured_drift_router)
+except Exception:
     pass
 
 if audit_router is not None:
@@ -480,6 +541,11 @@ try:
 except ImportError:
     pass
 
+try:
+    from app.routers.data_residency import router as data_residency_router
+    app.include_router(data_residency_router)
+except Exception:
+    pass
 try:
     from app.routers.ingest import router as ingest_router
     app.include_router(ingest_router)

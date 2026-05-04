@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { signOut } from '@/lib/supabase'
 import { setAuthCookie } from '@/lib/cookie'
 import { WorkspaceSwitcher } from '@/components/workspace/WorkspaceSwitcher'
+import { SROnly } from '@/../design-system/a11y'
 
 // Tab Components
 import { OverviewTab } from "@/components/dashboard/tabs/overview-tab"
@@ -20,6 +21,7 @@ import { PerformanceTab } from "@/components/dashboard/tabs/performance-tab"
 import { DataQualityTab } from "@/components/dashboard/tabs/data-quality-tab"
 import { InferenceTab } from "@/components/dashboard/tabs/inference-tab"
 import { AnalyticsTab } from "@/components/dashboard/tabs/analytics-tab"
+import { GovernanceTab } from "@/components/dashboard/tabs/governance-tab"
 
 // Simple auth gate (client-side)
 import { useRouter } from 'next/navigation'
@@ -38,6 +40,12 @@ function useAuthGuard() {
 export default function DashboardPage() {
   // Enforce simple client-side authentication guard
   useAuthGuard()
+  
+  const skipToMain = () => {
+    const main = document.getElementById('main-content')
+    main?.focus()
+    main?.scrollIntoView({ behavior: 'smooth' })
+  }
   const { backendHealth, modelInfo } = useApi()
   
   const [metrics, setMetrics] = useState({
@@ -114,10 +122,23 @@ export default function DashboardPage() {
     { value: "quality", label: "Quality", icon: Activity },
     { value: "inference", label: "Inference", icon: Server },
     { value: "analytics", label: "Analytics", icon: Brain },
+    { value: "governance", label: "Governance", icon: ShieldCheck },
   ]
 
   return (
     <div className="w-full max-w-[1600px] mx-auto py-3 sm:py-5 space-y-5">
+      {/* Skip link for accessibility */}
+      <a
+        href="#main-content"
+        onClick={(e) => {
+          e.preventDefault()
+          skipToMain()
+        }}
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-white focus:rounded-lg"
+      >
+        Skip to main content
+      </a>
+
       {/* ── Command Bar ── */}
       <div className="rounded-2xl border border-border/30 bg-card/40 backdrop-blur-sm p-4 sm:p-5 transition-all">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-5">
@@ -215,7 +236,7 @@ export default function DashboardPage() {
       </div>
 
       {/* ── Tab Navigation ── */}
-      <Tabs defaultValue="overview" className="space-y-5">
+      <Tabs defaultValue="overview" className="space-y-5" id="main-content">
         <div className="overflow-x-auto hide-scrollbar">
           <div className="inline-flex rounded-xl border border-border/30 bg-card/30 backdrop-blur-sm p-1 min-w-max">
             <TabsList className="bg-transparent border-none gap-0.5">
@@ -254,6 +275,10 @@ export default function DashboardPage() {
 
         <TabsContent value="analytics">
           <AnalyticsTab selectedModel={selectedModel} />
+        </TabsContent>
+
+        <TabsContent value="governance">
+          <GovernanceTab selectedModel={selectedModel} />
         </TabsContent>
       </Tabs>
 

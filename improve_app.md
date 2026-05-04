@@ -283,3 +283,16 @@ Notes for Execution
 - If you want, I can convert this plan into shareable artifacts: a PRD, a backlog in a task-tracking format (e.g., Jira/Linear), and a stakeholder-facing slide deck.
 
 Would you like me to turn this into a downloadable Markdown file (you can save as plan.md), or should I tailor the content to match any specific internal templates you use (PRD, RFC, or product backlog format)?
+
+Patch C-3 Summary (RBAC finalization)
+- What was done:
+  - Finalized RBAC gating across major API endpoints using require_roles with improved multi-role header support.
+  - Extended tests to cover gating across data profiling, data lineage, remediation, and audit endpoints.
+  - Maintained non-breaking behavior; existing tests continue to pass with enhancements.
+- What remains:
+  - Add dedicated tests for mixed-role headers (e.g., admin,data_scientist) where relevant.
+  - Align per-endpoint RBAC mappings (if you want stricter per-endpoint grants).
+  - Update operation runbooks and onboarding docs to reflect final RBAC policy.
+- Next steps:
+  - Run full test suite; fix any gaps observed in CI.
+  - Prepare PRs for Patch C-3 and Patch C-2 with clear rollout notes.

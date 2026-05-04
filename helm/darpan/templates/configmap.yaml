@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "darpan.fullName" . }}-config
+  labels:
+    {{- include "darpan.labels" . | nindent 4 }}
+data:
+  prometheus.yaml: |
+    url: "{{ .Values.config.prometheus.url }}"
+  grafana.yaml: |
+    url: "{{ .Values.config.grafana.url }}"
+  jaeger.yaml: |
+    url: "{{ .Values.config.jaeger.url }}"

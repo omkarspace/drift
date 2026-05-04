@@ -6,6 +6,8 @@ spec:
   selector:
     app: drift-model-api
   ports:
-    - protocol: TCP
-      port: 80
+    - port: 80
       targetPort: 8000
+      protocol: TCP
+      name: http
+  type: ClusterIP

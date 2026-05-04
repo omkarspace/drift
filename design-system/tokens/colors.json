@@ -1,0 +1,14 @@
+{
+  "primary": "#2563EB",
+  "primaryDark": "#1D4ED8",
+  "surface": "#FFFFFF",
+  "surfaceElevated": "#F8FAFC",
+  "background": "#F3F4F6",
+  "text": "#111827",
+  "muted": "#6B7280",
+  "success": "#10B981",
+  "warning": "#F59E0B",
+  "danger": "#EF4444",
+  "outline": "#E5E7EB",
+  "cardBorder": "#E5E7EB"
+}

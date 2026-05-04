@@ -1,0 +1,17 @@
+apiVersion: v2
+name: darpan
+description: Darpan ML Observability Platform Helm Chart
+type: application
+version: 0.1.0
+appVersion: "2.1.0"
+keywords:
+  - machine-learning
+  - observability
+  - drift-detection
+  - mlops
+home: https://github.com/anomalyco/darpan
+sources:
+  - https://github.com/anomalyco/darpan
+maintainers:
+  - name: Darpan Team
+    email: engineering@anomaly.co

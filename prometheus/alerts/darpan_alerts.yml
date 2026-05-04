@@ -1,0 +1,103 @@
+groups:
+  - name: darpan_alerts
+    interval: 30s
+    rules:
+      # High drift detected
+      - alert: HighMirrorDifferential
+        expr: darpan_mirror_differential > 0.3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High mirror differential detected"
+          description: "Mirror differential is {{ $value }}, above threshold of 0.3"
+
+      # Critical drift
+      - alert: CriticalMirrorDifferential
+        expr: darpan_mirror_differential > 0.6
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Critical mirror differential"
+          description: "Mirror differential is {{ $value }}, requires immediate attention"
+
+      # Low accuracy
+      - alert: LowModelAccuracy
+        expr: darpan_accuracy < 0.7
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Model accuracy below threshold"
+          description: "Accuracy is {{ $value }}, below 70% threshold"
+
+      # Model predictions failing
+      - alert: ModelPredictionFailures
+        expr: rate(darpan_model_predictions_total{outcome="error"}[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Model prediction failures"
+          description: "Prediction failure rate is {{ $value }}"
+
+      # High request latency
+      - alert: HighRequestLatency
+        expr: histogram_quantile(0.95, darpan_request_duration_seconds) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High request latency"
+          description: "P95 latency is {{ $value }}s, above 1s threshold"
+
+      # Rate limit hits
+      - alert: RateLimitExceeded
+        expr: increase(darpan_rate_limit_hits_total[1m]) > 10
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Rate limits being exceeded"
+          description: "{{ $value }} rate limit hits in the last minute"
+
+      # Database not responding
+      - alert: DatabaseDown
+        expr: darpan_database_healthy == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Database not responding"
+          description: "Database health check failed"
+
+      # Cache not responding
+      - alert: CacheDown
+        expr: darpan_cache_healthy == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Cache not responding"
+          description: "Redis health check failed"
+
+      # Disk space low
+      - alert: DiskSpaceLow
+        expr: (darpan_disk_total - darpan_disk_free) / darpan_disk_total > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk space low"
+          description: "Disk usage is above 85%"
+
+      # Memory usage high
+      - alert: MemoryHigh
+        expr: darpan_memory_percent_used > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Memory usage high"
+          description: "Memory usage is above 85%"

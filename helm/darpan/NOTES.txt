@@ -1,0 +1,29 @@
+Darpan ML Observability Platform
+=========================================
+
+Thank you for installing the Darpan Helm chart!
+
+Quick Start
+-----------
+1. Install the chart:
+   helm install darpan ./darpan
+
+2. Check deployment status:
+   kubectl get pods -l app.kubernetes.io/name=darpan
+
+3. Get the service URL:
+   kubectl port-forward svc/darpan-darpan 8000
+
+Upgrade
+-------
+To upgrade the release:
+   helm upgrade darpan ./darpan
+
+Uninstall
+---------
+To uninstall the release:
+   helm uninstall darpan
+
+For more information, see:
+  - Documentation: https://docs.darpan.io
+  - GitHub: https://github.com/anomalyco/darpan
