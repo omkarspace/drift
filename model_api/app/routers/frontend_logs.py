@@ -1,4 +1,7 @@
 from typing import List, Dict, Any
+from fastapi import Depends
+from app.security_rbac import require_roles
+from app.audit import log_action
 import logging
 import json
 from datetime import datetime
@@ -9,7 +12,8 @@ router = APIRouter()
 
 
 @router.post("/frontend/logs")
-async def ingest_frontend_logs(logs: List[Dict[str, Any]]):
+async def ingest_frontend_logs(logs: List[Dict[str, Any]], role: str = Depends(require_roles(['admin','ops','ml_engineer','data_scientist']))):
+    log_action(action="ingest_frontend_logs", user=None, user_id=None, user_role=role, resource="frontend-logs", details={"count": len(logs)})
     """Ingest frontend logs from the web UI.
 
     Accepts a list of log records (dictionary per record) and persists them
@@ -49,7 +53,9 @@ async def ingest_frontend_logs(logs: List[Dict[str, Any]]):
 
 
 @router.get("/frontend/logs/health")
-async def frontend_logs_health():
+async def frontend_logs_health(role: str = Depends(require_roles(['admin','ops','ml_engineer','data_scientist']))):
+    log_action(action="frontend_logs_health", user=None, user_id=None, user_role=role, resource="frontend-logs", details={})
+    
     """Health endpoint for frontend logs sink"""
     import os
     # Sink path: drift/logs/frontend-logs.log

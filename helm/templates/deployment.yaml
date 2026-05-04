@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: drift-model-api
+  labels:
+    app: drift-model-api
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: drift-model-api
+  template:
+    metadata:
+      labels:
+        app: drift-model-api
+    spec:
+      containers:
+        - name: model-api
+          image: {{ .Values.modelApiImage }}
+          imagePullPolicy: {{ .Values.imagePullPolicy }}
+          ports:
+            - containerPort: 8000
+          env:
+            - name: VAULT_ENABLED
+              value: "{{ .Values.env.VAULT_ENABLED }}"
+            - name: VAULT_ADDR
+              value: "{{ .Values.env.VAULT_ADDR }}"

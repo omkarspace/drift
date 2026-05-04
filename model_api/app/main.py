@@ -119,6 +119,13 @@ async def lifespan(app: FastAPI):
 # FastAPI App
 # ========================
 
+try:
+    from app.observability import TracingManager
+    from opentelemetry.trace import SpanKind
+except Exception:
+    TracingManager = None
+    SpanKind = None
+
 app = FastAPI(
     title="Darpan Mirror API",
     description="High-fidelity ML monitoring and reflexive observation engine (The Reflexive Observer)",
@@ -202,6 +209,24 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
+
+# Lightweight OpenTelemetry tracing middleware (if available)
+try:
+    tracer = TracingManager.get_tracer()
+    @app.middleware("http")
+    async def tracing_middleware(request: __import__('fastapi').Request, call_next):
+        try:
+            with tracer.start_as_current_span(
+                f"HTTP {request.method} {request.url.path}",
+                kind=SpanKind.SERVER
+            ) as span:
+                response = await call_next(request)
+                return response
+        except Exception:
+            return await call_next(request)
+except Exception:
+    # If OpenTelemetry isn't available, skip tracing
+    pass
 
 # Tracing & Tenant Context middleware
 try:
@@ -396,7 +421,15 @@ async def get_supabase_user_info(request: Request):
 # Include routers
 # ========================
 
-from app.routers import health, models, alerts, metrics, ab_testing, reflection, distribution, analytics, workspaces
+from app.routers import health, models, alerts, metrics, ab_testing, reflection, distribution, analytics, workspaces, remediation
+try:
+    from app.routers.data_lineage import router as data_lineage_router
+except Exception:
+    data_lineage_router = None
+try:
+    from app.routers.audit import router as audit_router
+except Exception:
+    audit_router = None
 from app.routers.frontend_logs import router as frontend_logs_router
 
 app.include_router(health.router)
@@ -408,6 +441,9 @@ app.include_router(reflection.router)
 app.include_router(distribution.router)
 app.include_router(analytics.router)
 app.include_router(workspaces.router)
+
+# Remediation router (retrains/workflows)  
+app.include_router(remediation.router)
 try:
     app.include_router(frontend_logs_router)
 except Exception:
@@ -416,6 +452,31 @@ except Exception:
 try:
     from app.routers.llm_monitoring import router as llm_router
     app.include_router(llm_router)
+except ImportError:
+    pass
+
+if audit_router is not None:
+    try:
+        app.include_router(audit_router)
+    except Exception:
+        pass
+
+if data_lineage_router is not None:
+    try:
+        app.include_router(data_lineage_router)
+    except Exception:
+        pass
+
+# Optional: include data profiling router if available
+try:
+    from app.routers.data_profile import router as data_profile_router
+    app.include_router(data_profile_router)
+except ImportError:
+    pass
+
+try:
+    from app.routers.guardrails_demo import router as guardrails_demo_router
+    app.include_router(guardrails_demo_router)
 except ImportError:
     pass
 

@@ -1,0 +1,54 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "ML Observability - Drift & Health",
+    "panels": [
+      {
+        "type": "graph",
+        "title": "Drift Score",
+        "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+        "datasource": "Prometheus",
+        "targets": [
+          {"expr": "darpan_data_drift", "legendFormat": "drift"}
+        ],
+        "legend": {"show": true}
+      },
+      {
+        "type": "stat",
+        "title": "Health Snapshot",
+        "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+        "targets": [{"expr": "darpan_mirror_differential", "legendFormat": "mirror"}],
+        "margin": 0
+      },
+      {
+        "type": "text",
+        "title": "Data Profiling Overview",
+        "gridPos": {"x": 0, "y": 8, "w": 12, "h": 4},
+        "options": {
+          "mode": "markdown",
+          "content": "Privacy-preserving data profiling is integrated. This panel surfaces privacy-safe summaries for datasets (no raw data)."
+        }
+      },
+      {
+        "type": "graph",
+        "title": "Health by Model",
+        "gridPos": {"x": 0, "y": 12, "w": 12, "h": 6},
+        "datasource": "Prometheus",
+        "targets": [
+          {"expr": "darpan_mirror_differential", "legendFormat": "mirror"}
+        ],
+        "legend": {"show": true}
+      },
+      {
+        "type": "graph",
+        "title": "Audit Activity",
+        "gridPos": {"x": 12, "y": 8, "w": 12, "h": 4},
+        "datasource": "Prometheus",
+        "targets": [ {"expr": "audit_logs_count", "legendFormat": "logs"} ],
+        "legend": {"show": true}
+      }
+    ],
+    "schemaVersion": 30,
+    "version": 1
+  }
+}

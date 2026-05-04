@@ -14,6 +14,8 @@ from app.config import POSTGRES_AVAILABLE
 from app.database import get_db_connection, save_reflection_to_db
 from app.guardrails import redact_pii
 from app.security import verify_api_key_or_token, current_tenant_id
+from app.security_rbac import require_roles
+from app.audit import log_action
 
 router = APIRouter(tags=["Ingest"])
 
@@ -56,9 +58,11 @@ _predictions_store: List[Dict[str, Any]] = []
 @router.post("/predict/log", response_model=PredictionLogResponse)
 async def log_prediction(
     request: PredictionLogRequest,
+    role: str = Depends(require_roles(['admin','ml_engineer','ops','data_scientist'])),
     auth: dict = Depends(verify_api_key_or_token),
 ):
     prediction_id = str(uuid.uuid4())
+    log_action(action="log_prediction", user=None, user_id=None, user_role=role, resource=request.model_id, details={"model_id": request.model_id})
     
     # Flatten for shared DB helper
     record = {
@@ -92,6 +96,7 @@ async def log_prediction(
 @router.post("/predict/log/batch", response_model=BatchPredictionResponse)
 async def log_predictions_batch(
     request: BatchPredictionRequest,
+    role: str = Depends(require_roles(['admin','ml_engineer','ops','data_scientist'])),
     auth: dict = Depends(verify_api_key_or_token),
 ):
     count = 0
@@ -118,7 +123,7 @@ async def log_predictions_batch(
         _predictions_store.append(log_entry)
         count += 1
     
-    logger.info("logged_batch_predictions: count=%s", count)
+    log_action(action="log_batch_predictions", user=None, user_id=None, user_role=role, resource="batch_predictions", details={"count": count})
     
     return BatchPredictionResponse(count=count, received=True)
 
@@ -128,6 +133,7 @@ async def list_predictions(
     model_id: Optional[str] = None,
     limit: int = 100,
     offset: int = 0,
+    role: str = Depends(require_roles(['admin','ml_engineer','ops','data_scientist'])),
     auth: dict = Depends(verify_api_key_or_token),
 ):
     # Enforce tenant isolation
@@ -139,6 +145,7 @@ async def list_predictions(
     
     predictions = predictions[offset:offset + limit]
     
+    log_action(action="list_predictions", user=None, user_id=None, user_role=role, resource="predictions", details={"model_id": model_id})
     return {
         "predictions": predictions,
         "total": len(_predictions_store),

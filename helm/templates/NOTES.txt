@@ -1,0 +1,3 @@
+Notes:
+- This is a skeleton helm chart for Phase 3 Kubernetes deployment planning. It is not a ready-to-run production chart but provides structure for migrating from Docker Compose to Kubernetes.
+- You should extend deployments for frontend, mcp-server, monitoring, postgres, and Redis, plus services, configmaps, secrets, and ingress resources.

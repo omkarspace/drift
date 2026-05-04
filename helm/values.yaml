@@ -1,0 +1,14 @@
+replicaCount: 1
+
+imagePullPolicy: IfNotPresent
+
+modelApiImage: drift/model_api:latest
+frontendImage: drift/frontend:latest
+mcpServerImage: drift/mcp-server:latest
+monitoringImage: drift/monitoring:latest
+postgresImage: postgres:15-alpine
+redisImage: redis:7-alpine
+
+env:
+  VAULT_ENABLED: false
+  VAULT_ADDR: http://vault:8200

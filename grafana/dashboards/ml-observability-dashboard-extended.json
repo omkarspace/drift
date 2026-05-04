@@ -1,0 +1,19 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "ML Observability - Extended",
+    "panels": [
+      {
+        "type": "text",
+        "title": "Extended Overview",
+        "gridPos": {"x": 0, "y": 0, "w": 24, "h": 4},
+        "options": {
+          "mode": "markdown",
+          "content": "This is an extended governance dashboard for observability with additional panels for data profiling and audit activity."
+        }
+      }
+    ],
+    "schemaVersion": 30,
+    "version": 1
+  }
+}

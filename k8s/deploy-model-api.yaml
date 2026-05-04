@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: drift-model-api
+  labels:
+    app: drift-model-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: drift-model-api
+  template:
+    metadata:
+      labels:
+        app: drift-model-api
+    spec:
+      containers:
+        - name: model-api
+          image: drift/model_api:latest
+          ports:
+            - containerPort: 8000
+          env:
+            - name: VAULT_ENABLED
+              value: "false"
+            - name: VAULT_ADDR
+              value: "http://vault:8200"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 60
+            periodSeconds: 15
+            timeoutSeconds: 2

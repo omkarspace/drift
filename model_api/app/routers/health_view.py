@@ -10,7 +10,10 @@ from typing import Dict, Any, List, Optional
 
 from app.config import POSTGRES_AVAILABLE, SAMPLE_ALERTS, _model_registry_store
 from app.security import verify_api_key_or_token
+from app.security_rbac import require_roles
+from app.audit import log_action
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)
 
@@ -67,7 +70,11 @@ METRIC_LABEL_MAP = {
 
 
 @router.get("/health", response_model=PlatformHealthResponse)
-async def get_platform_health(auth: dict = Depends(verify_api_key_or_token)):
+async def get_platform_health(
+    auth: dict = Depends(verify_api_key_or_token),
+    role: str = Depends(require_roles(['admin','ops','ml_engineer','data_scientist'])),
+):
+    log_action(action="health_view_health", user=None, user_id=None, user_role=role, resource="health", details={"endpoint":"/health"})
     """Get overall platform health status for non-technical users."""
     
     models_count = len(_model_registry_store)
@@ -95,7 +102,11 @@ async def get_platform_health(auth: dict = Depends(verify_api_key_or_token)):
 
 
 @router.get("/health/models", response_model=List[SimpleModelHealthResponse])
-async def get_all_models_health(auth: dict = Depends(verify_api_key_or_token)):
+async def get_all_models_health(
+    auth: dict = Depends(verify_api_key_or_token),
+    role: str = Depends(require_roles(['admin','ops','ml_engineer','data_scientist'])),
+):
+    log_action(action="health_view_models", user=None, user_id=None, user_role=role, resource="health_models", details={})
     """Get simplified health for all models."""
     
     models = []
@@ -185,7 +196,12 @@ async def get_model_health_simple(
 
 
 @router.get("/onboarding/status", response_model=OnboardingStatusResponse)
-async def get_onboarding_status(auth: dict = Depends(verify_api_key_or_token)):
+async def get_onboarding_status(
+    auth: dict = Depends(verify_api_key_or_token),
+    role: str = Depends(require_roles(['admin','ops','ml_engineer','data_scientist'])),
+):
+    log_action(action="health_view_onboarding_status", user=None, user_id=None, user_role=role, resource="onboarding_status", details={})
+    log_action(action="health_view_onboarding_status", user=None, user_role=role, details={})
     """Get onboarding progress status."""
     
     model_registered = len(_model_registry_store) > 0
@@ -217,7 +233,11 @@ async def get_onboarding_status(auth: dict = Depends(verify_api_key_or_token)):
 
 
 @router.get("/metrics/plain")
-async def get_plain_english_metrics(auth: dict = Depends(verify_api_key_or_token)):
+async def get_plain_english_metrics(
+    auth: dict = Depends(verify_api_key_or_token),
+    role: str = Depends(require_roles(['admin','ops','ml_engineer','data_scientist'])),
+):
+    log_action(action="health_view_plain_metrics", user=None, user_role=role, details={})
     """Get metrics with plain English labels."""
     
     return {

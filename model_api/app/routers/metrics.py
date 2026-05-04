@@ -7,7 +7,9 @@ import logging
 from datetime import datetime
 from typing import Optional, List, Dict, Any
 
-from fastapi import APIRouter, HTTPException
+# (import consolidated) 
+from app.security_rbac import require_roles
+from app.audit import log_action
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
@@ -102,8 +104,10 @@ _SAMPLE_SLICE_METRICS = [
 async def get_slice_metrics(
     model_version: Optional[str] = None,
     slice_name: Optional[str] = None,
+    role: str = Depends(require_roles(['admin','ops','ml_engineer','data_scientist'])),
     auth: dict = Depends(verify_api_key_or_token),
 ):
+    log_action(action="fetch_slice_metrics", user=None, user_role=role, details={"model_version": model_version, "slice_name": slice_name})
     if not POSTGRES_AVAILABLE:
         return _SAMPLE_SLICE_METRICS
 
@@ -153,14 +157,17 @@ async def get_slice_metrics(
 
 
 @router.get('/metrics')
-def metrics():
+async def metrics(role: str = Depends(require_roles(['admin','ops','ml_engineer','data_scientist']))) -> Response:
+    log_action(action="fetch_metrics", user=None, user_role=role, details={})
     return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
 @router.get('/metrics/custom', response_model=List[CustomMetricResponse])
 async def list_custom_metrics(
+    role: str = Depends(require_roles(['admin','ops','ml_engineer','data_scientist'])),
     auth: dict = Depends(verify_api_key_or_token),
 ):
+    log_action(action="list_custom_metrics", user=None, user_role=role, details={})
     try:
         latest_metrics = _get_latest_metrics_for_evaluation()
         results = []
@@ -185,6 +192,7 @@ async def list_custom_metrics(
 @router.post('/metrics/custom', response_model=CustomMetricResponse)
 async def create_custom_metric(
     req: CustomMetricCreateRequest,
+    role: str = Depends(require_roles(['admin','ops','ml_engineer'])),
     auth: dict = Depends(verify_api_key_or_token),
 ):
     if req.name in _custom_metrics_store:
@@ -203,6 +211,7 @@ async def create_custom_metric(
 @router.delete('/metrics/custom/{name}')
 async def delete_custom_metric(
     name: str,
+    role: str = Depends(require_roles(['admin','ops','ml_engineer'])),
     auth: dict = Depends(verify_api_key_or_token),
 ):
     if name not in _custom_metrics_store:
@@ -213,6 +222,7 @@ async def delete_custom_metric(
 
 @router.get('/metrics/custom/evaluate', response_model=List[CustomMetricEvaluationResponse])
 async def evaluate_custom_metrics(
+    role: str = Depends(require_roles(['admin','ops','ml_engineer','data_scientist'] each=True)),
     auth: dict = Depends(verify_api_key_or_token),
 ):
     latest_metrics = _get_latest_metrics_for_evaluation()

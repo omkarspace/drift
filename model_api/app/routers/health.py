@@ -7,6 +7,10 @@ from typing import Optional
 
 import numpy as np
 from fastapi import APIRouter, Depends, HTTPException
+import logging
+logger = logging.getLogger(__name__)
+from app.security_rbac import require_roles
+from app.audit import log_action
 from fastapi.security import APIKeyHeader
 
 from app.config import (
@@ -35,8 +39,10 @@ def root():
 
 @router.get('/health', response_model=HealthResponse, tags=["Health"])
 async def health_check(
-    api_key: Optional[str] = Depends(API_KEY_HEADER)
+    api_key: Optional[str] = Depends(API_KEY_HEADER),
+    role: str = Depends(require_roles(['admin', 'ops', 'ml_engineer', 'data_scientist']))
 ):
+    log_action(action="health_check", user=None, user_id=None, user_role=role, resource="health", details={"endpoint":"/health"})
     from app.config import model
 
     model_loaded = model is not None
@@ -74,8 +80,10 @@ async def health_check(
 
 @router.get('/health/ready', tags=["Health"])
 async def readiness(
-    api_key: Optional[str] = Depends(API_KEY_HEADER)
+    api_key: Optional[str] = Depends(API_KEY_HEADER),
+    role: str = Depends(require_roles(['admin', 'ops', 'ml_engineer', 'data_scientist']))
 ):
+    log_action(action="health_readiness", user=None, user_role=role, details={"endpoint":"/health/ready"})
     """
     Comprehensive readiness check. Only returns 200 when the service
     can actually serve predictions — model is warm, DB is responsive,
@@ -156,4 +164,3 @@ async def readiness(
         "checks": checks,
         "timestamp": datetime.now().isoformat(),
     }
-

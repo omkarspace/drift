@@ -46,7 +46,7 @@ evidently>=0.5.0
 huggingface_hub==0.19.0
 
 # Secrets Management (Optional - for production)
-# hvac==2.1.0  # Uncomment for Vault integration
+hvac>=0.14.0  # Vault integration (enabled when VAULT_ENABLED is true)
 
 # Observability (Optional - for distributed tracing)
 # opentelemetry-api==1.22.0
