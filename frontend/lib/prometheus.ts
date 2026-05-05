@@ -2,6 +2,8 @@
  * Prometheus metrics utilities with proper error handling and caching
  */
 
+'use client'
+
 import { useState, useEffect, useCallback, useRef } from 'react'
 
 const PROMETHEUS_URL = process.env.NEXT_PUBLIC_PROMETHEUS_URL || 

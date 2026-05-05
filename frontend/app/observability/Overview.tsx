@@ -46,7 +46,7 @@ export default function Overview({ role = 'admin' }: { role?: string }) {
           </span>
           <span style={{ fontSize: 12, color: '#6b7280' }}>avg over 1h</span>
         </div>
-        {!driftLoading && renderMinichart(driftData, '#6366f1')}
+        {!driftLoading && renderMiniChart(driftData, '#6366f1')}
       </div>
       <div className="card" style={{ padding: 16 }}>
         <div style={{ fontWeight: 600, marginBottom: 8 }}>Accuracy</div>
@@ -56,7 +56,7 @@ export default function Overview({ role = 'admin' }: { role?: string }) {
           </span>
           <span style={{ fontSize: 12, color: '#6b7280' }}>avg over 1h</span>
         </div>
-        {!accuracyLoading && renderMinichart(accuracyData, '#10b981')}
+        {!accuracyLoading && renderMiniChart(accuracyData, '#10b981')}
       </div>
     </div>
   )
