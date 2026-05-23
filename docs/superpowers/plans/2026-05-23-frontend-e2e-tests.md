@@ -313,7 +313,7 @@ git commit -m "test(frontend): add E2E test fixtures for auth and navigation"
 **File:**
 - Create: `frontend/tests/sections/auth.spec.ts`
 
-- [ ] **Step 1: Create auth.spec.ts**
+- [ ] **Step 1: Create auth.spec.ts** (13 tests — includes auth/callback per design doc)
 
 ```typescript
 import { test, expect } from '@playwright/test';
