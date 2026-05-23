@@ -196,6 +196,17 @@ class WorkspaceMember(Base):
     )
 
 
+class DataResidencyConfig(Base):
+    __tablename__ = "data_residency_configs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    workspace_id = Column(Integer, ForeignKey("workspaces.id"), nullable=False, unique=True)
+    preferred_region = Column(String(50), nullable=False, default="us-east-1")
+    compliance_standard = Column(String(50), nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
 class DriftHistory(Base):
     """Historical drift scores."""
     __tablename__ = "drift_history"
