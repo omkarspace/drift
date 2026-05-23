@@ -47,14 +47,14 @@ export function AnalyticsTab({ selectedModel }: { selectedModel: string }) {
   return (
     <div className="space-y-5 animate-fade-in-up">
       {/* Insight Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-indigo-500/15 bg-gradient-to-br from-indigo-500/8 via-violet-500/5 to-transparent backdrop-blur-sm p-6">
+      <div className="relative overflow-hidden rounded-2xl border border-indigo-500/15 bg-gradient-to-br from-primary/8 via-violet-500/5 to-transparent backdrop-blur-sm p-6">
         {/* Subtle glow */}
-        <div className="pointer-events-none absolute -top-20 -right-20 h-40 w-40 rounded-full bg-indigo-500/10 blur-[80px]" />
+        <div className="pointer-events-none absolute -top-20 -right-20 h-40 w-40 rounded-full bg-primary/10 blur-[80px]" />
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-500/30 to-transparent" />
         
         <div className="relative z-10">
           <div className="flex items-center gap-2 mb-3">
-            <div className="flex items-center gap-1.5 rounded-full bg-indigo-500/15 border border-indigo-500/20 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-indigo-400">
+            <div className="flex items-center gap-1.5 rounded-full bg-primary/15 border border-indigo-500/20 px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-foreground">
               <Sparkles className="h-2.5 w-2.5" />
               Strategic Insight
             </div>
@@ -71,8 +71,8 @@ export function AnalyticsTab({ selectedModel }: { selectedModel: string }) {
         <div className="lg:col-span-2 rounded-2xl border border-border/30 bg-card/40 backdrop-blur-sm overflow-hidden">
           <div className="p-5 pb-2">
             <div className="flex items-center gap-2.5 mb-4">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10">
-                <TrendingUp className="h-4 w-4 text-indigo-400" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                <TrendingUp className="h-4 w-4 text-foreground" />
               </div>
               <div>
                 <h3 className="font-bold text-sm tracking-tight">Metric Correlations</h3>
@@ -120,8 +120,8 @@ export function AnalyticsTab({ selectedModel }: { selectedModel: string }) {
         <div className="rounded-2xl border border-border/30 bg-card/40 backdrop-blur-sm">
           <div className="p-5">
             <div className="flex items-center gap-2.5 mb-4">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10">
-                <Zap className="h-4 w-4 text-amber-400" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary">
+                <Zap className="h-4 w-4 text-muted-foreground" />
               </div>
               <div>
                 <h3 className="font-bold text-sm tracking-tight">Origin Matrix</h3>
@@ -133,8 +133,8 @@ export function AnalyticsTab({ selectedModel }: { selectedModel: string }) {
               {data?.correlations.filter((c: any) => c.insight_type !== 'none').map((corr: any, i: number) => (
                 <div key={i} className="rounded-xl border border-border/20 bg-card/30 p-4 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[9px] font-bold uppercase tracking-wider text-indigo-400">Correlation Found</span>
-                    <span className="inline-flex items-center rounded-full bg-emerald-500/10 border border-emerald-500/15 px-2 py-0.5 text-[9px] font-bold text-emerald-500">
+                    <span className="text-[9px] font-bold uppercase tracking-wider text-foreground">Correlation Found</span>
+                    <span className="inline-flex items-center rounded-full bg-secondary border border-emerald-500/15 px-2 py-0.5 text-[9px] font-bold text-foreground">
                       {(corr.correlation_score * 100).toFixed(0)}% Match
                     </span>
                   </div>
@@ -162,7 +162,7 @@ export function AnalyticsTab({ selectedModel }: { selectedModel: string }) {
         <div className="rounded-2xl border border-border/30 bg-card/40 backdrop-blur-sm p-5">
           <div className="flex items-center gap-2.5 mb-3">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/10">
-              <Brain className="h-4 w-4 text-violet-400" />
+              <Brain className="h-4 w-4 text-primary" />
             </div>
             <h3 className="font-bold text-sm tracking-tight">Feature Attribution Mapping</h3>
           </div>
@@ -172,8 +172,8 @@ export function AnalyticsTab({ selectedModel }: { selectedModel: string }) {
         </div>
         <div className="rounded-2xl border border-border/30 bg-card/40 backdrop-blur-sm p-5">
           <div className="flex items-center gap-2.5 mb-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-500/10">
-              <AlertCircle className="h-4 w-4 text-rose-400" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-destructive/10">
+              <AlertCircle className="h-4 w-4 text-destructive" />
             </div>
             <h3 className="font-bold text-sm tracking-tight">Latency Impact</h3>
           </div>

@@ -65,7 +65,7 @@ export function GovernanceTab({ selectedModel }: GovernanceTabProps) {
             <div key={role.name} className="rounded-lg border border-border/20 p-4 hover:bg-muted/30 transition-colors">
               <div className="flex items-center justify-between mb-2">
                 <span className="font-medium capitalize">{role.name}</span>
-                <span className="flex items-center gap-1 text-xs text-emerald-500">
+                <span className="flex items-center gap-1 text-xs text-foreground">
                   <CheckCircle className="h-3 w-3" /> {role.status}
                 </span>
               </div>
@@ -135,11 +135,11 @@ export function GovernanceTab({ selectedModel }: GovernanceTabProps) {
               <div className="flex items-center justify-between mb-2">
                 <span className="font-medium">{region.region}</span>
                 {region.status === 'active' ? (
-                  <span className="flex items-center gap-1 text-xs text-emerald-500">
+                  <span className="flex items-center gap-1 text-xs text-foreground">
                     <CheckCircle className="h-3 w-3" /> Active
                   </span>
                 ) : (
-                  <span className="flex items-center gap-1 text-xs text-amber-500">
+                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
                     <Clock className="h-3 w-3" /> Pending
                   </span>
                 )}
@@ -171,7 +171,7 @@ export function GovernanceTab({ selectedModel }: GovernanceTabProps) {
                 <p className="text-xs text-muted-foreground">pk_live_••••••••••••</p>
               </div>
             </div>
-            <span className="text-xs text-emerald-500">Active</span>
+            <span className="text-xs text-foreground">Active</span>
           </div>
           <div className="flex items-center justify-between p-3 rounded-lg bg-muted/20">
             <div className="flex items-center gap-3">
@@ -181,7 +181,7 @@ export function GovernanceTab({ selectedModel }: GovernanceTabProps) {
                 <p className="text-xs text-muted-foreground">pk_test_••••••••••••</p>
               </div>
             </div>
-            <span className="text-xs text-emerald-500">Active</span>
+            <span className="text-xs text-foreground">Active</span>
           </div>
         </div>
       </div>

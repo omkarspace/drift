@@ -8,63 +8,63 @@ const features = [
     icon: Activity,
     title: "Drishti (Vision)",
     description: "Deep, cross-modal observability natively integrating tabular data drift with LLM linguistic quality.",
-    color: "from-[var(--gradient-start)] to-[var(--gradient-end)]",
-    bg: "bg-white/5 dark:bg-white/10",
-    iconColor: "text-[var(--gradient-mid)]",
+    color: "from-primary to-primary",
+    bg: "bg-muted/50 dark:bg-white/10",
+    iconColor: "text-[hsl(var(--primary))]",
     span: "lg:col-span-2",
   },
   {
     icon: Shield,
     title: "Viveka (Discernment)",
     description: "Real-time OOD and distortion checks that act as an active guardrail against hallucinations and PII leaks.",
-    color: "from-[var(--gradient-mid)] to-[var(--gradient-start)]",
-    bg: "bg-white/5 dark:bg-white/10",
-    iconColor: "text-[var(--gradient-start)]",
+    color: "from-primary to-[hsl(var(--primary))]",
+    bg: "bg-muted/50 dark:bg-white/10",
+    iconColor: "text-[hsl(var(--primary))]",
     span: "lg:col-span-1",
   },
   {
     icon: Zap,
     title: "Sub-10ms Overhead",
     description: "Async event capture architecture engineered to exert zero impact on inference latency.",
-    color: "from-[var(--gradient-end)] to-[var(--gradient-mid)]",
-    bg: "bg-white/5 dark:bg-white/10",
-    iconColor: "text-[var(--gradient-end)]",
+    color: "from-[hsl(var(--primary))] to-primary",
+    bg: "bg-muted/50 dark:bg-white/10",
+    iconColor: "text-[hsl(var(--primary))]",
     span: "lg:col-span-1",
   },
   {
     icon: Brain,
     title: "Pramana (Validation)",
     description: "Root cause analysis that isolates the exact token or feature that distorted your baseline.",
-    color: "from-[var(--gradient-mid)] to-[var(--gradient-end)]",
-    bg: "bg-white/5 dark:bg-white/10",
-    iconColor: "text-[var(--gradient-start)]",
+    color: "from-primary to-primary",
+    bg: "bg-muted/50 dark:bg-white/10",
+    iconColor: "text-[hsl(var(--primary))]",
     span: "lg:col-span-2",
   },
   {
     icon: Sparkles,
     title: "Kala (Lifecycle)",
     description: "Automatic retraining triggers. When the mirror detects a fracture, the pipeline heals it.",
-    color: "from-[var(--gradient-start)] to-[var(--gradient-mid)]",
-    bg: "bg-white/5 dark:bg-white/10",
-    iconColor: "text-[var(--gradient-mid)]",
+    color: "from-primary to-primary",
+    bg: "bg-muted/50 dark:bg-white/10",
+    iconColor: "text-[hsl(var(--primary))]",
     span: "lg:col-span-1",
   },
   {
     icon: Eye,
     title: "LLM Observability",
     description: "Full token-level telemetry encompassing Cost, Toxicity, and AI Refusal metrics.",
-    color: "from-[var(--gradient-end)] to-[var(--gradient-start)]",
-    bg: "bg-white/5 dark:bg-white/10",
-    iconColor: "text-[var(--gradient-end)]",
+    color: "from-[hsl(var(--primary))] to-[hsl(var(--primary))]",
+    bg: "bg-muted/50 dark:bg-white/10",
+    iconColor: "text-[hsl(var(--primary))]",
     span: "lg:col-span-1",
   },
   {
     icon: Layers,
     title: "Sutra SDK",
     description: "A single @reflect decorator seamlessly intertwines with any PyTorch, Sklearn, or LLM wrapper.",
-    color: "from-[var(--gradient-mid)] to-[var(--gradient-end)]",
-    bg: "bg-white/5 dark:bg-white/10",
-    iconColor: "text-[var(--gradient-mid)]",
+    color: "from-primary to-primary",
+    bg: "bg-muted/50 dark:bg-white/10",
+    iconColor: "text-[hsl(var(--primary))]",
     span: "lg:col-span-1",
   },
 ];
@@ -76,7 +76,7 @@ export function Features() {
       <div className="pointer-events-none absolute inset-0 -z-10">
         <motion.div 
           className="absolute top-1/2 left-1/2 h-[800px] w-[1000px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.02] blur-[160px] dark:opacity-[0.03]"
-          style={{ background: 'var(--gradient-mid)' }}
+          style={{ background: 'hsl(var(--primary))' }}
           animate={{ scale: [1, 1.1, 1], rotate: [0, 10, 0] }}
           transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
         />
@@ -94,13 +94,13 @@ export function Features() {
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gradient-start)]/80 mb-4"
+            className="text-xs font-semibold uppercase tracking-[0.2em] text-[hsl(var(--primary))]/80 mb-4"
           >
             Sastra The Architecture
           </motion.p>
           <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
             Everything your ML stack is{" "}
-            <span className="gradient-text italic opacity-90">lacking</span>
+            <span className="text-foreground italic opacity-90">lacking</span>
           </h2>
           <p className="mt-4 text-pretty text-muted-foreground sm:text-lg">
             A philosophical alignment of metrics. Darpan isolates noise, uncovers distortions, and preserves truth.

@@ -1,20 +1,17 @@
 """
-Darpan SDK - Python client for Darpan ML Monitoring Platform
+Darpan - ML Observability Platform
 
-Usage:
-    from darpan_sdk import DarpanMirror
-    client = DarpanMirror(api_url="http://localhost:8000", model_id="my-model")
-    client.log_reflection(features={"x": 1.0}, prediction=1)
+Zero-config SDK for monitoring model drift, quality metrics, and automated remediation.
 """
 
+__version__ = "1.0.0"
+__author__ = "Darpan AI"
+__license__ = "MIT"
+
 from darpan_sdk.client import DarpanMirror
-from darpan_sdk.decorators import monitor
-from darpan_sdk.utils import serialize_features
+from darpan_sdk.auto_patch import init as _init, Darpan as _Darpan
 
-__version__ = "0.1.0"
+init = _init
+Darpan = _Darpan
 
-__all__ = [
-    "DarpanMirror",
-    "monitor",
-    "serialize_features",
-]
+__all__ = ["DarpanMirror", "Darpan", "init", "__version__"]

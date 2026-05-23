@@ -66,15 +66,15 @@ export function OverviewTab({ metrics, metricsLoading, selectedModel }: Overview
           {/* AI Header */}
           <div className="p-4 border-b border-border/20 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500/15 to-purple-500/15">
-                <MessageSquare className="w-4 h-4 text-violet-400" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary/15 to-primary/15">
+                <MessageSquare className="w-4 h-4 text-primary" />
               </div>
               <div>
                 <h3 className="font-bold text-sm tracking-tight">Darpan Intelligence</h3>
                 <p className="text-[10px] text-muted-foreground/40">AI-powered model insights</p>
               </div>
             </div>
-            <div className="flex items-center gap-1 rounded-full bg-violet-500/10 border border-violet-500/15 px-2 py-0.5 text-[9px] font-bold text-violet-400">
+            <div className="flex items-center gap-1 rounded-full bg-violet-500/10 border border-violet-500/15 px-2 py-0.5 text-[9px] font-bold text-primary">
               <Zap className="h-2.5 w-2.5" />
               AI
             </div>

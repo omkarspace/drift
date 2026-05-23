@@ -112,7 +112,7 @@ export function PredictionDistribution({ className }: PredictionDistributionProp
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="rounded-xl border border-border/20 bg-card/20 p-3 hover:bg-card/40 transition-colors">
           <div className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-1">KL Divergence</div>
-          <div className={cn("text-lg font-black truncate", data.kl_divergence > 0.1 ? "text-rose-400" : data.kl_divergence > 0.05 ? "text-amber-400" : "text-emerald-400")}>
+          <div className={cn("text-lg font-black truncate", data.kl_divergence > 0.1 ? "text-destructive" : data.kl_divergence > 0.05 ? "text-muted-foreground" : "text-foreground")}>
             {data.kl_divergence.toFixed(4)}
           </div>
           <div className="text-[9px] text-muted-foreground mt-0.5">{data.kl_divergence > 0.1 ? "Significant Displacement" : data.kl_divergence > 0.05 ? "Moderate Shift" : "High Fidelity"}</div>
@@ -124,7 +124,7 @@ export function PredictionDistribution({ className }: PredictionDistributionProp
         </div>
         <div className="rounded-xl border border-border/20 bg-card/20 p-3 hover:bg-card/40 transition-colors">
           <div className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-1">Imbalance Ratio</div>
-          <div className={cn("text-lg font-black truncate", data.class_imbalance_ratio > 5 ? "text-rose-400" : data.class_imbalance_ratio > 3 ? "text-amber-400" : "text-emerald-400")}>
+          <div className={cn("text-lg font-black truncate", data.class_imbalance_ratio > 5 ? "text-destructive" : data.class_imbalance_ratio > 3 ? "text-muted-foreground" : "text-foreground")}>
             {data.class_imbalance_ratio.toFixed(1)}x
           </div>
           <div className="text-[9px] text-muted-foreground mt-0.5">Max/min class ratio</div>

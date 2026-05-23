@@ -21,7 +21,7 @@ export function OnboardingProgress({ currentStep }: OnboardingProgressProps) {
             <div
               className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
                 index < currentStep
-                  ? "bg-green-500 text-white"
+                  ? "bg-primary text-primary-foreground"
                   : index === currentStep
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted text-muted-foreground"
@@ -42,7 +42,7 @@ export function OnboardingProgress({ currentStep }: OnboardingProgressProps) {
           {index < steps.length - 1 && (
             <div
               className={`w-16 sm:w-24 h-0.5 mx-2 ${
-                index < currentStep ? "bg-green-500" : "bg-muted"
+                index < currentStep ? "bg-primary" : "bg-muted"
               }`}
             />
           )}

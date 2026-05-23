@@ -46,8 +46,8 @@ export function DataQualityTab({ timeRange, selectedModel }: DataQualityTabProps
       {/* Feature Reflection Grid */}
       <div className="space-y-3">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10">
-            <Activity className="w-4 h-4 text-indigo-400" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+            <Activity className="w-4 h-4 text-foreground" />
           </div>
           <div>
             <h3 className="font-bold text-sm tracking-tight">Mirror Differential Analysis</h3>
@@ -87,7 +87,7 @@ export function DataQualityTab({ timeRange, selectedModel }: DataQualityTabProps
           icon={PieChart}
           title="Prediction Distribution"
           subtitle="Class balance analysis"
-          color="bg-emerald-500/10 text-emerald-400"
+          color="bg-secondary text-foreground"
         >
           <Suspense fallback={<LoadingSkeleton />}>
             <PredictionDistribution />
@@ -98,7 +98,7 @@ export function DataQualityTab({ timeRange, selectedModel }: DataQualityTabProps
           icon={Layers}
           title="Feature Attribution (SHAP)"
           subtitle="Model explainability"
-          color="bg-amber-500/10 text-amber-400"
+          color="bg-secondary text-muted-foreground"
         >
           <Suspense fallback={<LoadingSkeleton />}>
             <FeatureAttributionChart />
@@ -108,8 +108,8 @@ export function DataQualityTab({ timeRange, selectedModel }: DataQualityTabProps
 
       <div className="space-y-3">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/10">
-            <BarChart className="w-4 h-4 text-cyan-400" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted">
+            <BarChart className="w-4 h-4 text-muted-foreground" />
           </div>
           <div>
             <h3 className="font-bold text-sm tracking-tight">Slice Fairness & Monitoring</h3>

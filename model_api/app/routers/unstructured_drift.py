@@ -5,7 +5,7 @@ from typing import Any, Dict
 
 from fastapi import APIRouter, Depends
 
-from model_api.app.security_rbac import require_roles
+from app.security_rbac import require_roles
 
 router = APIRouter(prefix="/unstructured-drift", tags=["UnstructuredDrift"])
 

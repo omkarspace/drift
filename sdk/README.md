@@ -29,13 +29,13 @@ mirror = DarpanMirror(
 # Capture a Reflection (Previously 'Log Prediction')
 mirror.log_reflection(
     features={"age": 34, "balance": 1200, "tenure": 12},
-    reflection=1  # 1 = churn, 0 = no churn
+    prediction=1  # 1 = churn, 0 = no churn
 )
 
 # Capture with Confidence Score
 mirror.log_reflection(
     features={"age": 34, "balance": 1200},
-    reflection=1,
+    prediction=1,
     confidence=0.87
 )
 ```
@@ -60,17 +60,10 @@ wrapped_model = mirror.wrap(model)
 y_reflection = wrapped_model.predict(X_test)
 ```
 
-## Supported Observability Frames
-
-- **Scikit-learn**: `SklearnMirrorWrapper`
-- **XGBoost**: `XGBoostMirrorWrapper`
-- **PyTorch**: `PyTorchMirrorWrapper`
-- **HuggingFace**: `HuggingFaceMirrorWrapper`
-
 ## Reflexive Decorators
 
 ```python
-from darpan_sdk import monitor
+from darpan_sdk.decorators import monitor
 
 @monitor(api_url="http://localhost:8000", model_id="reflexive-fraud-detector")
 def observe_transaction(features):
@@ -98,7 +91,7 @@ from darpan_sdk import DarpanMirror
 
 mirror = DarpanMirror(api_url="http://localhost:8000", model_id="gpt4-reflex-observer")
 
-mirror.log_transmission(
+mirror.log_reflexive_prompt(
     prompt="How do I observe my own state?",
     response="Through the Darpan Mirror...",
     provider="openai",

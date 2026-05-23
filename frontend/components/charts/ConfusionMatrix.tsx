@@ -50,7 +50,7 @@ export function ConfusionMatrix({ title = "Classification Performance", modelId 
 
   if (loading) {
     return (
-      <Card className="premium-card glass-strong h-full">
+      <Card className="bg-card border bg-card border h-full">
         <CardHeader className="pb-4">
           <div className="space-y-3">
             <div className="h-6 w-48 bg-muted/20 animate-pulse rounded-lg" />
@@ -72,16 +72,16 @@ export function ConfusionMatrix({ title = "Classification Performance", modelId 
   }
 
   return (
-    <Card className="premium-card glass-strong overflow-hidden h-full group/matrix">
+    <Card className="bg-card border bg-card border overflow-hidden h-full group/matrix">
       <CardHeader className="pb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-4 sm:space-y-0">
         <div className="space-y-2">
-          <CardTitle className="text-xl font-black tracking-tighter gradient-text uppercase">{title}</CardTitle>
+          <CardTitle className="text-xl font-black tracking-tighter text-foreground uppercase">{title}</CardTitle>
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-bold text-emerald-400 uppercase tracking-widest">
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-secondary border border-border text-[10px] font-bold text-foreground uppercase tracking-widest">
               <Target className="h-3 w-3" />
               Accuracy: 0.94
             </div>
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-cyan-500/10 border border-cyan-500/20 text-[10px] font-bold text-cyan-400 uppercase tracking-widest">
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-muted border border-border text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
               <Zap className="h-3 w-3" />
               Macro F1: 0.93
             </div>
@@ -132,7 +132,7 @@ export function ConfusionMatrix({ title = "Classification Performance", modelId 
                           <div 
                             className={cn(
                               "relative group rounded-[1.25rem] flex items-center justify-center transition-all duration-500 cursor-crosshair overflow-hidden",
-                              "border border-white/5",
+                              "border border-border",
                               hoveredCell === cellId ? "scale-105 z-10 shadow-[0_0_30px_rgba(16,185,129,0.15)] ring-2 ring-emerald-500/20" : "scale-100",
                               !isDiagonal && cell.count > 0 && hoveredCell === cellId ? "shadow-[0_0_30px_rgba(244,63,94,0.15)] ring-2 ring-rose-500/20" : ""
                             )}
@@ -145,7 +145,7 @@ export function ConfusionMatrix({ title = "Classification Performance", modelId 
                           >
                             <span className={cn(
                               "text-2xl font-black tracking-tighter transition-all duration-300",
-                              cell.percentage > 0.4 ? "text-white scale-110" : "text-foreground/40",
+                              cell.percentage > 0.4 ? "text-primary-foreground scale-110" : "text-foreground/40",
                               hoveredCell === cellId && "scale-125"
                             )}>
                               {cell.count}
@@ -163,15 +163,15 @@ export function ConfusionMatrix({ title = "Classification Performance", modelId 
                             {/* Decorative Corner Glow */}
                             <div className={cn(
                               "absolute -top-4 -right-4 w-12 h-12 rounded-full blur-2xl transition-all duration-500",
-                              isDiagonal ? "bg-emerald-400/20" : "bg-rose-400/20",
+                              isDiagonal ? "bg-primary/20" : "bg-rose-400/20",
                               hoveredCell === cellId ? "opacity-100 scale-150" : "opacity-0"
                             )} />
                           </div>
                         </TooltipTrigger>
-                        <TooltipContent className="premium-card glass-strong border-border/40 p-5 shadow-2xl animate-scale-in" sideOffset={12}>
+                        <TooltipContent className="bg-card border bg-card border border-border/40 p-5 shadow-2xl animate-scale-in" sideOffset={12}>
                           <div className="space-y-3 min-w-[200px]">
                             <div className="flex items-center gap-2 pb-2 border-b border-border/10">
-                              <div className={cn("w-2 h-2 rounded-full", isDiagonal ? "bg-emerald-500 shadow-[0_0_8px_#10b981]" : "bg-rose-500 shadow-[0_0_8px_#f43f5e]")} />
+                              <div className={cn("w-2 h-2 rounded-full", isDiagonal ? "bg-primary shadow-[0_0_8px_#10b981]" : "bg-destructive shadow-[0_0_8px_#f43f5e]")} />
                               <p className="text-[10px] text-muted-foreground uppercase font-black tracking-[0.2em]">Diagnostic Data</p>
                             </div>
                             
@@ -182,7 +182,7 @@ export function ConfusionMatrix({ title = "Classification Performance", modelId 
                               </div>
                               <div className="text-right">
                                 <p className="text-[10px] text-muted-foreground/50 uppercase font-black">Predicted</p>
-                                <p className={cn("text-sm font-bold", isDiagonal ? "text-emerald-400" : "text-rose-400")}>{predicted}</p>
+                                <p className={cn("text-sm font-bold", isDiagonal ? "text-foreground" : "text-destructive")}>{predicted}</p>
                               </div>
                             </div>
 
@@ -191,9 +191,9 @@ export function ConfusionMatrix({ title = "Classification Performance", modelId 
                                 <span className="text-xs font-bold text-muted-foreground">Sample Count</span>
                                 <span className="text-lg font-black tracking-tighter text-primary">{cell.count}</span>
                               </div>
-                              <div className="w-full bg-white/5 h-1.5 rounded-full mt-2 overflow-hidden">
+                              <div className="w-full bg-muted/50 h-1.5 rounded-full mt-2 overflow-hidden">
                                 <div 
-                                  className={cn("h-full rounded-full transition-all duration-1000", isDiagonal ? "bg-emerald-500" : "bg-rose-500")}
+                                  className={cn("h-full rounded-full transition-all duration-1000", isDiagonal ? "bg-primary" : "bg-destructive")}
                                   style={{ width: `${cell.percentage * 100}%` }}
                                 />
                               </div>

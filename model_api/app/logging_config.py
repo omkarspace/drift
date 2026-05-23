@@ -1,132 +1,118 @@
+"""
+Logging configuration for Darpan.
+"""
+
 import logging
+import logging.config
 import sys
-from typing import Optional
-from datetime import datetime
+from typing import Dict, Any
 
 
-LOG_FORMAT = "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s"
-JSON_FORMAT = '{"time": "%(asctime)s", "level": "%(levelname)s", "logger": "%(name)s", "message": "%(message)s"}'
+LOGGING_CONFIG: Dict[str, Any] = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "default": {
+            "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+            "datefmt": "%Y-%m-%d %H:%M:%S"
+        },
+        "detailed": {
+            "format": "%(asctime)s - %(name)s - %(levelname)s - [%(filename)s:%(lineno)d] - %(message)s",
+            "datefmt": "%Y-%m-%d %H:%M:%S"
+        },
+        "json": {
+            "()": "pythonjsonlogger.jsonlogger.JsonFormatter",
+            "format": "%(asctime)s %(name)s %(levelname)s %(message)s"
+        }
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "level": "INFO",
+            "formatter": "default",
+            "stream": sys.stdout
+        },
+        "error_console": {
+            "class": "logging.StreamHandler",
+            "level": "ERROR",
+            "formatter": "detailed",
+            "stream": sys.stderr
+        },
+        "file": {
+            "class": "logging.handlers.RotatingFileHandler",
+            "level": "DEBUG",
+            "formatter": "detailed",
+            "filename": "logs/darpan.log",
+            "maxBytes": 10485760,  # 10MB
+            "backupCount": 5
+        },
+        "error_file": {
+            "class": "logging.handlers.RotatingFileHandler",
+            "level": "ERROR",
+            "formatter": "detailed",
+            "filename": "logs/error.log",
+            "maxBytes": 10485760,
+            "backupCount": 5
+        }
+    },
+    "loggers": {
+        "darpan": {
+            "level": "DEBUG",
+            "handlers": ["console", "file", "error_file"],
+            "propagate": False
+        },
+        "uvicorn": {
+            "level": "INFO",
+            "handlers": ["console"],
+            "propagate": False
+        },
+        "sqlalchemy": {
+            "level": "WARNING",
+            "handlers": ["console"],
+            "propagate": False
+        }
+    },
+    "root": {
+        "level": "INFO",
+        "handlers": ["console"]
+    }
+}
 
 
-def setup_logging(
-    level: str = "INFO",
-    format: str = "text",
-    output: str = "stdout",
-) -> logging.Logger:
-    """Setup application logging."""
-    log_level = getattr(logging, level.upper(), logging.INFO)
-    
-    if format == "json":
-        formatter = logging.Formatter(JSON_FORMAT)
-    else:
-        formatter = logging.Formatter(LOG_FORMAT)
-    
-    if output == "stdout":
-        handler = logging.StreamHandler(sys.stdout)
-    else:
-        handler = logging.FileHandler(output)
-    
-    handler.setFormatter(formatter)
-    
-    root_logger = logging.getLogger()
-    root_logger.setLevel(log_level)
-    root_logger.handlers.clear()
-    root_logger.addHandler(handler)
-    
-    return root_logger
+def setup_logging(log_level: str = "INFO"):
+    """Setup logging configuration."""
+    LOGGING_CONFIG["loggers"]["darpan"]["level"] = log_level
+    logging.config.dictConfig(LOGGING_CONFIG)
 
 
-class StructuredLogger:
-    """Structured logger with context."""
-    
-    def __init__(self, name: str):
-        self.logger = logging.getLogger(name)
-        self.context: dict = {}
-    
-    def set_context(self, **kwargs) -> None:
-        self.context.update(kwargs)
-    
-    def clear_context(self) -> None:
-        self.context.clear()
-    
-    def _format_message(self, message: str, extra: dict = None) -> str:
-        ctx = {**self.context, **(extra or {})}
-        if ctx:
-            ctx_str = " ".join(f"{k}={v}" for k, v in ctx.items())
-            return f"{message} | {ctx_str}"
-        return message
-    
-    def debug(self, message: str, **kwargs) -> None:
-        self.logger.debug(self._format_message(message, kwargs))
-    
-    def info(self, message: str, **kwargs) -> None:
-        self.logger.info(self._format_message(message, kwargs))
-    
-    def warning(self, message: str, **kwargs) -> None:
-        self.logger.warning(self._format_message(message, kwargs))
-    
-    def error(self, message: str, **kwargs) -> None:
-        self.logger.error(self._format_message(message, kwargs))
-    
-    def critical(self, message: str, **kwargs) -> None:
-        self.logger.critical(self._format_message(message, kwargs))
-    
-    def exception(self, message: str, **kwargs) -> None:
-        self.logger.exception(self._format_message(message, kwargs))
+def get_logger(name: str) -> logging.Logger:
+    """Get a logger instance."""
+    return logging.getLogger(f"darpan.{name}")
 
 
 class RequestLogger:
-    """Logger for HTTP requests."""
+    """Middleware for logging requests."""
     
-    def __init__(self, logger: logging.Logger):
-        self.logger = logger
+    def __init__(self, logger_name: str = "darpan.requests"):
+        self.logger = logging.getLogger(logger_name)
     
     def log_request(
         self,
         method: str,
         path: str,
-        status: int,
+        status_code: int,
         duration_ms: float,
-        user: Optional[str] = None,
-    ) -> None:
-        level = logging.ERROR if status >= 500 else logging.INFO
-        self.logger.log(
-            level,
-            f"{method} {path} {status} {duration_ms:.2f}ms" +
-            (f" user={user}" if user else "")
+        request_id: str = None
+    ):
+        """Log an HTTP request."""
+        self.logger.info(
+            f"{method} {path} - {status_code} - {duration_ms:.2f}ms" +
+            (f" - {request_id}" if request_id else "")
         )
-
-
-def get_logger(name: str) -> StructuredLogger:
-    """Get a structured logger."""
-    return StructuredLogger(name)
-
-
-def log_function_call(func):
-    """Decorator to log function calls."""
-    def wrapper(*args, **kwargs):
-        logger = logging.getLogger(func.__module__)
-        logger.debug(f"Calling {func.__name__} with args={args}, kwargs={kwargs}")
-        try:
-            result = func(*args, **kwargs)
-            logger.debug(f"{func.__name__} completed")
-            return result
-        except Exception as e:
-            logger.error(f"{func.__name__} failed: {e}")
-            raise
-    return wrapper
-
-
-def log_async_function_call(func):
-    """Decorator to log async function calls."""
-    async def wrapper(*args, **kwargs):
-        logger = logging.getLogger(func.__module__)
-        logger.debug(f"Calling {func.__name__} with args={args}, kwargs={kwargs}")
-        try:
-            result = await func(*args, **kwargs)
-            logger.debug(f"{func.__name__} completed")
-            return result
-        except Exception as e:
-            logger.error(f"{func.__name__} failed: {e}")
-            raise
-    return wrapper
+    
+    def log_error(self, method: str, path: str, error: Exception):
+        """Log an error."""
+        self.logger.error(
+            f"{method} {path} - Error: {type(error).__name__}: {str(error)}",
+            exc_info=True
+        )

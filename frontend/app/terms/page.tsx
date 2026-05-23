@@ -20,8 +20,8 @@ export default function TermsOfService() {
           Back to home
         </Link>
 
-        <div className="glass-strong rounded-2xl border border-border/30 p-4 sm:p-8">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight gradient-text">Terms of Service</h1>
+        <div className="bg-card border rounded-2xl border border-border/30 p-4 sm:p-8">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Terms of Service</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Last updated: April 6, 2026
           </p>

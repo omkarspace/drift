@@ -43,7 +43,7 @@ export function InferenceTab({ modelInfo, selectedModel }: InferenceTabProps) {
         <div className="space-y-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/10">
-              <MousePointer2 className="w-4 h-4 text-violet-400" />
+              <MousePointer2 className="w-4 h-4 text-primary" />
             </div>
             <div>
               <h3 className="font-bold text-sm tracking-tight">Unit Testing</h3>
@@ -59,8 +59,8 @@ export function InferenceTab({ modelInfo, selectedModel }: InferenceTabProps) {
 
       <div className="space-y-3">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10">
-            <Clock className="w-4 h-4 text-emerald-400" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary">
+            <Clock className="w-4 h-4 text-foreground" />
           </div>
           <div>
             <h3 className="font-bold text-sm tracking-tight">API Performance Metrics</h3>
@@ -83,8 +83,8 @@ export function InferenceTab({ modelInfo, selectedModel }: InferenceTabProps) {
 
       <div className="space-y-3">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10">
-            <Terminal className="w-4 h-4 text-amber-400" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary">
+            <Terminal className="w-4 h-4 text-muted-foreground" />
           </div>
           <div>
             <h3 className="font-bold text-sm tracking-tight">Custom Monitoring Queries</h3>

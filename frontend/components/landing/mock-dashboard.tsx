@@ -30,7 +30,7 @@ export function MockDashboard() {
       className="mt-16 w-full max-w-5xl px-4 sm:px-0 mx-auto"
     >
       {/* Browser chrome */}
-      <div className="glass-strong relative overflow-hidden rounded-2xl border border-border/40 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.25)] dark:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.65)]">
+      <div className="bg-card border relative overflow-hidden rounded-2xl border border-border/40 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.25)] dark:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.65)]">
         {/* Top gradient line */}
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-500/70 to-transparent" />
 
@@ -38,8 +38,8 @@ export function MockDashboard() {
         <div className="flex items-center gap-3 border-b border-border/30 bg-muted/20 px-4 py-3 backdrop-blur-sm">
           <div className="flex gap-1.5">
             <div className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
-            <div className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
-            <div className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
+            <div className="h-2.5 w-2.5 rounded-full bg-muted-foreground/70" />
+            <div className="h-2.5 w-2.5 rounded-full bg-primary/70" />
           </div>
           <div className="flex-1 flex items-center justify-center">
             <div className="rounded-md bg-background/60 border border-border/30 px-4 py-1 text-[11px] text-muted-foreground/60 font-mono min-w-[200px] text-center">
@@ -60,7 +60,7 @@ export function MockDashboard() {
               <p className="text-[11px] text-muted-foreground/70">iris-classifier · v1.0 · Last updated 2m ago</p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="flex items-center gap-1 rounded-full bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 text-[10px] text-amber-500 font-medium">
+              <span className="flex items-center gap-1 rounded-full bg-secondary border border-border px-2 py-0.5 text-[10px] text-muted-foreground font-medium">
                 <AlertTriangle className="h-2.5 w-2.5" /> 2 Warnings
               </span>
             </div>
@@ -77,16 +77,16 @@ export function MockDashboard() {
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 0.6 + i * 0.08 }}
-                  className={`rounded-xl border p-3 ${isWarning ? "border-amber-500/30 bg-amber-500/5" : "border-border/40 bg-background/50"}`}
+                  className={`rounded-xl border p-3 ${isWarning ? "border-border bg-muted/50" : "border-border/40 bg-background/50"}`}
                 >
                   <div className="flex items-center justify-between mb-1.5">
                     <span className="text-[10px] text-muted-foreground/70 font-medium uppercase tracking-wide">{metric.label}</span>
-                    <Icon className={`h-3 w-3 ${isWarning ? "text-amber-500" : "text-emerald-500"}`} />
+                    <Icon className={`h-3 w-3 ${isWarning ? "text-muted-foreground" : "text-foreground"}`} />
                   </div>
                   <div className="flex items-end justify-between">
-                    <span className={`text-base font-black ${isWarning ? "text-amber-500" : "text-foreground"}`}>{metric.value}</span>
+                    <span className={`text-base font-black ${isWarning ? "text-muted-foreground" : "text-foreground"}`}>{metric.value}</span>
                     {metric.trend === "up" && <TrendingUp className="h-3 w-3 text-red-400" />}
-                    {metric.trend === "down" && <TrendingDown className="h-3 w-3 text-emerald-400" />}
+                    {metric.trend === "down" && <TrendingDown className="h-3 w-3 text-foreground" />}
                   </div>
                 </motion.div>
               );
@@ -109,7 +109,7 @@ export function MockDashboard() {
                     animate={{ scaleY: 1 }}
                     transition={{ delay: 0.75 + i * 0.04, ease: "easeOut" }}
                     style={{ height: `${h}%`, originY: 1 }}
-                    className={`flex-1 rounded-sm ${h < 70 ? "bg-amber-500/50" : "bg-emerald-500/50"}`}
+                    className={`flex-1 rounded-sm ${h < 70 ? "bg-muted-foreground/50" : "bg-primary/50"}`}
                   />
                 ))}
               </div>
@@ -122,7 +122,7 @@ export function MockDashboard() {
             {/* Alerts */}
             <div className="rounded-xl border border-border/40 bg-background/50 p-4">
               <div className="flex items-center gap-1.5 mb-3">
-                <Brain className="h-3 w-3 text-violet-400" />
+                <Brain className="h-3 w-3 text-primary" />
                 <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">Recent Alerts</span>
               </div>
               <div className="space-y-2">
@@ -136,7 +136,7 @@ export function MockDashboard() {
                   >
                     <div className={`mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full ${
                       alert.level === "critical" ? "bg-red-500" :
-                      alert.level === "warning" ? "bg-amber-500" : "bg-emerald-500"
+                      alert.level === "warning" ? "bg-muted-foreground" : "bg-primary"
                     }`} />
                     <div>
                       <p className="text-[10px] text-foreground/80 leading-tight">{alert.message}</p>

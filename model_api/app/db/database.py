@@ -97,7 +97,7 @@ class DatabaseManager:
         Context manager for database sessions.
         Automatically handles commit/rollback.
         """
-        session = cls.get_session_factory()
+        session = cls.get_session_factory()()
         try:
             yield session
             session.commit()

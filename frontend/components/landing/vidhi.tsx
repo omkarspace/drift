@@ -30,7 +30,7 @@ export function Vidhi() {
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--gradient-start)]/80 mb-4"
+            className="text-xs font-semibold uppercase tracking-[0.2em] text-[hsl(var(--primary))]/80 mb-4"
           >
             Vidhi The Method
           </motion.p>
@@ -61,8 +61,8 @@ export function Vidhi() {
                   className="flex flex-col items-center text-center group"
                 >
                   <div className="relative mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-border/80 bg-background shadow-sm transition-transform group-hover:scale-110">
-                    <div className="absolute inset-0 rounded-full bg-[var(--gradient-start)]/5" />
-                    <Icon className="h-6 w-6 text-[var(--gradient-start)]" />
+                    <div className="absolute inset-0 rounded-full bg-[hsl(var(--primary))]/5" />
+                    <Icon className="h-6 w-6 text-[hsl(var(--primary))]" />
                   </div>
                   
                   <h3 className="mb-3 text-lg font-semibold">{step.title}</h3>

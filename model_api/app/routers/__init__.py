@@ -1,2 +1,47 @@
-from fastapi import APIRouter
-from .workspaces import router as workspaces_router
+"""
+Routers package.
+"""
+
+from app.routers import (
+    models,
+    reflection,
+    alerts,
+    auth,
+    health,
+    api_keys,
+    webhooks,
+    notifications,
+    audit_log,
+    metrics,
+    workspaces,
+    export,
+    llm_monitoring,
+    what_if_sandbox,
+    model_health,
+    graphql,
+    websocket,
+    anomaly,
+    feature_importance,
+)
+
+__all__ = [
+    "models",
+    "reflection",
+    "alerts",
+    "auth",
+    "health",
+    "api_keys",
+    "webhooks",
+    "notifications",
+    "audit_log",
+    "metrics",
+    "workspaces",
+    "export",
+    "llm_monitoring",
+    "what_if_sandbox",
+    "model_health",
+    "graphql",
+    "websocket",
+    "anomaly",
+    "feature_importance",
+]

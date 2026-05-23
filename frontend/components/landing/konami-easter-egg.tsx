@@ -92,10 +92,10 @@ export function KonamiEasterEgg() {
 
   return (
     <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[9999] animate-fade-in-up">
-      <div className="glass-strong rounded-full px-6 py-3 flex items-center gap-3 shadow-2xl border border-indigo-500/30">
+      <div className="bg-card border rounded-full px-6 py-3 flex items-center gap-3 shadow-2xl border border-indigo-500/30">
         <span className="text-2xl animate-bounce">🪞</span>
         <div>
-          <p className="text-sm font-bold bg-gradient-to-r from-indigo-400 to-emerald-400 bg-clip-text text-transparent">
+          <p className="text-sm font-bold bg-gradient-to-r from-primary to-primary bg-clip-text text-transparent">
             Mirror Mode Activated!
           </p>
           <p className="text-[10px] text-muted-foreground">

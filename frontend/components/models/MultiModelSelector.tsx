@@ -54,7 +54,7 @@ export function MultiModelSelector({
 
   const getStatusColor = (status: ModelInfo["status"]) => {
     switch (status) {
-      case "healthy": return "bg-green-500"
+      case "healthy": return "bg-primary"
       case "degraded": return "bg-yellow-500"
       case "down": return "bg-red-500"
     }
@@ -155,7 +155,7 @@ export function ModelStats({ modelId }: { modelId: string }) {
     <div className="flex items-center gap-6 text-sm">
       <div>
         <span className="text-muted-foreground">Status:</span>{" "}
-        <span className="font-medium text-green-500">healthy</span>
+        <span className="font-medium text-foreground">healthy</span>
       </div>
       <div>
         <span className="text-muted-foreground">Accuracy:</span>{" "}

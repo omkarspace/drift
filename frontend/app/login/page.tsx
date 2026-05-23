@@ -52,12 +52,12 @@ export default function LoginPage() {
     <div className="min-h-screen flex flex-col relative overflow-hidden">
       {/* Mini header */}
       <header className="fixed top-0 left-0 right-0 z-50">
-        <div className="glass-strong mx-auto border-b border-border/30">
+        <div className="mx-auto border-b bg-card">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-3 sm:px-4 py-3">
             <div className="flex items-center gap-2">
               <Link href="/" className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-500 shadow-sm">
-                  <span className="text-xs font-bold text-white">D</span>
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary shadow-sm">
+                  <span className="text-xs font-bold text-primary-foreground">D</span>
                 </div>
                 <span className="text-sm font-semibold tracking-tight">Drift</span>
               </Link>
@@ -65,7 +65,7 @@ export default function LoginPage() {
             <div className="flex items-center gap-2 sm:gap-4">
               <ThemeToggle />
               <Link href="/onboarding">
-                <button className="rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 px-4 py-1.5 text-sm font-medium text-white shadow-sm shadow-emerald-500/20 hover:shadow-md hover:shadow-emerald-500/25 transition-all">
+                <button className="rounded-full bg-gradient-to-r from-primary to-primary px-4 py-1.5 text-sm font-medium text-primary-foreground shadow-sm shadow-sm hover:shadow-md hover:shadow-sm transition-all">
                   Get Started
                 </button>
               </Link>
@@ -74,38 +74,23 @@ export default function LoginPage() {
         </div>
       </header>
 
-      <div 
-        className="absolute inset-0 bg-background"
-        style={{
-          backgroundImage: `
-            radial-gradient(ellipse 80% 50% at 50% -20%, hsl(160 70% 55% / 0.08) 0%, transparent 50%),
-            radial-gradient(ellipse 60% 40% at 80% 100%, hsl(230 70% 65% / 0.06) 0%, transparent 50%)
-          `
-        }}
-      />
-      <div className="absolute inset-0 opacity-30" style={{
-        backgroundImage: `
-          linear-gradient(hsl(var(--border) / 0.3) 1px, transparent 1px),
-          linear-gradient(90deg, hsl(var(--border) / 0.3) 1px, transparent 1px)
-        `,
-        backgroundSize: '40px 40px'
-      }} />
+      <div className="absolute inset-0 bg-background" />
       
       <div className="relative flex-1 flex items-center justify-center p-4">
         <div className="w-full max-w-md animate-scale-in">
           <div className="text-center mb-10">
-            <div className="inline-flex items-center justify-center w-20 h-20 rounded-[2rem] bg-gradient-to-br from-emerald-500 to-cyan-500 shadow-2xl shadow-emerald-500/20 mb-6 group hover:scale-110 transition-transform duration-500">
-              <Brain className="w-10 h-10 text-white" />
+            <div className="inline-flex items-center justify-center w-20 h-20 rounded-[2rem] bg-gradient-to-br from-primary to-primary shadow-2xl shadow-sm mb-6 group hover:scale-110 transition-transform duration-500">
+              <Brain className="w-10 h-10 text-primary-foreground" />
             </div>
-            <h1 className="text-4xl font-black tracking-tighter gradient-text">Drift</h1>
+            <h1 className="text-4xl font-black tracking-tighter text-foreground">Drift</h1>
             <p className="text-muted-foreground mt-3 font-medium">
               Sign in to your dashboard
             </p>
           </div>
 
-          <div className="premium-card glass-strong p-8 sm:p-10">
+          <div className="rounded-xl border bg-card p-8 sm:p-10">
             {localError && (
-              <div className="flex items-center gap-3 p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 mb-8 animate-shake">
+              <div className="flex items-center gap-3 p-4 rounded-xl bg-destructive/10 border border-destructive/30 text-destructive mb-8 animate-shake">
                 <AlertCircle className="w-5 h-5 flex-shrink-0" />
                 <span className="text-sm font-semibold">{localError}</span>
               </div>

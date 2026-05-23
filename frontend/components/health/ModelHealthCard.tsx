@@ -32,11 +32,11 @@ export function ModelHealthCard({ model }: ModelHealthCardProps) {
 
   const getStatusColors = (color: string) => {
     switch (color) {
-      case "green": return "border-emerald-500/20 from-emerald-500/10 to-transparent text-emerald-400"
-      case "yellow": return "border-amber-500/20 from-amber-500/10 to-transparent text-amber-400"
-      case "orange": return "border-orange-500/20 from-orange-500/10 to-transparent text-orange-400"
-      case "red": return "border-rose-500/20 from-rose-500/10 to-transparent text-rose-400"
-      default: return "border-[var(--border)] from-[var(--gradient-start)]/5 to-transparent text-primary"
+      case "green": return "border-border from-muted/50 to-transparent text-foreground"
+      case "yellow": return "border-border from-muted/50 to-transparent text-muted-foreground"
+      case "orange": return "border-border from-primary/10 to-transparent text-muted-foreground"
+      case "red": return "border-destructive/20 from-destructive/10 to-transparent text-destructive"
+      default: return "border-[var(--border)] from-primary/5 to-transparent text-primary"
     }
   }
 
@@ -52,8 +52,8 @@ export function ModelHealthCard({ model }: ModelHealthCardProps) {
 
   const getTrendIcon = (trend: string) => {
     switch (trend) {
-      case "improving": return <TrendingUp className="h-4 w-4 text-emerald-400" />
-      case "degrading": return <TrendingDown className="h-4 w-4 text-rose-400" />
+      case "improving": return <TrendingUp className="h-4 w-4 text-foreground" />
+      case "degrading": return <TrendingDown className="h-4 w-4 text-destructive" />
       default: return <Minus className="h-4 w-4 text-muted-foreground/50" />
     }
   }
@@ -64,7 +64,7 @@ export function ModelHealthCard({ model }: ModelHealthCardProps) {
 
   return (
     <div className={cn(
-      "premium-card glass-strong p-6 bg-gradient-to-br border transition-all duration-500 hover:scale-[1.02] group",
+      "bg-card border bg-card border p-6 bg-gradient-to-br border transition-all duration-500 hover:scale-[1.02] group",
       getStatusColors(data.status_color)
     )}>
       <div className="flex items-start justify-between mb-6">
@@ -102,7 +102,7 @@ export function ModelHealthCard({ model }: ModelHealthCardProps) {
         </div>
       </div>
 
-      <div className="glass-mild rounded-xl p-4 mb-6 border border-border/10">
+      <div className="bg-card/50 rounded-xl p-4 mb-6 border border-border/10">
         <p className="text-xs text-muted-foreground/80 leading-relaxed font-medium">
           {data.status_message}
         </p>
@@ -125,7 +125,7 @@ export function ModelHealthCard({ model }: ModelHealthCardProps) {
         <button className="flex-1 py-2.5 px-4 text-xs font-bold rounded-xl bg-foreground/5 hover:bg-foreground/10 border border-foreground/5 text-foreground transition-all duration-500 hover:shadow-lg">
           REFLECT
         </button>
-        <button className="flex-1 py-2.5 px-4 text-xs font-bold rounded-xl bg-gradient-to-r from-[var(--gradient-start)] to-[var(--gradient-end)] text-white hover:opacity-90 transition-all duration-500 shadow-lg shadow-primary/20">
+        <button className="flex-1 py-2.5 px-4 text-xs font-bold rounded-xl bg-gradient-to-r from-primary to-primary text-primary-foreground hover:opacity-90 transition-all duration-500 shadow-lg shadow-primary/20">
           ALERTS
         </button>
       </div>

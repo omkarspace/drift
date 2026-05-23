@@ -100,11 +100,11 @@ export function FeatureAttributionChart({ className, reflectionThreshold = 0.3 }
         </div>
         <div className="rounded-xl border border-border/20 bg-card/20 p-3 hover:bg-card/40 transition-colors">
           <div className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-1">Max Impact</div>
-          <div className="text-sm font-black text-emerald-400">+{data[0]?.value.toFixed(2) || '--'}</div>
+          <div className="text-sm font-black text-foreground">+{data[0]?.value.toFixed(2) || '--'}</div>
         </div>
         <div className="rounded-xl border border-border/20 bg-card/20 p-3 hover:bg-card/40 transition-colors">
           <div className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-1">Volatile</div>
-          <div className="text-sm font-black text-rose-400">0</div>
+          <div className="text-sm font-black text-destructive">0</div>
         </div>
       </div>
     </div>

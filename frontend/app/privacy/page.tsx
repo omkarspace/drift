@@ -20,8 +20,8 @@ export default function PrivacyPolicy() {
           Back to home
         </Link>
 
-        <div className="glass-strong rounded-2xl border border-border/30 p-4 sm:p-8">
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight gradient-text">Privacy Policy</h1>
+        <div className="bg-card border rounded-2xl border border-border/30 p-4 sm:p-8">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Privacy Policy</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Last updated: April 6, 2026
           </p>

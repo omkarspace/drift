@@ -137,7 +137,7 @@ export function AlertDrillDown({ className, alertname }: AlertDrillDownProps) {
     switch (severity) {
       case "critical": return "text-red-500 bg-red-50 border-red-200"
       case "warning": return "text-yellow-600 bg-yellow-50 border-yellow-200"
-      default: return "text-blue-500 bg-blue-50 border-blue-200"
+      default: return "text-primary bg-blue-50 border-blue-200"
     }
   }
 
@@ -145,7 +145,7 @@ export function AlertDrillDown({ className, alertname }: AlertDrillDownProps) {
     switch (state) {
       case "firing": return <AlertCircle className="w-4 h-4 text-red-500" />
       case "pending": return <AlertTriangle className="w-4 h-4 text-yellow-500" />
-      default: return <CheckCircle2 className="w-4 h-4 text-green-500" />
+      default: return <CheckCircle2 className="w-4 h-4 text-foreground" />
     }
   }
 
@@ -321,7 +321,7 @@ export function AlertDrillDown({ className, alertname }: AlertDrillDownProps) {
                     href={selectedAlert.generatorURL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm text-blue-500 hover:underline flex items-center gap-1"
+                    className="text-sm text-primary hover:underline flex items-center gap-1"
                   >
                     Open in Prometheus
                     <ChevronRight className="w-3 h-3" />
@@ -392,7 +392,7 @@ export function AlertSummaryCard({ className }: { className?: string }) {
       </div>
       <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
         <div className="flex items-center gap-2">
-          <Clock className="w-5 h-5 text-blue-500" />
+          <Clock className="w-5 h-5 text-primary" />
           <span className="text-2xl font-bold text-blue-700">{firingCount}</span>
         </div>
         <p className="text-sm text-blue-600">Total Firing</p>

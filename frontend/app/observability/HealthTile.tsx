@@ -1,5 +1,5 @@
 import React from 'react'
-import { fetchJson } from '../../utils/api'
+import { fetchJson } from '@/utils/api'
 
 type Health = {
   status: string

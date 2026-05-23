@@ -36,8 +36,8 @@ const AVAILABLE_CONDITIONS = [
 ]
 
 const SEVERITY_LEVELS = [
-  { id: "info", label: "Info", color: "text-blue-500", bgColor: "bg-blue-50" },
-  { id: "warning", label: "Warning", color: "text-amber-500", bgColor: "bg-amber-50" },
+  { id: "info", label: "Info", color: "text-primary", bgColor: "bg-blue-50" },
+  { id: "warning", label: "Warning", color: "text-muted-foreground", bgColor: "bg-amber-50" },
   { id: "critical", label: "Critical", color: "text-red-500", bgColor: "bg-red-50" }
 ]
 

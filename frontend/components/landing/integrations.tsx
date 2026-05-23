@@ -3,18 +3,18 @@
 import { motion } from "framer-motion";
 
 const integrations = [
-  { name: "Prometheus", category: "Metrics", gradient: "from-[var(--gradient-start)]/80 to-[var(--gradient-mid)]/80" },
-  { name: "Grafana", category: "Dashboards", gradient: "from-[var(--gradient-start)]/80 to-[var(--gradient-end)]/80" },
-  { name: "Slack", category: "Alerts", gradient: "from-[var(--gradient-end)]/80 to-[var(--gradient-mid)]/80" },
-  { name: "PagerDuty", category: "Incidents", gradient: "from-[var(--gradient-start)]/80 to-[var(--gradient-end)]/80" },
-  { name: "OpenAI", category: "LLM", gradient: "from-[var(--gradient-mid)]/80 to-[var(--gradient-end)]/80" },
-  { name: "scikit-learn", category: "ML Framework", gradient: "from-[var(--gradient-mid)]/80 to-[var(--gradient-start)]/80" },
-  { name: "PyTorch", category: "ML Framework", gradient: "from-[var(--gradient-start)]/80 to-[var(--gradient-mid)]/80" },
-  { name: "SageMaker", category: "MLOps", gradient: "from-[var(--gradient-end)]/80 to-[var(--gradient-start)]/80" },
-  { name: "Kafka", category: "Streaming", gradient: "from-[var(--gradient-mid)]/80 to-[var(--gradient-end)]/80" },
-  { name: "PostgreSQL", category: "Database", gradient: "from-[var(--gradient-start)]/80 to-[var(--gradient-end)]/80" },
-  { name: "Vertex AI", category: "MLOps", gradient: "from-[var(--gradient-mid)]/80 to-[var(--gradient-start)]/80" },
-  { name: "GitHub Actions", category: "CI/CD", gradient: "from-[var(--gradient-end)]/80 to-[var(--gradient-mid)]/80" },
+  { name: "Prometheus", category: "Metrics", gradient: "from-primary/80 to-primary/80" },
+  { name: "Grafana", category: "Dashboards", gradient: "from-primary/80 to-primary/80" },
+  { name: "Slack", category: "Alerts", gradient: "from-[hsl(var(--primary))]/80 to-primary/80" },
+  { name: "PagerDuty", category: "Incidents", gradient: "from-primary/80 to-primary/80" },
+  { name: "OpenAI", category: "LLM", gradient: "from-primary/80 to-primary/80" },
+  { name: "scikit-learn", category: "ML Framework", gradient: "from-primary/80 to-[hsl(var(--primary))]/80" },
+  { name: "PyTorch", category: "ML Framework", gradient: "from-primary/80 to-primary/80" },
+  { name: "SageMaker", category: "MLOps", gradient: "from-[hsl(var(--primary))]/80 to-[hsl(var(--primary))]/80" },
+  { name: "Kafka", category: "Streaming", gradient: "from-primary/80 to-primary/80" },
+  { name: "PostgreSQL", category: "Database", gradient: "from-primary/80 to-primary/80" },
+  { name: "Vertex AI", category: "MLOps", gradient: "from-primary/80 to-[hsl(var(--primary))]/80" },
+  { name: "GitHub Actions", category: "CI/CD", gradient: "from-[hsl(var(--primary))]/80 to-primary/80" },
 ];
 
 export function Integrations() {
@@ -24,7 +24,7 @@ export function Integrations() {
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[800px] rounded-full opacity-[0.02] blur-[140px] dark:opacity-[0.03]"
-          style={{ background: "var(--gradient-mid)" }}
+          style={{ background: "hsl(var(--primary))" }}
         />
       </div>
 
@@ -42,7 +42,7 @@ export function Integrations() {
           </p>
           <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
             Plugs into your{" "}
-            <span className="gradient-text italic opacity-90">existing architecture</span>
+            <span className="text-foreground italic opacity-90">existing architecture</span>
           </h2>
           <p className="mt-4 text-muted-foreground text-balance sm:text-lg">
             Native integrations with the tools your team already uses.
@@ -66,7 +66,7 @@ export function Integrations() {
               
               {/* Icon circle with gradient */}
               <div className={`relative flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${integration.gradient} shadow-lg transition-transform duration-300 group-hover:scale-110`}>
-                <span className="text-sm font-black text-white">
+                <span className="text-sm font-black text-primary-foreground">
                   {integration.name.charAt(0)}
                 </span>
               </div>

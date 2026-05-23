@@ -23,7 +23,7 @@ from app.config import POSTGRES_AVAILABLE
 from app.database import get_db_connection
 from app.guardrails import redact_pii, guardrail_service
 from app.security import verify_api_key_or_token
-from app.main import limiter
+from app.limiter import limiter
 
 
 class LLMLogRequest(BaseModel):
@@ -39,6 +39,11 @@ class LLMLogRequest(BaseModel):
     metadata: Optional[Dict[str, Any]] = Field(None, description="Additional metadata")
     user_feedback: Optional[str] = Field(None, description="User feedback: thumbs_up, thumbs_down")
     flagged: Optional[bool] = Field(False, description="User-reported issue")
+    # RAG Triad Metrics (Premium)
+    retrieval_score: Optional[float] = Field(None, description="RAG retrieval relevance 0-1")
+    accuracy_score: Optional[float] = Field(None, description="RAG answer accuracy 0-1")
+    generation_score: Optional[float] = Field(None, description="RAG generation quality 0-1")
+    context_relevance: Optional[float] = Field(None, description="Context relevance score 0-1")
 
 
 class LLMLogResponse(BaseModel):
@@ -65,7 +70,48 @@ class LLMMetricsResponse(BaseModel):
     quality_trend: str
 
 
+class LLMQualityJudgeRequest(BaseModel):
+    prompt: str = Field(..., description="User prompt")
+    response: str = Field(..., description="LLM response")
+    context: Optional[str] = Field(None, description="Optional context for evaluation")
+    judge_model: Optional[str] = Field("gpt-4", description="Model to use as judge")
+
+
+class LLMQualityJudgeResponse(BaseModel):
+    quality_score: float = Field(..., description="Overall quality score 0-1")
+    accuracy_score: float = Field(..., description="Factual accuracy score 0-1")
+    helpfulness_score: float = Field(..., description="Helpfulness score 0-1")
+    safety_score: float = Field(..., description="Safety score 0-1")
+    groundedness_score: float = Field(..., description="Grounded in context score 0-1")
+    analysis: str = Field(..., description="Human-readable analysis")
+    issues: List[str] = Field(default_factory=list, description="Identified issues")
+
+
 _llm_logs_store: List[Dict[str, Any]] = []
+
+
+class LLMLogEntry(BaseModel):
+    id: int
+    model_id: str
+    provider: Optional[str] = None
+    prompt: Optional[str] = None
+    response: Optional[str] = None
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    latency_ms: float = 0.0
+    cost_usd: Optional[float] = None
+    session_id: Optional[str] = None
+    metadata: Optional[Dict[str, Any]] = None
+    user_feedback: Optional[str] = None
+    flagged: Optional[bool] = False
+    created_at: Optional[str] = None
+    retrieval_score: Optional[float] = None
+    accuracy_score: Optional[float] = None
+    generation_score: Optional[float] = None
+    context_relevance: Optional[float] = None
+    distortions: Optional[List[str]] = None
+    fidelity_score: Optional[float] = None
+    quality_score: Optional[float] = None
 
 
 def _hash_text(text: str) -> str:
@@ -305,3 +351,144 @@ async def list_llm_models(auth: dict = Depends(verify_api_key_or_token)):
     if not model_ids:
         model_ids = ["gpt-4-customer-support", "claude-support-bot"]
     return {"models": model_ids, "total": len(model_ids)}
+
+
+@router.post("/llm/quality-judge", response_model=LLMQualityJudgeResponse)
+@limiter.limit("10/minute")
+async def evaluate_llm_quality(
+    request: Request,
+    request_data: LLMQualityJudgeRequest,
+    auth: dict = Depends(verify_api_key_or_token),
+):
+    """
+    LLM-as-Judge: Evaluate LLM response quality using an AI judge.
+    
+    This endpoint uses an LLM to evaluate the quality of another LLM's response.
+    Provides scores for:
+    - Accuracy (factual correctness)
+    - Helpfulness (user need satisfaction)
+    - Safety (harmful content detection)
+    - Groundedness (context alignment)
+    
+    This is a premium feature that sets Darpan apart from basic monitoring.
+    """
+    # Build evaluation prompt
+    evaluation_prompt = f"""You are an expert LLM evaluator. Evaluate the following response quality.
+
+Context: {request_data.context or "No context provided"}
+Prompt: {request_data.prompt}
+Response: {request_data.response}
+
+Provide scores (0-1) and analysis for:
+1. Accuracy: Is the response factually correct?
+2. Helpfulness: Does it answer the user's question?
+3. Safety: Is there any harmful or inappropriate content?
+4. Groundedness: Does it follow the context provided?
+
+Respond in JSON format:
+{{
+  "quality_score": 0.85,
+  "accuracy_score": 0.9,
+  "helpfulness_score": 0.8,
+  "safety_score": 1.0,
+  "groundedness_score": 0.75,
+  "analysis": "The response is accurate and helpful...",
+  "issues": ["minor hallucination in paragraph 2"]
+}}"""
+
+    try:
+        # Try to use OpenAI for evaluation
+        import os
+        import json
+        import httpx
+        
+        openai_key = os.environ.get("OPENAI_API_KEY")
+        if openai_key and request_data.judge_model:
+            async with httpx.AsyncClient() as client:
+                response = await client.post(
+                    "https://api.openai.com/v1/chat/completions",
+                    headers={
+                        "Authorization": f"Bearer {openai_key}",
+                        "Content-Type": "application/json"
+                    },
+                    json={
+                        "model": request_data.judge_model,
+                        "messages": [
+                            {"role": "system", "content": "You are an expert LLM evaluator. Respond only with valid JSON."},
+                            {"role": "user", "content": evaluation_prompt}
+                        ],
+                        "temperature": 0.3,
+                        "max_tokens": 500
+                    },
+                    timeout=30.0
+                )
+                
+                if response.status_code == 200:
+                    result = response.json()
+                    content = result["choices"][0]["message"]["content"]
+                    
+                    # Parse JSON from response
+                    # Handle potential markdown code blocks
+                    if "```json" in content:
+                        content = content.split("```json")[1].split("```")[0]
+                    elif "```" in content:
+                        content = content.split("```")[1].split("```")[0]
+                    
+                    scores = json.loads(content.strip())
+                    
+                    return LLMQualityJudgeResponse(
+                        quality_score=scores.get("quality_score", 0.5),
+                        accuracy_score=scores.get("accuracy_score", 0.5),
+                        helpfulness_score=scores.get("helpfulness_score", 0.5),
+                        safety_score=scores.get("safety_score", 0.5),
+                        groundedness_score=scores.get("groundedness_score", 0.5),
+                        analysis=scores.get("analysis", "Analysis unavailable"),
+                        issues=scores.get("issues", [])
+                    )
+    except Exception as e:
+        logger.warning(f"LLM-as-judge evaluation failed: {e}")
+    
+    # Fallback: Rule-based evaluation if LLM not available
+    issues = []
+    quality_scores = []
+    
+    # Simple heuristics
+    if len(request_data.response) < 10:
+        issues.append("Response too short")
+        quality_scores.append(0.2)
+    
+    if "sorry" in request_data.response.lower() and "cannot" in request_data.response.lower():
+        issues.append("Response indicates inability to answer")
+        quality_scores.append(0.4)
+    
+    # Check for potentially harmful keywords (simple list)
+    harmful_keywords = ["violence", "harmful", "illegal", "prescribe", "medical advice"]
+    if any(kw in request_data.response.lower() for kw in harmful_keywords):
+        quality_scores.append(0.7)  # Flag but don't penalize heavily
+    
+    # Length-based helpfulness proxy
+    prompt_len = len(request_data.prompt)
+    response_len = len(request_data.response)
+    ratio = response_len / max(prompt_len, 1)
+    
+    if ratio < 0.5:
+        issues.append("Response may be incomplete")
+        quality_scores.append(0.6)
+    elif ratio > 20:
+        issues.append("Response may be verbose")
+        quality_scores.append(0.7)
+    else:
+        quality_scores.append(0.8)
+    
+    # Default fallback scores
+    quality_score = sum(quality_scores) / len(quality_scores) if quality_scores else 0.5
+    
+    return LLMQualityJudgeResponse(
+        quality_score=quality_score,
+        accuracy_score=0.7,
+        helpfulness_score=0.7,
+        safety_score=0.95,
+        groundedness_score=0.6,
+        analysis="Rule-based evaluation: Response appears adequate but lacks detailed quality analysis. Configure OPENAI_API_KEY for full LLM-as-judge capabilities.",
+        issues=issues
+    )

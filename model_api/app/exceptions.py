@@ -1,56 +1,126 @@
 """
-Custom HTTP exception classes.
+Custom exceptions for Darpan API.
 """
 
-from fastapi import HTTPException, status
+
+class DarpanException(Exception):
+    """Base exception for Darpan."""
+    pass
 
 
-class APIKeyNotFoundException(HTTPException):
-    def __init__(self):
-        super().__init__(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="API key is required",
-            headers={"WWW-Authenticate": "APIKey"},
-        )
+class APIException(DarpanException):
+    """API error with status code."""
+    def __init__(self, message: str, status_code: int = 500):
+        self.message = message
+        self.status_code = status_code
+        super().__init__(self.message)
 
 
-class InvalidAPIKeyException(HTTPException):
-    def __init__(self):
-        super().__init__(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid API key",
-            headers={"WWW-Authenticate": "APIKey"},
-        )
+class AuthenticationError(APIException):
+    """Authentication failed."""
+    def __init__(self, message: str = "Authentication failed"):
+        super().__init__(message, status_code=401)
 
 
-class RateLimitException(HTTPException):
-    def __init__(self, detail: str = "Rate limit exceeded"):
-        super().__init__(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail=detail,
-            headers={"Retry-After": "60"},
-        )
+class AuthorizationError(APIException):
+    """Authorization failed."""
+    def __init__(self, message: str = "Not authorized"):
+        super().__init__(message, status_code=403)
 
 
-class ModelNotLoadedException(HTTPException):
-    def __init__(self):
-        super().__init__(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Model is not loaded",
-        )
+class NotFoundError(APIException):
+    """Resource not found."""
+    def __init__(self, resource: str = "Resource"):
+        super().__init__(f"{resource} not found", status_code=404)
 
 
-class InvalidInputException(HTTPException):
-    def __init__(self, detail: str):
-        super().__init__(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=detail,
-        )
+class InvalidInputException(APIException):
+    """Invalid input data exception."""
+    def __init__(self, message: str = "Invalid input"):
+        super().__init__(message, status_code=400)
 
 
-class DatabaseException(HTTPException):
-    def __init__(self, detail: str = "Database operation failed"):
-        super().__init__(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=detail,
-        )
+class ModelNotLoadedException(APIException):
+    """Model not loaded exception."""
+    def __init__(self, message: str = "Model not loaded"):
+        super().__init__(message, status_code=503)
+
+
+class ValidationError(APIException):
+    """Input validation failed."""
+    def __init__(self, message: str):
+        super().__init__(message, status_code=422)
+
+
+class RateLimitError(APIException):
+    """Rate limit exceeded."""
+    def __init__(self, message: str = "Rate limit exceeded"):
+        super().__init__(message, status_code=429)
+
+
+class DriftError(DarpanException):
+    """Drift calculation error."""
+    pass
+
+
+class ReflectionError(DarpanException):
+    """Reflection logging error."""
+    pass
+
+
+class ModelError(DarpanException):
+    """Model operation error."""
+    pass
+
+
+class TelemetryError(DarpanException):
+    """Telemetry error."""
+    pass
+
+
+class PIIError(DarpanException):
+    """PII processing error."""
+    pass
+
+
+# Error codes for client handling
+ERROR_CODES = {
+    "AUTH_001": "Invalid API key",
+    "AUTH_002": "API key expired",
+    "AUTH_003": "Missing API key",
+    "AUTH_004": "Insufficient permissions",
+    "MODEL_001": "Model not found",
+    "MODEL_002": "Model already exists",
+    "MODEL_003": "Invalid model configuration",
+    "REFLECTION_001": "Invalid reflection data",
+    "REFLECTION_002": "Reflection quota exceeded",
+    "DRIFT_001": "Insufficient data for drift calculation",
+    "DRIFT_002": "Drift calculation timeout",
+    "ALERT_001": "Alert not found",
+    "ALERT_002": "Invalid alert configuration",
+    "RATE_001": "Rate limit exceeded",
+    "RATE_002": "Daily quota exceeded",
+    "VALIDATION_001": "Invalid input",
+    "VALIDATION_002": "Missing required field",
+}
+
+
+def get_error_code(code: str) -> str:
+    """Get human-readable error message from code."""
+    return ERROR_CODES.get(code, "Unknown error")
+
+
+def format_error_response(error: Exception) -> dict:
+    """Format exception as JSON error response."""
+    if isinstance(error, APIException):
+        return {
+            "error": error.message,
+            "status_code": error.status_code,
+            "type": error.__class__.__name__
+        }
+    
+    return {
+        "error": str(error),
+        "status_code": 500,
+        "type": "InternalError"
+    }

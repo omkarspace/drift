@@ -37,7 +37,7 @@ const plans = [
     ],
     cta: "Start free trial",
     highlighted: true,
-    gradient: "from-[var(--gradient-start)] via-[var(--gradient-mid)] to-[var(--gradient-end)]",
+    gradient: "from-primary via-[hsl(var(--primary))] to-primary",
   },
   {
     name: "Enterprise",
@@ -86,7 +86,7 @@ export function Pricing() {
           </p>
           <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
             Start free, scale with{" "}
-            <span className="gradient-text">confidence</span>
+            <span className="text-foreground">confidence</span>
           </h2>
           <p className="mt-4 text-pretty text-muted-foreground sm:text-lg">
             Open source at heart. Cloud when you need it.
@@ -103,17 +103,17 @@ export function Pricing() {
               transition={{ duration: 0.5, delay: index * 0.1 }}
               className={`group relative overflow-hidden rounded-2xl border p-6 transition-all duration-500 hover:-translate-y-1 sm:p-8 ${
                 plan.highlighted
-                  ? "border-[var(--gradient-start)]/30 bg-card/40 shadow-lg shadow-[var(--gradient-start)]/5"
+                  ? "border-[hsl(var(--primary))]/30 bg-card/40 shadow-lg shadow-[hsl(var(--primary))]/5"
                   : "border-border/30 bg-card/20 hover:border-border/50"
               }`}
             >
               {/* Animated gradient border for highlighted */}
               {plan.highlighted && (
                 <>
-                  <div className="absolute inset-0 -z-10 rounded-2xl bg-gradient-to-br from-[var(--gradient-start)]/10 via-[var(--gradient-mid)]/5 to-[var(--gradient-end)]/10" />
-                  <div className="absolute -top-px left-8 right-8 h-px bg-gradient-to-r from-transparent via-[var(--gradient-mid)]/50 to-transparent" />
+                  <div className="absolute inset-0 -z-10 rounded-2xl bg-gradient-to-br from-primary/10 via-[hsl(var(--primary))]/5 to-primary/10" />
+                  <div className="absolute -top-px left-8 right-8 h-px bg-gradient-to-r from-transparent via-[hsl(var(--primary))]/50 to-transparent" />
                   <div className="absolute top-4 right-4">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[var(--gradient-start)] to-[var(--gradient-mid)] px-2.5 py-0.5 text-[10px] font-semibold text-white dark:text-black">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-primary to-primary px-2.5 py-0.5 text-[10px] font-semibold text-primary-foreground dark:text-black">
                       <Sparkles className="h-2.5 w-2.5" />
                       Popular
                     </span>
@@ -139,7 +139,7 @@ export function Pricing() {
                   <li key={feature} className="flex items-start gap-3 text-sm">
                     <div className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
                       plan.highlighted 
-                        ? "bg-[var(--gradient-start)]/15 text-[var(--gradient-mid)]" 
+                        ? "bg-[hsl(var(--primary))]/15 text-[hsl(var(--primary))]" 
                         : "bg-muted text-foreground/40"
                     }`}>
                       <Check className="h-3 w-3" />
@@ -152,12 +152,12 @@ export function Pricing() {
               <Button
                 className={`group/btn mt-8 w-full rounded-full h-11 ${
                   plan.highlighted
-                    ? "relative overflow-hidden text-white dark:text-black shadow-lg shadow-[var(--gradient-start)]/20 hover:text-white"
+                    ? "relative overflow-hidden text-primary-foreground dark:text-black shadow-lg shadow-[hsl(var(--primary))]/20 hover:text-primary-foreground"
                     : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
                 }`}
               >
                 {plan.highlighted && (
-                  <div className="absolute inset-0 bg-gradient-to-r from-[var(--gradient-start)] via-[var(--gradient-mid)] to-[var(--gradient-end)] animate-gradient" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary via-[hsl(var(--primary))] to-primary animate-gradient" />
                 )}
                 <span className="relative flex items-center gap-1.5">
                   {plan.cta}

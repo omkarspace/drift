@@ -57,14 +57,14 @@ export function AppSidebar() {
   const pathname = usePathname()
 
   return (
-    <Sidebar variant="inset" collapsible="icon" className="border-r border-border/20 bg-background/50 backdrop-blur-xl">
+    <Sidebar variant="inset" collapsible="icon" className="border-r border-border/20 bg-background/50 backdrop-blur-sm">
       <SidebarHeader className="h-16 flex justify-center px-4 border-b border-border/10">
         <div className="flex items-center gap-2.5 overflow-hidden">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--gradient-start)] to-[var(--gradient-end)] shadow-lg shadow-primary/20 animate-gradient">
-            <span className="text-sm font-black text-white">D</span>
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary shadow-lg shadow-primary/20 animate-gradient">
+            <span className="text-sm font-black text-primary-foreground">D</span>
           </div>
           <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-            <span className="font-bold text-sm tracking-tight leading-none text-foreground gradient-text">Darpan</span>
+            <span className="font-bold text-sm tracking-tight leading-none text-foreground text-foreground">Darpan</span>
             <span className="text-[9px] font-semibold uppercase tracking-widest text-primary mt-0.5">Reflexive v2.1</span>
           </div>
         </div>
@@ -141,9 +141,9 @@ export function AppSidebar() {
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip="Logout" className="rounded-xl text-muted-foreground hover:bg-rose-500/10 hover:text-rose-500 h-10 group">
+            <SidebarMenuButton asChild tooltip="Logout" className="rounded-xl text-muted-foreground hover:bg-destructive/10 hover:text-destructive h-10 group">
               <a href="/" className="flex items-center gap-3">
-                <LogOut className="h-4 w-4 group-hover:text-rose-500 transition-colors" />
+                <LogOut className="h-4 w-4 group-hover:text-destructive transition-colors" />
                 <span className="font-medium text-sm">Logout</span>
               </a>
             </SidebarMenuButton>

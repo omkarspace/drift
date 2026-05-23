@@ -33,9 +33,9 @@ function TypingText() {
   }, [text, isDeleting, wordIndex]);
 
   return (
-    <span className="gradient-text inline-block min-w-[180px] sm:min-w-[280px]">
+    <span className="text-foreground inline-block min-w-[180px] sm:min-w-[280px]">
       {text}
-      <span className="animate-pulse text-[var(--gradient-mid)] opacity-60">|</span>
+      <span className="animate-pulse text-[hsl(var(--primary))] opacity-60">|</span>
     </span>
   );
 }
@@ -67,16 +67,16 @@ function FloatingParticle({ delay, x, y, size }: { delay: number; x: number; y: 
 }
 
 const terminalLines = [
-  { text: "pip install darpan", color: "text-emerald-400", prefix: "$ " },
+  { text: "pip install darpan", color: "text-foreground", prefix: "$ " },
   { text: "", color: "", prefix: "" },
-  { text: "from darpan import Mirror", color: "text-[var(--gradient-start)]", prefix: ">>> " },
-  { text: "mirror = Mirror(api_key=\"dk_***\")", color: "text-[var(--gradient-mid)]", prefix: ">>> " },
+  { text: "from darpan import Mirror", color: "text-[hsl(var(--primary))]", prefix: ">>> " },
+  { text: "mirror = Mirror(api_key=\"dk_***\")", color: "text-[hsl(var(--primary))]", prefix: ">>> " },
   { text: "", color: "", prefix: "" },
-  { text: "@mirror.reflect(\"sentiment-api\")", color: "text-amber-300", prefix: ">>> " },
-  { text: "def analyze(text):", color: "text-[var(--gradient-start)]", prefix: "... " },
-  { text: "    return model.predict(text)", color: "text-[var(--gradient-start)]", prefix: "... " },
+  { text: "@mirror.reflect(\"sentiment-api\")", color: "text-muted-foreground", prefix: ">>> " },
+  { text: "def analyze(text):", color: "text-[hsl(var(--primary))]", prefix: "... " },
+  { text: "    return model.predict(text)", color: "text-[hsl(var(--primary))]", prefix: "... " },
   { text: "", color: "", prefix: "" },
-  { text: "✓ Satya Observation active • 0 distortions", color: "text-[var(--gradient-start)]", prefix: "" },
+  { text: "✓ Satya Observation active • 0 distortions", color: "text-[hsl(var(--primary))]", prefix: "" },
 ];
 
 function AnimatedTerminal() {
@@ -106,14 +106,14 @@ function AnimatedTerminal() {
     >
       <div className="relative overflow-hidden rounded-2xl border border-border/40 bg-[oklch(0.06_0.01_280)] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.5)]">
         {/* Gradient top line */}
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--gradient-start)]/60 to-transparent" />
+        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[hsl(var(--primary))]/60 to-transparent" />
         
         {/* Terminal bar */}
-        <div className="flex items-center gap-2 border-b border-white/5 px-4 py-2.5">
+        <div className="flex items-center gap-2 border-b border-border px-4 py-2.5">
           <div className="flex gap-1.5">
             <div className="h-2.5 w-2.5 rounded-full bg-red-500/70 hover:bg-red-500 transition-colors cursor-pointer" />
-            <div className="h-2.5 w-2.5 rounded-full bg-amber-500/70 hover:bg-amber-500 transition-colors cursor-pointer" />
-            <div className="h-2.5 w-2.5 rounded-full bg-emerald-500/70 hover:bg-emerald-500 transition-colors cursor-pointer" />
+            <div className="h-2.5 w-2.5 rounded-full bg-muted-foreground/70 hover:bg-muted-foreground transition-colors cursor-pointer" />
+            <div className="h-2.5 w-2.5 rounded-full bg-primary/70 hover:bg-primary transition-colors cursor-pointer" />
           </div>
           <div className="flex-1 flex items-center justify-center gap-1.5">
             <Terminal className="h-3 w-3 text-muted-foreground/40" />
@@ -137,16 +137,16 @@ function AnimatedTerminal() {
             </motion.div>
           ))}
           {visibleLines < terminalLines.length && (
-            <span className="inline-block w-2 h-4 bg-emerald-400/80 animate-pulse" />
+            <span className="inline-block w-2 h-4 bg-primary/80 animate-pulse" />
           )}
         </div>
 
         {/* Reflection glow effect at bottom */}
-        <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-[var(--gradient-end)]/5 to-transparent pointer-events-none" />
+        <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-[hsl(var(--primary))]/5 to-transparent pointer-events-none" />
       </div>
 
       {/* Floating glow behind terminal */}
-      <div className="absolute -inset-4 -z-10 rounded-3xl bg-gradient-to-br from-[var(--gradient-start)]/10 via-[var(--gradient-mid)]/5 to-[var(--gradient-end)]/10 blur-2xl" />
+      <div className="absolute -inset-4 -z-10 rounded-3xl bg-gradient-to-br from-primary/10 via-[hsl(var(--primary))]/5 to-primary/10 blur-2xl" />
     </motion.div>
   );
 }
@@ -226,10 +226,10 @@ export function Hero() {
             className="mb-8 sm:mb-10"
           >
             <div className="group relative inline-flex cursor-default items-center gap-2.5 overflow-hidden rounded-full border border-border/50 bg-card/30 px-4 py-2 text-xs backdrop-blur-sm sm:text-sm">
-              <div className="absolute inset-0 bg-gradient-to-r from-[var(--gradient-start)]/10 to-[var(--gradient-end)]/10 opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity" />
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--gradient-start)] opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--gradient-start)]" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[hsl(var(--primary))] opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[hsl(var(--primary))]" />
               </span>
               <span className="text-muted-foreground font-semibold relative uppercase tracking-widest text-[10px]">
                 Darpan • The Mirror of Inference
@@ -273,7 +273,7 @@ export function Hero() {
               size="lg" 
               variant="darpan"
               asChild
-              className="h-12 w-full rounded-full px-7 text-sm font-semibold sm:h-13 sm:w-auto sm:px-8 shadow-premium"
+              className="h-12 w-full rounded-full px-7 text-sm font-semibold sm:h-13 sm:w-auto sm:px-8 shadow-sm"
             >
               <a href="/dashboard">
                 <span className="relative flex items-center gap-2">
@@ -287,7 +287,7 @@ export function Hero() {
               size="lg"
               variant="outline"
               asChild
-              className="group h-12 w-full rounded-full border-border/50 px-7 text-sm font-medium backdrop-blur-sm sm:h-13 sm:w-auto hover:bg-white/5"
+              className="group h-12 w-full rounded-full border-border/50 px-7 text-sm font-medium backdrop-blur-sm sm:h-13 sm:w-auto hover:bg-muted/50"
             >
               <a href="#sdk">
                 <Terminal className="mr-2 h-4 w-4 opacity-60" />
@@ -305,9 +305,9 @@ export function Hero() {
             className="mt-10 flex flex-wrap items-center justify-center gap-3 sm:mt-14 sm:gap-4"
           >
             {[
-              { label: "Drishti Observability", color: "from-[var(--gradient-start)] to-[var(--gradient-end)]" },
-              { label: "Viveka Guardrails", color: "from-[var(--gradient-mid)] to-[var(--gradient-start)]" },
-              { label: "Pramana Validation", color: "from-[var(--gradient-end)] to-[var(--gradient-mid)]" },
+              { label: "Drishti Observability", color: "from-primary to-primary" },
+              { label: "Viveka Guardrails", color: "from-primary to-[hsl(var(--primary))]" },
+              { label: "Pramana Validation", color: "from-[hsl(var(--primary))] to-primary" },
             ].map((item) => (
               <div
                 key={item.label}

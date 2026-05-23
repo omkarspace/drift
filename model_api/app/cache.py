@@ -1,98 +1,156 @@
 """
-Redis cache helpers.
-
-Note: This module provides a lightweight RedisCache wrapper that can be
-constructed with a pre-created Redis client instance. Tests in this repo
-expect a RedisCache that can be instantiated with a mock client and used
-via .set(..) and .get(..) to exercise key-namespacing per-tenant.
+Caching layer for API responses.
 """
 
+import time
+import hashlib
 import json
 import logging
-import os
-from typing import Optional, Dict
-
-from app.database import current_tenant_id, REDIS_AVAILABLE
+from typing import Optional, Any, Callable
+from dataclasses import dataclass
+from functools import wraps
 
 logger = logging.getLogger(__name__)
 
-try:
-    import redis
-except ImportError:
-    redis = None
 
-# Fallback Redis URL default for legacy helper (not used by tests directly)
-REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379")
+@dataclass
+class CacheEntry:
+    """Cache entry with expiration."""
+    value: Any
+    expires_at: float
+
+
+class Cache:
+    """Simple in-memory cache with TTL."""
+    
+    def __init__(self, default_ttl: int = 300):
+        self._cache: dict[str, CacheEntry] = {}
+        self.default_ttl = default_ttl
+        self._hits = 0
+        self._misses = 0
+    
+    def get(self, key: str) -> Optional[Any]:
+        """Get value from cache."""
+        entry = self._cache.get(key)
+        
+        if entry is None:
+            self._misses += 1
+            return None
+        
+        if time.time() > entry.expires_at:
+            del self._cache[key]
+            self._misses += 1
+            return None
+        
+        self._hits += 1
+        return entry.value
+    
+    def set(self, key: str, value: Any, ttl: Optional[int] = None):
+        """Set value in cache."""
+        ttl = ttl or self.default_ttl
+        self._cache[key] = CacheEntry(
+            value=value,
+            expires_at=time.time() + ttl
+        )
+    
+    def delete(self, key: str):
+        """Delete from cache."""
+        self._cache.pop(key, None)
+    
+    def clear(self):
+        """Clear all cache."""
+        self._cache.clear()
+    
+    def stats(self) -> dict:
+        """Get cache statistics."""
+        total = self._hits + self._misses
+        hit_rate = self._hits / total if total > 0 else 0
+        
+        return {
+            "hits": self._hits,
+            "misses": self._misses,
+            "hit_rate": hit_rate,
+            "size": len(self._cache)
+        }
+
+
+def cache_key(*args, **kwargs) -> str:
+    """Generate cache key from args."""
+    data = json.dumps({"args": args, "kwargs": kwargs}, sort_keys=True)
+    return hashlib.md5(data.encode()).hexdigest()
+
+
+def cached(ttl: int = 300, key_prefix: str = ""):
+    """Decorator to cache function results."""
+    def decorator(func: Callable):
+        _cache = Cache(default_ttl=ttl)
+        
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            # Skip caching in development
+            if __import__("os").getenv("DEBUG") == "1":
+                return func(*args, **kwargs)
+            
+            key = f"{key_prefix}:{func.__name__}:{cache_key(*args, **kwargs)}"
+            
+            cached_value = _cache.get(key)
+            if cached_value is not None:
+                logger.debug(f"Cache hit: {key}")
+                return cached_value
+            
+            result = func(*args, **kwargs)
+            _cache.set(key, result, ttl)
+            logger.debug(f"Cache miss: {key}")
+            
+            return result
+        
+        wrapper.cache = _cache
+        return wrapper
+    
+    return decorator
+
+
+# Global cache instances
+model_cache = Cache(default_ttl=60)
+drift_cache = Cache(default_ttl=30)
+health_cache = Cache(default_ttl=15)
+
+
+prediction_cache = Cache(default_ttl=60)
+
+
+def set_cached_prediction(model_id: str, features_hash: str, prediction: Any):
+    key = f"pred:{model_id}:{features_hash}"
+    prediction_cache.set(key, prediction)
+
+
+def get_cached_prediction(model_id: str, features_hash: str) -> Optional[Any]:
+    key = f"pred:{model_id}:{features_hash}"
+    return prediction_cache.get(key)
+
+
+redis_client = None
 
 
 def get_redis_client():
-    """Get Redis client if available"""
-    if not REDIS_AVAILABLE:
-        return None
-    try:
-        return redis.Redis.from_url(REDIS_URL, decode_responses=True)
-    except Exception as e:
-        logger.warning("redis_connection_failed: %s", e)
-        return None
-
-
-def get_scoped_key(key: str) -> str:
-    """Namespace a key by tenant_id if available"""
-    tenant_id = current_tenant_id.get()
-    if tenant_id:
-        return f"tenant:{tenant_id}:{key}"
-    return key
-
-
-
-# ---------------------------------------------------------------------------
-# Minimal, tenant-aware RedisCache interface (test-friendly)
-# This is a lightweight wrapper used by unit tests that provide a mocked
-# Redis client. It prefixes all keys with the current tenant context as
-# "tenant:<id>:<key>" and falls back to the global tenant when none is set.
-class RedisCache:
-    """Simple Redis cache facade with per-tenant key prefixing.
-
-    This class is intentionally small and dependency-free for tests. It
-    delegates all actual Redis calls to the provided client instance.
-    """
-
-    def __init__(self, client):
-        # The test harness passes a mocked Redis client here
-        self._client = client
-
-    def _scoped_key(self, key: str) -> str:
-        """Compute a tenant-scoped key using the same pattern as the rest
-        of the codebase: tenant:<id>:<key> or tenant:global:<key> when no
-        tenant is configured.
-        """
-        tenant_id = current_tenant_id.get()
-        if tenant_id:
-            return f"tenant:{tenant_id}:{key}"
-        return f"tenant:global:{key}"
-
-    def set(self, key: str, value, ttl: Optional[int] = None) -> bool:
-        """Set a value in Redis with optional TTL, using namespaced key."""
-        scoped = self._scoped_key(key)
+    global redis_client
+    if redis_client is None:
         try:
-            if ttl is not None:
-                # Use SETEX when TTL is provided
-                self._client.setex(scoped, ttl, json.dumps(value))
-            else:
-                self._client.set(scoped, json.dumps(value))
-            return True
-        except Exception as e:
-            logger.warning("redis_cache_set_failed: %s", e)
-            return False
+            import redis as redis_mod
+            redis_client = redis_mod.from_url("redis://localhost:6379/0", decode_responses=True)
+        except Exception:
+            redis_client = None
+    return redis_client
+    key = f"pred:{model_id}:{features_hash}"
+    return prediction_cache.get(key)
 
-    def get(self, key: str):
-        """Get a value from Redis by namespaced key."""
-        scoped = self._scoped_key(key)
-        try:
-            value = self._client.get(scoped)
-            if value is None:
-                return None
-            return json.loads(value)
-        except Exception as e:
-            logger.warning("redis_cache_get_failed: %s", e)
-            return None
+
+def invalidate_model_cache(model_id: str):
+    """Invalidate model-related cache."""
+    # In production, use Redis patterns
+    pass
+
+
+def invalidate_drift_cache(model_id: str):
+    """Invalidate drift cache."""
+    pass

@@ -27,7 +27,7 @@ export function NotificationsSettings() {
           <h2 className="text-xl font-bold tracking-tight">Notification Preferences</h2>
           <p className="text-sm text-muted-foreground">Choose how and when you want to be alerted.</p>
         </div>
-        <Button onClick={handleSave} className="rounded-xl shadow-sm gap-2 bg-emerald-600 hover:bg-emerald-700">
+        <Button onClick={handleSave} className="rounded-xl shadow-sm gap-2 bg-primary hover:bg-primary/90">
           <Save className="w-4 h-4" />
           Save Changes
         </Button>
@@ -35,9 +35,9 @@ export function NotificationsSettings() {
 
       <div className="grid gap-6">
         {/* Email Section */}
-        <div className="glass-strong rounded-2xl border border-border/40 p-6">
+        <div className="bg-card border rounded-2xl border border-border/40 p-6">
           <div className="flex items-center gap-3 mb-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-500">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
               <Mail className="w-5 h-5" />
             </div>
             <div>
@@ -65,9 +65,9 @@ export function NotificationsSettings() {
         </div>
 
         {/* Slack Section */}
-        <div className="glass-strong rounded-2xl border border-border/40 p-6">
+        <div className="bg-card border rounded-2xl border border-border/40 p-6">
           <div className="flex items-center gap-3 mb-6">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/10 text-orange-500">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/10 text-muted-foreground">
               <MessageSquare className="w-5 h-5" />
             </div>
             <div>
@@ -95,7 +95,7 @@ export function NotificationsSettings() {
         </div>
 
         {/* System Alerts */}
-        <div className="glass-strong rounded-2xl border border-border/40 p-6">
+        <div className="bg-card border rounded-2xl border border-border/40 p-6">
           <div className="flex items-center gap-3 mb-6">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted/50 text-muted-foreground">
               <ShieldAlert className="w-5 h-5" />

@@ -68,7 +68,7 @@ export function Footer() {
           {/* Brand */}
           <div className="lg:col-span-2">
             <div className="flex items-center gap-2.5 mb-4">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--gradient-start)] via-[var(--gradient-mid)] to-[var(--gradient-end)] shadow-sm">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-primary via-[hsl(var(--primary))] to-primary shadow-sm">
                 <span className="text-xs font-black text-black" style={{ fontFamily: 'var(--font-devanagari)' }}>द</span>
               </div>
               <span className="text-sm font-bold tracking-tight">Darpan</span>
@@ -129,7 +129,7 @@ export function Footer() {
             onClick={handleLogoClick}
             className={`text-sm transition-all duration-300 cursor-default select-none ${
               easterEggFound
-                ? "bg-gradient-to-r from-[var(--gradient-start)] via-[var(--gradient-mid)] to-[var(--gradient-end)] bg-clip-text text-transparent font-bold animate-pulse"
+                ? "bg-gradient-to-r from-primary via-[hsl(var(--primary))] to-primary bg-clip-text text-transparent font-bold animate-pulse"
                 : "text-muted-foreground/30 hover:text-muted-foreground/50"
             }`}
             style={{ fontFamily: 'var(--font-devanagari)' }}

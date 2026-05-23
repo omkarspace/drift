@@ -43,9 +43,9 @@ export function ModelHealthRing({
   }, [score])
 
   const getColor = (value: number) => {
-    if (value >= 80) return "text-green-500"
+    if (value >= 80) return "text-foreground"
     if (value >= 60) return "text-yellow-500"
-    if (value >= 40) return "text-orange-500"
+    if (value >= 40) return "text-muted-foreground"
     return "text-red-500"
   }
 

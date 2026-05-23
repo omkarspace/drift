@@ -32,7 +32,7 @@ export function DashboardTOC() {
             }}
             className={cn(
               "flex items-center gap-2 px-5 py-2.5 text-[10px] font-black uppercase tracking-[0.2em] rounded-xl whitespace-nowrap transition-all duration-300 shrink-0",
-              "glass-mild border border-border/10 text-muted-foreground hover:text-primary hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 active:scale-95"
+              "bg-card/50 border border-border/10 text-muted-foreground hover:text-primary hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 active:scale-95"
             )}
           >
             {label}

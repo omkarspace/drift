@@ -102,10 +102,10 @@ export function PredictionTester({ modelFeatures, modelClasses }: PredictionTest
       )}
 
       {result && (
-        <div className="mt-4 p-4 rounded-lg bg-green-500/10 border border-green-500/20">
+        <div className="mt-4 p-4 rounded-lg bg-secondary border border-primary/20">
           <div className="flex items-center gap-2 mb-3">
-            <CheckCircle className="h-4 w-4 text-green-500" />
-            <span className="font-medium text-green-500">Prediction Result</span>
+            <CheckCircle className="h-4 w-4 text-foreground" />
+            <span className="font-medium text-foreground">Prediction Result</span>
           </div>
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>

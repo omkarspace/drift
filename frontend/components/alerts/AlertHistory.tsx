@@ -53,15 +53,15 @@ const severityConfig = {
   },
   info: {
     icon: Info,
-    color: "text-blue-500",
-    bgColor: "bg-blue-500/10",
+    color: "text-primary",
+    bgColor: "bg-primary/10",
     borderColor: "border-blue-500/30"
   },
   success: {
     icon: CheckCircle,
-    color: "text-green-500",
-    bgColor: "bg-green-500/10",
-    borderColor: "border-green-500/30"
+    color: "text-foreground",
+    bgColor: "bg-secondary",
+    borderColor: "border-primary/30"
   }
 }
 

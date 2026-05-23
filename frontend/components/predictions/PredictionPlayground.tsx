@@ -103,13 +103,13 @@ export function PredictionPlayground({
   }
 
   const getReflectionColor = (score: number) => {
-    if (score < 0.1) return "text-green-500"
+    if (score < 0.1) return "text-foreground"
     if (score < 0.2) return "text-yellow-500"
     return "text-red-500"
   }
 
   const getReflectionBg = (score: number) => {
-    if (score < 0.1) return "bg-green-500/10 border-green-500/30"
+    if (score < 0.1) return "bg-secondary border-primary/30"
     if (score < 0.2) return "bg-yellow-500/10 border-yellow-500/30"
     return "bg-red-500/10 border-red-500/30"
   }
@@ -199,7 +199,7 @@ export function PredictionPlayground({
             <div className="p-4 bg-muted/50 rounded-lg border border-border/20">
               <label className="text-sm text-muted-foreground">Fidelity</label>
               <p className={`text-2xl font-bold ${
-                reflection.confidence > 0.8 ? "text-green-500" : 
+                reflection.confidence > 0.8 ? "text-foreground" : 
                 reflection.confidence > 0.6 ? "text-yellow-500" : "text-red-500"
               }`}>
                 {(reflection.confidence * 100).toFixed(1)}%
@@ -272,7 +272,7 @@ export function PredictionPlayground({
             </div>
           )}
 
-          <div className="p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+          <div className="p-4 bg-primary/10 border border-blue-500/30 rounded-lg">
             <div className="flex items-center gap-2 text-blue-600 font-medium mb-1">
               <CheckCircle2 className="w-4 h-4" />
               Observer Suggestion

@@ -30,7 +30,7 @@ export function CookieConsent() {
 
   return (
     <div className="fixed bottom-4 left-4 right-4 z-50 sm:bottom-6 sm:left-auto sm:right-6 sm:max-w-sm animate-in slide-in-from-bottom-5 duration-500">
-      <div className="glass-strong rounded-2xl border border-border/40 p-6 shadow-2xl relative overflow-hidden">
+      <div className="bg-card border rounded-2xl border border-border/40 p-6 shadow-2xl relative overflow-hidden">
         {/* Ambient background glow */}
         <div className="absolute -top-10 -right-10 w-32 h-32 bg-primary/20 blur-3xl rounded-full pointer-events-none" />
         

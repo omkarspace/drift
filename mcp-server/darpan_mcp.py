@@ -15,7 +15,7 @@ import os
 import json
 import logging
 import httpx
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict, Any, Union
 from mcp.server.fastmcp import FastMCP, Context
 from pydantic import BaseModel, Field, ConfigDict
 
@@ -215,6 +215,142 @@ async def get_reflection_history(params: ModelQueryInput) -> str:
         
     except Exception as e:
         return f"Internal failure fetching history: {str(e)}"
+
+
+@mcp.tool(
+    name="darpan_get_model_health",
+    annotations={
+        "title": "Get Model Health Status",
+        "readOnlyHint": True,
+        "idempotentHint": True
+    }
+)
+async def get_model_health(model_id: str) -> str:
+    """
+    Get current health status of a model including drift score, latency, and alerts.
+    """
+    try:
+        # Get latest drift status
+        drift_data = await _fetch_from_darpan(f"latest/{model_id}")
+        
+        # Get metrics
+        metrics_data = await _fetch_from_darpan(f"metrics/{model_id}", params={"window": "1h"})
+        
+        # Get alert count
+        alerts_data = await _fetch_from_darpan(f"alerts", params={"model_id": model_id, "status": "active"})
+        
+        # Format response
+        drift_score = drift_data.get("mirror_score", 0.0)
+        status = "HEALTHY" if drift_score < 0.1 else "WARNING" if drift_score < 0.2 else "CRITICAL"
+        
+        lines = [
+            f"# Model Health: {model_id}",
+            f"**Status**: {status}",
+            f"**Drift Score**: {drift_score:.4f}",
+            f"**Latency (p95)**: {metrics_data.get('p95_latency', 'N/A')}ms",
+            f"**Active Alerts**: {len(alerts_data) if isinstance(alerts_data, list) else 'N/A'}",
+            "",
+            "## Quick Actions",
+            f"- `darpan_trigger_reflection` to run new analysis",
+            f"- `darpan_get_fidelity_report` for detailed report"
+        ]
+        
+        return "\n".join(lines)
+        
+    except Exception as e:
+        return f"Error getting model health: {str(e)}"
+
+
+@mcp.tool(
+    name="darpan_get_alerts",
+    annotations={
+        "title": "Get Active Alerts",
+        "readOnlyHint": True,
+        "idempotentHint": True
+    }
+)
+async def get_alerts(
+    severity: Optional[str] = None,
+    model_id: Optional[str] = None
+) -> str:
+    """
+    Get active alerts, optionally filtered by severity and model.
+    
+    Args:
+        severity: Filter by critical, warning, or info
+        model_id: Filter by specific model
+    """
+    try:
+        params = {"status": "active"}
+        if severity:
+            params["severity"] = severity
+        if model_id:
+            params["model_id"] = model_id
+            
+        data = await _fetch_from_darpan("alerts", params=params)
+        
+        if not data or (isinstance(data, list) and len(data) == 0):
+            return "No active alerts found."
+        
+        lines = ["# Active Alerts", ""]
+        lines.append("| Severity | Model | Message | Created |")
+        lines.append("|----------|-------|---------|---------|")
+        
+        for alert in data:
+            sev = alert.get("severity", "unknown")
+            model = alert.get("model_id", "all")
+            msg = alert.get("message", "No message")[:50]
+            created = alert.get("created_at", "N/A")[:19]
+            lines.append(f"| {sev.upper()} | {model} | {msg}... | {created} |")
+        
+        return "\n".join(lines)
+        
+    except Exception as e:
+        return f"Error fetching alerts: {str(e)}"
+
+
+@mcp.tool(
+    name="darpan_trigger_retraining",
+    annotations={
+        "title": "Trigger Model Retraining",
+        "destructiveHint": False,
+        "idempotentHint": False
+    }
+)
+async def trigger_retraining(
+    model_id: str,
+    reason: str = "manual_trigger",
+    data_snapshot: Optional[str] = None
+) -> str:
+    """
+    Trigger a model retraining job.
+    
+    Args:
+        model_id: The model to retrain
+        reason: Reason for retraining (e.g., "drift_detected", "manual")
+        data_snapshot: Optional data snapshot ID to use
+    """
+    try:
+        payload = {
+            "model_id": model_id,
+            "reason": reason,
+            "triggered_by": "mcp",
+            "data_snapshot": data_snapshot
+        }
+        
+        data = await _post_to_darpan("remediation/trigger", payload)
+        
+        return (
+            f"Retraining triggered for {model_id}\n"
+            f"**Job ID**: `{data.get('job_id', 'unknown')}`\n"
+            f"**Status**: {data.get('status', 'queued')}\n"
+            f"**Reason**: {reason}\n"
+            "Monitor progress with `darpan_get_retraining_status`"
+        )
+        
+    except Exception as e:
+        return f"Error triggering retraining: {str(e)}"
+
 
 if __name__ == "__main__":
     mcp.run()

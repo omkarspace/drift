@@ -84,4 +84,3 @@ def install():
 
 if __name__ == "__main__":
     install()
-AttributeError: 'MirroredModel' object has no attribute 'predict'

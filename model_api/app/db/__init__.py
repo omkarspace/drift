@@ -7,11 +7,17 @@ from .models import (
     Base,
     User,
     APIKey,
-    Prediction,
+    Reflection,
     ModelVersion,
+    Workspace,
+    WorkspaceMember,
+    WorkspaceInvite,
+    SliceMetric,
     MonitoringMetric,
     Alert,
+    AlertRule,
     AuditLog,
+    ABExperiment,
 )
 
 from .database import (
@@ -34,12 +40,18 @@ __all__ = [
     # Models
     "Base",
     "User",
-    "APIKey", 
-    "Prediction",
+    "APIKey",
+    "Reflection",
     "ModelVersion",
+    "Workspace",
+    "WorkspaceMember",
+    "WorkspaceInvite",
+    "SliceMetric",
     "MonitoringMetric",
     "Alert",
+    "AlertRule",
     "AuditLog",
+    "ABExperiment",
     
     # Database
     "DatabaseConfig",

@@ -1,319 +1,146 @@
 """
-Darpan Mirror Metrics: slices, Prometheus, custom metrics, and evaluation.
+Prometheus metrics endpoint.
 """
 
-import re
+import time
 import logging
+from collections import defaultdict
 from datetime import datetime
-from typing import Optional, List, Dict, Any
+from typing import Dict, List
 
-# (import consolidated) 
-from app.security_rbac import require_roles
-from app.audit import log_action
-from fastapi.responses import Response
-from pydantic import BaseModel, Field
-from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
-
-from app.config import POSTGRES_AVAILABLE, _custom_metrics_store, metrics_history
-from app.database import get_db_connection
-from app.security import verify_api_key_or_token
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, Response
+from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(tags=["Monitoring"])
-
-try:
-    from psycopg2.extras import RealDictCursor
-except ImportError:
-    RealDictCursor = None
+router = APIRouter(prefix="/api/v1/metrics", tags=["Metrics"])
 
 
-# ---------- Schemas ----------
-
-class SliceMetricResponse(BaseModel):
-    slice_name: str
-    slice_value: str
-    model_version: str
-    sample_size: int
-    accuracy: Optional[float] = None
-    precision: Optional[float] = None
-    recall: Optional[float] = None
-    f1: Optional[float] = None
-    tpr: Optional[float] = None
-    fpr: Optional[float] = None
-    drift_score: Optional[float] = None
-    calculated_at: Optional[str] = None
+# In-memory metrics (use Redis in production)
+_metrics = {
+    "requests_total": defaultdict(int),
+    "request_duration_seconds": defaultdict(list),
+    "reflections_total": defaultdict(int),
+    "alerts_total": defaultdict(int),
+    "models_total": 0,
+    "active_models": 0,
+}
 
 
-class CustomMetricCreateRequest(BaseModel):
-    name: str = Field(..., min_length=1, max_length=100)
-    query: str = Field(..., min_length=1)
-    threshold: float
-    direction: str = Field(default="above", pattern="^(above|below)$")
-    description: Optional[str] = None
+def record_request(endpoint: str, duration: float):
+    """Record an API request."""
+    _metrics["requests_total"][endpoint] += 1
+    _metrics["request_duration_seconds"][endpoint].append(duration)
+    # Keep only last 1000 durations
+    if len(_metrics["request_duration_seconds"][endpoint]) > 1000:
+        _metrics["request_duration_seconds"][endpoint] = _metrics["request_duration_seconds"][endpoint][-1000:]
 
 
-class CustomMetricResponse(BaseModel):
-    name: str
-    query: str
-    threshold: float
-    direction: str
-    description: Optional[str] = None
-    value: Optional[float] = None
-    triggered: Optional[bool] = None
+def record_reflection(model_id: str):
+    """Record a reflection."""
+    _metrics["reflections_total"][model_id] += 1
 
 
-class CustomMetricEvaluationResponse(BaseModel):
-    name: str
-    value: float
-    threshold: float
-    direction: str
-    triggered: bool
-    query: str
-    description: str
+def record_alert(severity: str):
+    """Record an alert."""
+    _metrics["alerts_total"][severity] += 1
 
 
-# ---------- Sample data ----------
-
-_SAMPLE_SLICE_METRICS = [
-    SliceMetricResponse(slice_name="region", slice_value="US", model_version="1.0.0",
-                        sample_size=1250, accuracy=0.92, precision=0.90, recall=0.91, f1=0.905,
-                        tpr=0.91, fpr=0.05, drift_score=0.08, calculated_at=datetime.utcnow().isoformat()),
-    SliceMetricResponse(slice_name="region", slice_value="EU", model_version="1.0.0",
-                        sample_size=980, accuracy=0.89, precision=0.87, recall=0.88, f1=0.875,
-                        tpr=0.88, fpr=0.07, drift_score=0.12, calculated_at=datetime.utcnow().isoformat()),
-    SliceMetricResponse(slice_name="region", slice_value="APAC", model_version="1.0.0",
-                        sample_size=720, accuracy=0.85, precision=0.82, recall=0.84, f1=0.83,
-                        tpr=0.84, fpr=0.10, drift_score=0.18, calculated_at=datetime.utcnow().isoformat()),
-    SliceMetricResponse(slice_name="user_type", slice_value="premium", model_version="1.0.0",
-                        sample_size=1500, accuracy=0.94, precision=0.93, recall=0.92, f1=0.925,
-                        tpr=0.92, fpr=0.03, drift_score=0.05, calculated_at=datetime.utcnow().isoformat()),
-    SliceMetricResponse(slice_name="user_type", slice_value="standard", model_version="1.0.0",
-                        sample_size=2100, accuracy=0.88, precision=0.86, recall=0.87, f1=0.865,
-                        tpr=0.87, fpr=0.08, drift_score=0.15, calculated_at=datetime.utcnow().isoformat()),
-    SliceMetricResponse(slice_name="user_type", slice_value="trial", model_version="1.0.0",
-                        sample_size=450, accuracy=0.82, precision=0.79, recall=0.81, f1=0.80,
-                        tpr=0.81, fpr=0.12, drift_score=0.25, calculated_at=datetime.utcnow().isoformat()),
-]
+def update_models(count: int, active: int):
+    """Update model counts."""
+    _metrics["models_total"] = count
+    _metrics["active_models"] = active
 
 
-# ---------- Endpoints ----------
-
-@router.get('/metrics/slices', response_model=List[SliceMetricResponse])
-async def get_slice_metrics(
-    model_version: Optional[str] = None,
-    slice_name: Optional[str] = None,
-    role: str = Depends(require_roles(['admin','ops','ml_engineer','data_scientist'])),
-    auth: dict = Depends(verify_api_key_or_token),
-):
-    log_action(action="fetch_slice_metrics", user=None, user_role=role, details={"model_version": model_version, "slice_name": slice_name})
-    if not POSTGRES_AVAILABLE:
-        return _SAMPLE_SLICE_METRICS
-
-    conn = get_db_connection()
-    if not conn:
-        return _SAMPLE_SLICE_METRICS
-
-    try:
-        cursor = conn.cursor()
-        query = """
-            SELECT slice_name, slice_value, model_version, sample_size,
-                   accuracy, precision, recall, f1,
-                   true_positives, false_positives, true_negatives, false_negatives,
-                   created_at
-            FROM slice_metrics WHERE 1=1
-        """
-        params = []
-        if model_version:
-            query += " AND model_version = %s"
-            params.append(model_version)
-        if slice_name:
-            query += " AND slice_name = %s"
-            params.append(slice_name)
-        query += " ORDER BY slice_name, sample_size DESC"
-
-        cursor.execute(query, params)
-        rows = cursor.fetchall()
-
-        results = []
-        for row in rows:
-            tp, fp, tn, fn_val = row[8], row[9], row[10], row[11]
-            tpr = tp / (tp + fn_val) if (tp + fn_val) > 0 else None
-            fpr = fp / (fp + tn) if (fp + tn) > 0 else None
-            results.append(SliceMetricResponse(
-                slice_name=row[0], slice_value=row[1], model_version=row[2],
-                sample_size=row[3], accuracy=row[4], precision=row[5],
-                recall=row[6], f1=row[7], tpr=tpr, fpr=fpr,
-                calculated_at=row[12].isoformat() if row[12] else None,
-            ))
-
-        cursor.close()
-        conn.close()
-        return results
-    except Exception as e:
-        logger.error("slice_metrics_error: %s", e)
-        raise HTTPException(status_code=500, detail=f"Failed to fetch slice metrics: {e}")
+def generate_prometheus_metrics() -> str:
+    """Generate Prometheus-format metrics."""
+    lines = []
+    timestamp = int(time.time() * 1000)
+    
+    # Request totals
+    for endpoint, count in _metrics["requests_total"].items():
+        safe_endpoint = endpoint.replace("/", "_").strip("_")
+        lines.append(f'darpan_requests_total{{endpoint="{safe_endpoint}"}} {count} {timestamp}')
+    
+    # Request duration (p50, p95, p99)
+    for endpoint, durations in _metrics["request_duration_seconds"].items():
+        if durations:
+            sorted_durations = sorted(durations)
+            p50 = sorted_durations[int(len(sorted_durations) * 0.50)]
+            p95 = sorted_durations[int(len(sorted_durations) * 0.95)]
+            p99 = sorted_durations[int(len(sorted_durations) * 0.99)]
+            
+            safe_endpoint = endpoint.replace("/", "_").strip("_")
+            lines.append(f'darpan_request_duration_seconds{{endpoint="{safe_endpoint}",quantile="0.5"}} {p50} {timestamp}')
+            lines.append(f'darpan_request_duration_seconds{{endpoint="{safe_endpoint}",quantile="0.95"}} {p95} {timestamp}')
+            lines.append(f'darpan_request_duration_seconds{{endpoint="{safe_endpoint}",quantile="0.99"}} {p99} {timestamp}')
+    
+    # Reflections
+    for model_id, count in _metrics["reflections_total"].items():
+        lines.append(f'darpan_reflections_total{{model_id="{model_id}"}} {count} {timestamp}')
+    
+    lines.append(f'darpan_reflections_total {sum(_metrics["reflections_total"].values())} {timestamp}')
+    
+    # Alerts
+    for severity, count in _metrics["alerts_total"].items():
+        lines.append(f'darpan_alerts_total{{severity="{severity}"}} {count} {timestamp}')
+    
+    lines.append(f'darpan_alerts_total {sum(_metrics["alerts_total"].values())} {timestamp}')
+    
+    # Models
+    lines.append(f'darpan_models_total {_metrics["models_total"]} {timestamp}')
+    lines.append(f'darpan_active_models {_metrics["active_models"]} {timestamp}')
+    
+    return "\n".join(lines) + "\n"
 
 
-@router.get('/metrics')
-async def metrics(role: str = Depends(require_roles(['admin','ops','ml_engineer','data_scientist']))) -> Response:
-    log_action(action="fetch_metrics", user=None, user_role=role, details={})
-    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
-
-
-@router.get('/metrics/custom', response_model=List[CustomMetricResponse])
-async def list_custom_metrics(
-    role: str = Depends(require_roles(['admin','ops','ml_engineer','data_scientist'])),
-    auth: dict = Depends(verify_api_key_or_token),
-):
-    log_action(action="list_custom_metrics", user=None, user_role=role, details={})
-    try:
-        latest_metrics = _get_latest_metrics_for_evaluation()
-        results = []
-        for name, config in _custom_metrics_store.items():
-            value = _evaluate_custom_query(config.get("query", ""), latest_metrics)
-            triggered = (value > config["threshold"]) if config["direction"] == "above" else (value < config["threshold"])
-            results.append(CustomMetricResponse(
-                name=name, query=config["query"], threshold=config["threshold"],
-                direction=config["direction"], description=config.get("description"),
-                value=round(value, 4), triggered=triggered,
-            ))
-        return results
-    except Exception as e:
-        logger.error("custom_metrics_list_failed: %s", e)
-        return [
-            CustomMetricResponse(name=n, query=c["query"], threshold=c["threshold"],
-                                 direction=c["direction"], description=c.get("description"))
-            for n, c in _custom_metrics_store.items()
-        ]
-
-
-@router.post('/metrics/custom', response_model=CustomMetricResponse)
-async def create_custom_metric(
-    req: CustomMetricCreateRequest,
-    role: str = Depends(require_roles(['admin','ops','ml_engineer'])),
-    auth: dict = Depends(verify_api_key_or_token),
-):
-    if req.name in _custom_metrics_store:
-        raise HTTPException(status_code=409, detail=f"Custom metric '{req.name}' already exists")
-
-    _custom_metrics_store[req.name] = {
-        "query": req.query, "threshold": req.threshold,
-        "direction": req.direction, "description": req.description or "",
-    }
-    return CustomMetricResponse(
-        name=req.name, query=req.query, threshold=req.threshold,
-        direction=req.direction, description=req.description,
+@router.get("")
+async def get_metrics():
+    """Get all metrics in Prometheus format."""
+    return Response(
+        content=generate_prometheus_metrics(),
+        media_type="text/plain; charset=utf-8"
     )
 
 
-@router.delete('/metrics/custom/{name}')
-async def delete_custom_metric(
-    name: str,
-    role: str = Depends(require_roles(['admin','ops','ml_engineer'])),
-    auth: dict = Depends(verify_api_key_or_token),
-):
-    if name not in _custom_metrics_store:
-        raise HTTPException(status_code=404, detail=f"Custom metric '{name}' not found")
-    del _custom_metrics_store[name]
-    return {"status": "deleted", "name": name}
-
-
-@router.get('/metrics/custom/evaluate', response_model=List[CustomMetricEvaluationResponse])
-async def evaluate_custom_metrics(
-    role: str = Depends(require_roles(['admin','ops','ml_engineer','data_scientist'] each=True)),
-    auth: dict = Depends(verify_api_key_or_token),
-):
-    latest_metrics = _get_latest_metrics_for_evaluation()
-    results = []
-    for name, config in _custom_metrics_store.items():
-        value = _evaluate_custom_query(config.get("query", ""), latest_metrics)
-        triggered = (value > config["threshold"]) if config["direction"] == "above" else (value < config["threshold"])
-        results.append(CustomMetricEvaluationResponse(
-            name=name, value=round(value, 4), threshold=config["threshold"],
-            direction=config["direction"], triggered=triggered,
-            query=config.get("query", ""), description=config.get("description", ""),
-        ))
-    return results
-
-
-# ---------- Helpers ----------
-
-def _get_latest_metrics_for_evaluation() -> dict:
-    try:
-        conn = get_db_connection()
-        if conn:
-            cursor = conn.cursor(cursor_factory=RealDictCursor)
-            cursor.execute("""
-                SELECT metric_name, value FROM monitoring_metrics
-                WHERE timestamp > NOW() - INTERVAL '1 hour'
-                ORDER BY timestamp DESC LIMIT 50
-            """)
-            rows = cursor.fetchall()
-            cursor.close()
-            conn.close()
-            result = {row["metric_name"]: row["value"] for row in rows}
-            if result:
-                return result
-    except Exception as e:
-        logger.error(f"Failed to fetch latest metrics from DB: {e}")
-
-    if metrics_history:
-        return metrics_history[-1]
+@router.get("/json")
+async def get_metrics_json():
+    """Get all metrics in JSON format."""
     return {
-        "darpan_data_drift": 0.12, "darpan_prediction_reflection": 0.08,
-        "darpan_missing_ratio": 0.02, "darpan_accuracy": 0.95,
-        "darpan_precision": 0.93, "darpan_recall": 0.94, "darpan_f1_score": 0.935,
-        "feature_reflection": {"sepal_length": 0.1, "sepal_width": 0.08, "petal_length": 0.15, "petal_width": 0.12},
+        "timestamp": datetime.now().isoformat(),
+        "requests": dict(_metrics["requests_total"]),
+        "reflections": dict(_metrics["reflections_total"]),
+        "alerts": dict(_metrics["alerts_total"]),
+        "models": {
+            "total": _metrics["models_total"],
+            "active": _metrics["active_models"]
+        }
     }
 
 
-def _evaluate_custom_query(query: str, metrics: dict) -> float:
-    query = query.strip()
+@router.post("/reset")
+async def reset_metrics():
+    """Reset all metrics."""
+    global _metrics
+    _metrics = {
+        "requests_total": defaultdict(int),
+        "request_duration_seconds": defaultdict(list),
+        "reflections_total": defaultdict(int),
+        "alerts_total": defaultdict(int),
+        "models_total": 0,
+        "active_models": 0,
+    }
+    return {"message": "Metrics reset"}
 
-    agg_match = re.match(r'^(avg|mean|max|min|sum|count)\((.+)\)$', query, re.IGNORECASE)
-    if agg_match:
-        func_name = agg_match.group(1).lower()
-        metric_key = agg_match.group(2).strip()
-        metric_value = metrics.get(metric_key, {})
-        if isinstance(metric_value, dict):
-            values = [v for v in metric_value.values() if isinstance(v, (int, float))]
-            if not values:
-                return 0.0
-            if func_name in ('avg', 'mean'):
-                return sum(values) / len(values)
-            elif func_name == 'max':
-                return max(values)
-            elif func_name == 'min':
-                return min(values)
-            elif func_name == 'sum':
-                return sum(values)
-            elif func_name == 'count':
-                return float(len(values))
-        elif isinstance(metric_value, (int, float)):
-            return float(metric_value)
-        return 0.0
 
-    expr = query
-    for key, value in sorted(metrics.items(), key=lambda x: -len(str(x[0]))):
-        if isinstance(value, dict):
-            vals = [v for v in value.values() if isinstance(v, (int, float))]
-            numeric_value = sum(vals) / len(vals) if vals else 0.0
-        elif isinstance(value, (int, float)):
-            numeric_value = float(value)
-        else:
-            numeric_value = 0.0
-        expr = expr.replace(key, str(numeric_value))
-
-    try:
-        if re.match(r'^[\d\s\+\-\*\/\.\(\)]+$', expr):
-            # Use restricted eval — only math operators, no builtins
-            result = eval(expr, {"__builtins__": {}}, {})  # noqa: S307
-            return float(result) if result is not None else 0.0
-    except Exception as e:
-        logger.warning(f"Safe eval failed for expr '{expr}': {e}")
-
-    if query in metrics and isinstance(metrics[query], (int, float)):
-        return float(metrics[query])
-    return 0.0
+# Middleware to record requests automatically
+async def metrics_middleware(request, call_next):
+    """Middleware to record request metrics."""
+    start_time = time.time()
+    
+    response = await call_next(request)
+    
+    duration = time.time() - start_time
+    record_request(request.url.path, duration)
+    
+    return response

@@ -1,9 +1,9 @@
 'use client'
 
 import React from 'react'
-import { Card } from '../../components/Card'
-import Chart from '../../components/Chart'
-import DataTable from '../../components/DataTable'
+import { Card } from '@/components/Card'
+import Chart from '@/components/Chart'
+import DataTable from '@/components/DataTable'
 import { Shield, Database, Clock, FileText, Activity, Users, AlertTriangle } from 'lucide-react'
 
 export default function DatasetsPage() {

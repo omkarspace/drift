@@ -9,7 +9,7 @@ const testimonials = [
     author: "Sarah Chen",
     role: "ML Engineer",
     company: "Scale AI",
-    gradient: "from-emerald-500 to-teal-500",
+    gradient: "from-primary to-primary",
     featured: true,
   },
   {
@@ -17,7 +17,7 @@ const testimonials = [
     author: "Marcus Johnson",
     role: "Platform Lead",
     company: "Stripe",
-    gradient: "from-indigo-500 to-violet-500",
+    gradient: "from-primary to-violet-500",
     featured: false,
   },
   {
@@ -41,7 +41,7 @@ const testimonials = [
     author: "Priya Nair",
     role: "AI Infrastructure",
     company: "Hugging Face",
-    gradient: "from-violet-500 to-purple-500",
+    gradient: "from-primary to-primary",
     featured: false,
   },
   {
@@ -49,7 +49,7 @@ const testimonials = [
     author: "Liam Walsh",
     role: "Head of MLOps",
     company: "Weights & Biases",
-    gradient: "from-cyan-500 to-blue-500",
+    gradient: "from-primary to-primary",
     featured: false,
   },
 ];
@@ -80,7 +80,7 @@ export function Testimonials() {
           </p>
           <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
             Trusted by ML teams at the{" "}
-            <span className="gradient-text">world&apos;s best</span> companies
+            <span className="text-foreground">world&apos;s best</span> companies
           </h2>
         </motion.div>
 
@@ -106,7 +106,7 @@ export function Testimonials() {
               {/* Stars */}
               <div className="flex gap-0.5 mb-3">
                 {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="h-3.5 w-3.5 fill-amber-400/80 text-amber-400/80" />
+                  <Star key={i} className="h-3.5 w-3.5 fill-foreground text-muted-foreground/80" />
                 ))}
               </div>
 
@@ -118,7 +118,7 @@ export function Testimonials() {
               {/* Author */}
               <div className="flex items-center gap-3 mt-auto">
                 <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${t.gradient} text-xs font-bold text-white shadow-md`}
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${t.gradient} text-xs font-bold text-primary-foreground shadow-md`}
                 >
                   {t.author.split(" ").map((n) => n[0]).join("")}
                 </div>

@@ -7,14 +7,14 @@ returns a synthetic profile for testing.
 
 from __future__ import annotations
 import pandas as pd
-from model_api.app.privacy_profile import privacy_profile_dataframe
+from app.privacy_profile import privacy_profile_dataframe
 
 import os
 from typing import Any, Dict, List
 from fastapi import APIRouter, Depends
 
-from model_api.app.security_rbac import require_roles
-from model_api.app.audit import log_action
+from app.security_rbac import require_roles
+from app.audit import log_action
 
 router = APIRouter(prefix="/data-profile", tags=["DataProfile"])
 

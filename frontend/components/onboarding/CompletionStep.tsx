@@ -32,8 +32,8 @@ export function CompletionStep({ onComplete, isDemoMode }: CompletionStepProps) 
   return (
     <div className="space-y-6">
       <div className="text-center">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-500/20 mb-4">
-          <Check className="h-8 w-8 text-green-500" />
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-secondary mb-4">
+          <Check className="h-8 w-8 text-foreground" />
         </div>
         <h2 className="text-2xl font-bold">
           {isDemoMode ? "You're all set!" : "Setup Complete!"}

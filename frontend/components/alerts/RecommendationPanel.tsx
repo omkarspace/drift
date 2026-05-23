@@ -26,7 +26,7 @@ export function RecommendationPanel({ modelId = "default" }: RecommendationPanel
       case "critical":
         return "bg-red-500/10 text-red-500 border-red-500/30"
       case "high":
-        return "bg-orange-500/10 text-orange-500 border-orange-500/30"
+        return "bg-orange-500/10 text-muted-foreground border-orange-500/30"
       case "medium":
         return "bg-yellow-500/10 text-yellow-500 border-yellow-500/30"
       default:

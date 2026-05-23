@@ -46,18 +46,18 @@ export function ReflectionChart({ title, metric, feature, thresholds }: Reflecti
     if (!thresholds || data.length === 0) return null
     const latestValue = data[data.length - 1].value
     
-    if (latestValue >= thresholds.critical) return <XCircle className="h-3.5 w-3.5 text-rose-500" />
-    if (latestValue >= thresholds.warning) return <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
-    return <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+    if (latestValue >= thresholds.critical) return <XCircle className="h-3.5 w-3.5 text-destructive" />
+    if (latestValue >= thresholds.warning) return <AlertTriangle className="h-3.5 w-3.5 text-muted-foreground" />
+    return <CheckCircle2 className="h-3.5 w-3.5 text-foreground" />
   }
 
   const getStatusBadge = () => {
     if (!thresholds || data.length === 0) return null
     const latestValue = data[data.length - 1].value
     
-    if (latestValue >= thresholds.critical) return "border-rose-500/20 bg-rose-500/10 text-rose-500"
-    if (latestValue >= thresholds.warning) return "border-amber-500/20 bg-amber-500/10 text-amber-500"
-    return "border-emerald-500/20 bg-emerald-500/10 text-emerald-500"
+    if (latestValue >= thresholds.critical) return "border-destructive/20 bg-destructive/10 text-destructive"
+    if (latestValue >= thresholds.warning) return "border-border bg-secondary text-muted-foreground"
+    return "border-border bg-secondary text-foreground"
   }
 
   if (loading) {
@@ -81,7 +81,7 @@ export function ReflectionChart({ title, metric, feature, thresholds }: Reflecti
           {feature ? (
             <span className="text-sm">🧬</span>
           ) : (
-            <Activity className="h-4 w-4 text-indigo-400" />
+            <Activity className="h-4 w-4 text-foreground" />
           )}
           <h3 className="font-bold text-[13px] tracking-tight text-foreground/90">
             {title}

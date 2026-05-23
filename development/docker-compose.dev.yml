@@ -1,73 +1,103 @@
-version: '3.9'
+version: '3.8'
+
 services:
-  db:
-    image: postgres:15
+  # Development API
+  api:
+    build:
+      context: ./model_api
+      dockerfile: Dockerfile.dev
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./model_api:/app
+      - ./sdk:/sdk
     environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=mlmonitoring
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/mlmonitoring
+      - REDIS_URL=redis://redis:6379
+      - PYTHONUNBUFFERED=1
+      - DEBUG=1
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  # Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+      - NEXT_PUBLIC_PROMETHEUS_URL=http://prometheus:9090
+    depends_on:
+      - api
+    command: npm run dev
+
+  # Database
+  db:
+    image: postgres:15-alpine
     ports:
       - "5432:5432"
     volumes:
       - postgres_dev_data:/var/lib/postgresql/data
-      - ./postgres/init:/docker-entrypoint-initdb.d
+    environment:
+      - POSTGRES_DB=mlmonitoring
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 10s
+      interval: 5s
       timeout: 5s
       retries: 5
 
+  # Redis
   redis:
-    image: redis:7
+    image: redis:7-alpine
     ports:
       - "6379:6379"
+    volumes:
+      - redis_dev_data:/data
 
-  model_api:
-    build:
-      context: ./model_api
-    env_file:
-      - ./model_api/.env.dev
-    ports:
-      - "8000:8000"
-    depends_on:
-      - db
-      - redis
-
-  frontend:
-    build:
-      context: ./frontend
-    environment:
-      - NEXT_PUBLIC_API_URL=http://model_api:8000
-    ports:
-      - "3000:3000"
-    depends_on:
-      - model_api
-
+  # Prometheus
   prometheus:
     image: prom/prometheus:latest
-    volumes:
-      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
     ports:
       - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_dev_data:/prometheus
 
+  # Grafana
   grafana:
-    image: grafana/grafana:9.5.2
+    image: grafana/grafana:latest
     ports:
       - "3001:3000"
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning
-      - ./grafana/dashboards:/var/lib/grafana/dashboards
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=admin
 
-  alertmanager:
-    image: prom/alertmanager
+  # MCP Server
+  mcp:
+    build:
+      context: ./model_api
+      dockerfile: Dockerfile.dev
     ports:
-      - "9093:9093"
-    volumes:
-      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml
-
+      - "8001:8001"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/mlmonitoring
+    depends_on:
+      - db
+    command: python -m mcp_server.darpan_mcp
 
 volumes:
   postgres_dev_data:
-    
+  redis_dev_data:
+  prometheus_dev_data:

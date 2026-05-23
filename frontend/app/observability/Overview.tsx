@@ -1,6 +1,6 @@
 import React from 'react'
 import HealthTile from './HealthTile'
-import { useMetricHistory, METRICS } from '../../lib/prometheus'
+import { useMetricHistory, METRICS } from '@/lib/prometheus'
 
 export default function Overview({ role = 'admin' }: { role?: string }) {
   const { data: driftData, loading: driftLoading } = useMetricHistory(METRICS.mirrorDifferential, '1h', 60000)

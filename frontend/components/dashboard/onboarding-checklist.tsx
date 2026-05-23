@@ -22,7 +22,7 @@ export function OnboardingChecklist() {
       description: "Add a model name, version, and feature set to the registry.",
       completed: true,
       icon: Brain,
-      color: "text-violet-400 bg-violet-500/10",
+      color: "text-primary bg-violet-500/10",
     },
     {
       id: "reference",
@@ -30,7 +30,7 @@ export function OnboardingChecklist() {
       description: "Provide a baseline dataset for reflection calculations.",
       completed: true,
       icon: ShieldCheck,
-      color: "text-emerald-400 bg-emerald-500/10",
+      color: "text-foreground bg-secondary",
     },
     {
       id: "prediction",
@@ -38,7 +38,7 @@ export function OnboardingChecklist() {
       description: "Integrate the Darpan SDK to start tracking real-world data.",
       completed: false,
       icon: Zap,
-      color: "text-amber-400 bg-amber-500/10",
+      color: "text-muted-foreground bg-secondary",
     },
     {
       id: "alerts",
@@ -46,7 +46,7 @@ export function OnboardingChecklist() {
       description: "Set thresholds for reflection and performance notifications.",
       completed: false,
       icon: Bell,
-      color: "text-rose-400 bg-rose-500/10",
+      color: "text-destructive bg-destructive/10",
     }
   ])
 
@@ -56,9 +56,9 @@ export function OnboardingChecklist() {
   if (progress === 100 || dismissed) return null
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-indigo-500/15 bg-gradient-to-br from-indigo-500/6 via-violet-500/4 to-transparent backdrop-blur-sm p-5 sm:p-6">
+    <div className="relative overflow-hidden rounded-2xl border border-indigo-500/15 bg-gradient-to-br from-primary/6 via-violet-500/4 to-transparent backdrop-blur-sm p-5 sm:p-6">
       {/* Glow */}
-      <div className="pointer-events-none absolute -top-20 -right-20 h-40 w-40 rounded-full bg-indigo-500/8 blur-[80px]" />
+      <div className="pointer-events-none absolute -top-20 -right-20 h-40 w-40 rounded-full bg-primary/8 blur-[80px]" />
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-500/25 to-transparent" />
       
       {/* Dismiss */}
@@ -73,7 +73,7 @@ export function OnboardingChecklist() {
         <div className="flex-1 space-y-3 min-w-0">
           <div>
             <h2 className="text-base font-bold tracking-tight flex items-center gap-2 sm:text-lg">
-              Welcome to <span className="bg-gradient-to-r from-indigo-400 to-violet-400 bg-clip-text text-transparent">Darpan</span>
+              Welcome to <span className="bg-gradient-to-r from-primary to-violet-400 bg-clip-text text-transparent">Darpan</span>
             </h2>
             <p className="text-[11px] text-muted-foreground/50 mt-0.5">Complete these steps to unlock full observability.</p>
           </div>
@@ -82,11 +82,11 @@ export function OnboardingChecklist() {
           <div className="space-y-1.5">
             <div className="flex justify-between text-[10px] font-semibold text-muted-foreground/50">
               <span>Setup Progress</span>
-              <span className="text-indigo-400">{completedCount}/{steps.length}</span>
+              <span className="text-foreground">{completedCount}/{steps.length}</span>
             </div>
             <div className="h-1.5 w-full rounded-full bg-muted/15 overflow-hidden">
               <div 
-                className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-700"
+                className="h-full rounded-full bg-gradient-to-r from-primary to-violet-500 transition-all duration-700"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -101,12 +101,12 @@ export function OnboardingChecklist() {
                 key={step.id} 
                 className={`group flex items-center gap-2.5 p-2.5 rounded-xl border transition-all ${
                   step.completed 
-                    ? "border-emerald-500/10 bg-emerald-500/5" 
+                    ? "border-emerald-500/10 bg-primary/5" 
                     : "border-border/20 bg-card/20 hover:border-border/40"
                 }`}
               >
                 <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
-                  step.completed ? "bg-emerald-500/10 text-emerald-400" : step.color
+                  step.completed ? "bg-secondary text-foreground" : step.color
                 }`}>
                   <Icon className="w-3.5 h-3.5" />
                 </div>
@@ -115,7 +115,7 @@ export function OnboardingChecklist() {
                   <p className="text-[9px] text-muted-foreground/40 truncate">{step.description}</p>
                 </div>
                 {step.completed ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-500" />
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-foreground" />
                 ) : (
                   <Circle className="w-3.5 h-3.5 shrink-0 text-muted-foreground/20" />
                 )}

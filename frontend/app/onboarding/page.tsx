@@ -76,7 +76,7 @@ export default function OnboardingPage() {
     <div className="min-h-screen bg-background">
       <AppHeader />
       <div className="max-w-4xl mx-auto py-8 sm:py-12 px-3 sm:px-4 pt-16 sm:pt-20">
-        <div className="glass-strong rounded-2xl border border-border/30 p-4 sm:p-6">
+        <div className="bg-card border rounded-2xl border border-border/30 p-4 sm:p-6">
           <OnboardingProgress currentStep={currentIndex} />
           
           <div className="mt-8">

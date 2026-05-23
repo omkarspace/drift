@@ -55,16 +55,16 @@ function CodeBlock({ block, index }: { block: typeof codeBlocks[0]; index: numbe
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-500/40 to-transparent" />
         
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/5 px-4 py-2">
+        <div className="flex items-center justify-between border-b border-border px-4 py-2">
           <div className="flex items-center gap-2">
-            <div className="h-2 w-2 rounded-full bg-emerald-500/60" />
+            <div className="h-2 w-2 rounded-full bg-primary/60" />
             <span className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-wider">{block.title}</span>
           </div>
           <button
             onClick={handleCopy}
-            className="flex items-center gap-1 rounded-md px-2 py-1 text-[10px] text-muted-foreground/40 transition-colors hover:text-muted-foreground hover:bg-white/5"
+            className="flex items-center gap-1 rounded-md px-2 py-1 text-[10px] text-muted-foreground/40 transition-colors hover:text-muted-foreground hover:bg-muted/50"
           >
-            {copied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+            {copied ? <Check className="h-3 w-3 text-foreground" /> : <Copy className="h-3 w-3" />}
             {copied ? "Copied!" : "Copy"}
           </button>
         </div>
@@ -78,10 +78,10 @@ function CodeBlock({ block, index }: { block: typeof codeBlocks[0]; index: numbe
                 <span className={
                   line.startsWith("#") ? "text-muted-foreground/50 italic" :
                   line.startsWith("from") || line.startsWith("import") ? "text-violet-300" :
-                  line.startsWith("@") ? "text-amber-300" :
+                  line.startsWith("@") ? "text-muted-foreground" :
                   line.startsWith("def ") ? "text-blue-300" :
-                  line.startsWith("pip") ? "text-emerald-300" :
-                  line.includes("print") ? "text-cyan-300" :
+                  line.startsWith("pip") ? "text-foreground" :
+                  line.includes("print") ? "text-muted-foreground" :
                   line.includes("=") ? "text-foreground/80" :
                   "text-foreground/70"
                 }>{line || "\u00A0"}</span>
@@ -119,7 +119,7 @@ export function LiveCode() {
             </p>
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
               Three lines to{" "}
-              <span className="gradient-text">full observability</span>
+              <span className="text-foreground">full observability</span>
             </h2>
             <p className="mt-4 text-muted-foreground sm:text-lg text-pretty">
               The Darpan SDK wraps any model with a single decorator. 
@@ -140,7 +140,7 @@ export function LiveCode() {
                   transition={{ delay: 0.2 + i * 0.1 }}
                   className="flex items-center gap-4"
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500/20 to-violet-500/20 text-xs font-bold text-indigo-400">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary/20 to-violet-500/20 text-xs font-bold text-foreground">
                     {item.step}
                   </span>
                   <span className="text-sm text-muted-foreground">{item.text}</span>

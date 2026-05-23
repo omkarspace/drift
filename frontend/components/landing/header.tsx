@@ -32,7 +32,7 @@ export function Header() {
     >
       <div className={`mx-auto transition-all duration-500 ${
         scrolled 
-          ? "mx-4 mt-3 rounded-2xl border border-border/30 glass-strong shadow-xl" 
+          ? "mx-4 mt-3 rounded-2xl border border-border/30 bg-card border shadow-xl" 
           : "border-b border-transparent"
       }`}>
         <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2.5 sm:px-6 sm:py-3">
@@ -40,9 +40,9 @@ export function Header() {
             <Link href="/" className="group flex items-center gap-2.5">
               {/* Animated logo */}
               <div className="relative flex h-8 w-8 items-center justify-center sm:h-9 sm:w-9">
-                <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-emerald-500 opacity-80 blur-[2px] group-hover:opacity-100 group-hover:blur-[4px] transition-all duration-300" />
-                <div className="relative flex h-full w-full items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-emerald-500 shadow-lg">
-                  <span className="text-xs font-black text-white sm:text-sm tracking-tight" style={{ fontFamily: 'var(--font-devanagari)' }}>द</span>
+                <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-primary via-violet-500 to-primary opacity-80 blur-[2px] group-hover:opacity-100 group-hover:blur-[4px] transition-all duration-300" />
+                <div className="relative flex h-full w-full items-center justify-center rounded-xl bg-gradient-to-br from-primary via-violet-500 to-primary shadow-lg">
+                  <span className="text-xs font-black text-primary-foreground sm:text-sm tracking-tight" style={{ fontFamily: 'var(--font-devanagari)' }}>द</span>
                 </div>
               </div>
               <div className="flex flex-col">
@@ -81,9 +81,9 @@ export function Header() {
               <Link href="/onboarding">
                 <Button 
                   size="sm" 
-                  className="group relative rounded-full px-5 text-sm text-white overflow-hidden"
+                  className="group relative rounded-full px-5 text-sm text-primary-foreground overflow-hidden"
                 >
-                  <div className="absolute inset-0 bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500 animate-gradient" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary via-violet-500 to-primary animate-gradient" />
                   <span className="relative flex items-center gap-1.5">
                     <Sparkles className="h-3.5 w-3.5" />
                     Get Started
@@ -124,7 +124,7 @@ export function Header() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.98 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute top-full left-4 right-4 mt-2 glass-strong overflow-hidden rounded-2xl border border-border/30 shadow-2xl lg:hidden"
+              className="absolute top-full left-4 right-4 mt-2 bg-card border overflow-hidden rounded-2xl border border-border/30 shadow-2xl lg:hidden"
             >
               <div className="space-y-0.5 p-3">
                 {navigation.map((item, i) => (
@@ -160,7 +160,7 @@ export function Header() {
                   <Link href="/onboarding">
                     <Button 
                       size="sm" 
-                      className="w-full rounded-xl bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500 text-white"
+                      className="w-full rounded-xl bg-gradient-to-r from-primary via-violet-500 to-primary text-primary-foreground"
                     >
                       <Sparkles className="mr-1.5 h-3.5 w-3.5" />
                       Get Started

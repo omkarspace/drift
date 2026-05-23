@@ -48,10 +48,10 @@ export function ABTestDashboard({ className }: ABTestDashboardProps) {
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {/* Model A Card */}
-        <Card className="premium-card glass border-emerald-500/20">
+        <Card className="bg-card border bg-card border-border">
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
-              <Badge variant="outline" className="bg-emerald-500/10 text-emerald-500">Champion</Badge>
+              <Badge variant="outline" className="bg-secondary text-foreground">Champion</Badge>
               <span className="text-xs text-muted-foreground">Traffic: 70%</span>
             </div>
             <CardTitle className="text-xl mt-2">XGBoost-v2.1</CardTitle>
@@ -69,7 +69,7 @@ export function ABTestDashboard({ className }: ABTestDashboardProps) {
                 </div>
               </div>
               <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-                <div className="h-full bg-emerald-500 w-[84%]" />
+                <div className="h-full bg-primary w-[84%]" />
               </div>
             </div>
           </CardContent>
@@ -82,7 +82,7 @@ export function ABTestDashboard({ className }: ABTestDashboardProps) {
           </div>
           <div className="text-center">
             <p className="text-sm font-medium">Model B is Winning</p>
-            <p className="text-2xl font-bold text-emerald-400">+11.8%</p>
+            <p className="text-2xl font-bold text-foreground">+11.8%</p>
             <p className="text-xs text-muted-foreground mt-1">Statistical Significance: 99.2%</p>
           </div>
           <Button size="sm" className="w-full max-w-[200px] gap-2">
@@ -92,7 +92,7 @@ export function ABTestDashboard({ className }: ABTestDashboardProps) {
         </div>
 
         {/* Model B Card */}
-        <Card className="premium-card glass-strong border-primary/20 bg-primary/5">
+        <Card className="bg-card border bg-card border border-primary/20 bg-primary/5">
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <Badge variant="outline" className="bg-primary/20 text-primary border-primary/30">Challenger</Badge>
@@ -105,7 +105,7 @@ export function ABTestDashboard({ className }: ABTestDashboardProps) {
               <div className="flex items-end justify-between">
                 <div>
                   <p className="text-sm text-muted-foreground">Accuracy</p>
-                  <p className="text-3xl font-bold text-emerald-400">94.1%</p>
+                  <p className="text-3xl font-bold text-foreground">94.1%</p>
                 </div>
                 <div className="text-right">
                   <p className="text-sm text-muted-foreground">Latency</p>
@@ -121,7 +121,7 @@ export function ABTestDashboard({ className }: ABTestDashboardProps) {
       </div>
 
       {/* Comparison Chart */}
-      <Card className="premium-card glass-strong">
+      <Card className="bg-card border bg-card border">
         <CardHeader>
           <CardTitle className="text-lg font-semibold">Performance Convergence</CardTitle>
         </CardHeader>

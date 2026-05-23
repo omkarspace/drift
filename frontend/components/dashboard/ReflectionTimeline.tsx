@@ -97,8 +97,8 @@ export function ReflectionTimeline({
                 const data = payload[0].payload as ReflectionEvent
                 const isAbove = data.reflectionScore > threshold
                 return (
-                    <div className="premium-card glass-strong border-border/40 p-4 shadow-2xl animate-scale-in min-w-[180px]">
-                      <div className="flex items-center justify-between mb-3 border-b border-white/5 pb-2">
+                    <div className="bg-card border bg-card border border-border/40 p-4 shadow-2xl animate-scale-in min-w-[180px]">
+                      <div className="flex items-center justify-between mb-3 border-b border-border pb-2">
                          <span className="text-[10px] font-black text-muted-foreground/50 uppercase tracking-[0.2em]">Diagnostic Tip</span>
                          <span className="text-[10px] font-mono text-muted-foreground">{formatTime(data.timestamp)}</span>
                       </div>
@@ -107,22 +107,22 @@ export function ReflectionTimeline({
                            <span className="text-xs font-bold text-muted-foreground">Mirror Differential</span>
                            <span className={cn(
                              "text-xl font-black tracking-tighter",
-                             isAbove ? "text-rose-400" : "text-emerald-400"
+                             isAbove ? "text-destructive" : "text-foreground"
                            )}>
                              {(data.reflectionScore * 100).toFixed(1)}%
                            </span>
                          </div>
-                         <div className="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+                         <div className="w-full bg-muted/50 h-1.5 rounded-full overflow-hidden">
                            <div 
-                             className={cn("h-full transition-all duration-1000", isAbove ? "bg-rose-500" : "bg-emerald-500")}
+                             className={cn("h-full transition-all duration-1000", isAbove ? "bg-destructive" : "bg-primary")}
                              style={{ width: `${data.reflectionScore * 100}%` }}
                            />
                          </div>
                       </div>
                       {data.alert && (
-                        <div className="flex items-center gap-2 mt-4 p-2 rounded-lg bg-rose-500/10 border border-rose-500/20">
-                          <AlertTriangle className="h-3 w-3 text-rose-400" />
-                          <span className="text-[9px] text-rose-400 font-black uppercase tracking-widest">Breach Detected</span>
+                        <div className="flex items-center gap-2 mt-4 p-2 rounded-lg bg-destructive/10 border border-destructive/20">
+                          <AlertTriangle className="h-3 w-3 text-destructive" />
+                          <span className="text-[9px] text-destructive font-black uppercase tracking-widest">Breach Detected</span>
                         </div>
                       )}
                     </div>

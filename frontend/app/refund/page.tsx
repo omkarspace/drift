@@ -20,13 +20,13 @@ export default function RefundPolicy() {
           Back to home
         </Link>
 
-        <div className="glass-strong rounded-2xl border border-border/30 p-4 sm:p-8 relative overflow-hidden">
+        <div className="bg-card border rounded-2xl border border-border/30 p-4 sm:p-8 relative overflow-hidden">
           {/* Subtle background icon */}
           <div className="absolute top-8 right-8 text-primary/5 -rotate-12 pointer-events-none">
             <RefreshCw className="h-40 w-40" />
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight gradient-text">Refund Policy</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Refund Policy</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Last updated: April 10, 2026
           </p>

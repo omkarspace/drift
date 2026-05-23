@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends
 from typing import List
 
-from model_api.app.audit import log_action, read_audit_logs
-from model_api.app.security_rbac import require_roles
+from app.audit import log_action, read_audit_logs
+from app.security_rbac import require_roles
 
 router = APIRouter(prefix="/audit", tags=["Audit"])
 

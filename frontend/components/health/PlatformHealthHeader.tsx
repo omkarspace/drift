@@ -26,7 +26,7 @@ export function PlatformHealthHeader({ health }: PlatformHealthHeaderProps) {
   const getStatusConfig = (status: string) => {
     switch (status) {
       case "good":
-        return { icon: CheckCircle, color: "text-green-500", bg: "bg-green-500/10", label: "GOOD" }
+        return { icon: CheckCircle, color: "text-foreground", bg: "bg-secondary", label: "GOOD" }
       case "warning":
         return { icon: AlertTriangle, color: "text-yellow-500", bg: "bg-yellow-500/10", label: "WARNING" }
       case "critical":

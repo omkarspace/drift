@@ -40,7 +40,7 @@ function ResetPasswordForm() {
     return (
       <div className="text-center space-y-6">
         <div className="flex justify-center">
-          <CheckCircle2 className="w-16 h-16 text-emerald-500" />
+          <CheckCircle2 className="w-16 h-16 text-foreground" />
         </div>
         <div className="space-y-2">
           <h3 className="text-xl font-bold">Password Updated</h3>
@@ -61,14 +61,14 @@ function ResetPasswordForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {error && (
-        <div className="flex items-center gap-3 p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 mb-8 animate-shake">
+        <div className="flex items-center gap-3 p-4 rounded-xl bg-destructive/10 border border-destructive/30 text-destructive mb-8 animate-shake">
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
           <span className="text-sm font-semibold">{error}</span>
         </div>
       )}
 
       {!token && !error && (
-        <div className="flex items-center gap-3 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-500 mb-8">
+        <div className="flex items-center gap-3 p-4 rounded-xl bg-secondary border border-border text-muted-foreground mb-8">
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
           <span className="text-sm font-semibold">No reset token found in URL.</span>
         </div>
@@ -115,12 +115,12 @@ export default function ResetPasswordPage() {
   return (
     <div className="min-h-screen flex flex-col relative overflow-hidden">
       <header className="fixed top-0 left-0 right-0 z-50">
-        <div className="glass-strong mx-auto border-b border-border/30">
+        <div className="bg-card border mx-auto border-b border-border/30">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-3 sm:px-4 py-3">
             <div className="flex items-center gap-2">
               <Link href="/" className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-cyan-500 shadow-sm">
-                  <span className="text-xs font-bold text-white">D</span>
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary shadow-sm">
+                  <span className="text-xs font-bold text-primary-foreground">D</span>
                 </div>
                 <span className="text-sm font-semibold tracking-tight">Darpan</span>
               </Link>
@@ -145,16 +145,16 @@ export default function ResetPasswordPage() {
       <div className="relative flex-1 flex items-center justify-center p-4">
         <div className="w-full max-w-md animate-scale-in">
           <div className="text-center mb-10">
-            <div className="inline-flex items-center justify-center w-20 h-20 rounded-[2rem] bg-gradient-to-br from-emerald-500 to-cyan-500 shadow-2xl shadow-emerald-500/20 mb-6 transition-transform duration-500">
-              <Lock className="w-10 h-10 text-white" />
+            <div className="inline-flex items-center justify-center w-20 h-20 rounded-[2rem] bg-gradient-to-br from-primary to-primary shadow-2xl shadow-sm mb-6 transition-transform duration-500">
+              <Lock className="w-10 h-10 text-primary-foreground" />
             </div>
-            <h1 className="text-4xl font-black tracking-tighter gradient-text">New Password</h1>
+            <h1 className="text-4xl font-black tracking-tighter text-foreground">New Password</h1>
             <p className="text-muted-foreground mt-3 font-medium px-4">
               Enter your new secure password below to regain access.
             </p>
           </div>
 
-          <div className="premium-card glass-strong p-8 sm:p-10">
+          <div className="bg-card border bg-card border p-8 sm:p-10">
             <Suspense fallback={
               <div className="flex justify-center p-8">
                 <Loader2 className="w-8 h-8 animate-spin text-primary" />

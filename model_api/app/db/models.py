@@ -136,11 +136,56 @@ class Workspace(Base):
     __tablename__ = 'workspaces'
     id = Column(String(36), primary_key=True, index=True)
     name = Column(String(100), nullable=False)
+    slug = Column(String(100), unique=True, nullable=False, index=True)
+    owner_id = Column(String(36), nullable=False, index=True)
+    plan = Column(String(20), default="free")
+    settings = Column(Text, default="{}")
     created_at = Column(DateTime, default=datetime.utcnow)
     reflections = relationship("Reflection", back_populates="workspace")
+    members = relationship("WorkspaceMember", back_populates="workspace", cascade="all, delete-orphan")
+    invites = relationship("WorkspaceInvite", back_populates="workspace", cascade="all, delete-orphan")
 
     def __repr__(self):
         return f"<Workspace {self.name} {self.id}>"
+
+
+class WorkspaceMember(Base):
+    """Workspace member."""
+    __tablename__ = "workspace_members"
+
+    id = Column(String(36), primary_key=True, index=True)
+    workspace_id = Column(String(36), ForeignKey("workspaces.id"), nullable=False, index=True)
+    user_id = Column(String(36), nullable=False, index=True)
+    role = Column(String(20), nullable=False, default="viewer")
+    joined_at = Column(DateTime, default=datetime.utcnow)
+
+    workspace = relationship("Workspace", back_populates="members")
+
+    __table_args__ = (
+        UniqueConstraint("workspace_id", "user_id", name="uq_workspace_member"),
+    )
+
+    def __repr__(self):
+        return f"<WorkspaceMember {self.user_id} role={self.role}>"
+
+
+class WorkspaceInvite(Base):
+    """Workspace invitation."""
+    __tablename__ = "workspace_invitations"
+
+    id = Column(String(36), primary_key=True, index=True)
+    workspace_id = Column(String(36), ForeignKey("workspaces.id"), nullable=False, index=True)
+    email = Column(String(255), nullable=False)
+    role = Column(String(20), nullable=False, default="viewer")
+    token = Column(String(64), unique=True, nullable=False, index=True)
+    expires_at = Column(DateTime, nullable=False)
+    created_by = Column(String(36), nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    workspace = relationship("Workspace", back_populates="invites")
+
+    def __repr__(self):
+        return f"<WorkspaceInvite {self.email} token={self.token[:8]}...>"
 
 
 class ModelVersion(Base):

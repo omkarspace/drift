@@ -114,7 +114,7 @@ export function AIAssistant() {
   }
 
   return (
-    <section aria-label="AI Assistant" className="rounded-xl border bg-card/50 backdrop-blur-xl p-4 shadow-premium flex flex-col gap-2 glass-strong">
+    <section aria-label="AI Assistant" className="rounded-xl border bg-card/50 backdrop-blur-sm p-4 shadow-sm flex flex-col gap-2 bg-card border">
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
@@ -124,8 +124,8 @@ export function AIAssistant() {
         </div>
         <div className="flex items-center gap-1.5">
           <span className="relative flex h-1.5 w-1.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary"></span>
           </span>
           <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">Live Reflection</span>
         </div>
@@ -151,7 +151,7 @@ export function AIAssistant() {
           <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div className={`p-3 rounded-2xl max-w-[85%] text-sm ${
               m.role === 'user' 
-                ? 'bg-primary text-white shadow-lg shadow-primary/10 rounded-tr-none' 
+                ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/10 rounded-tr-none' 
                 : 'bg-muted/30 text-foreground border border-border/10 rounded-tl-none'
             }`}>
               {m.text}
@@ -172,7 +172,7 @@ export function AIAssistant() {
         />
         <button 
           onClick={send} 
-          className="px-4 py-2.5 rounded-xl bg-gradient-to-br from-[var(--gradient-start)] to-[var(--gradient-end)] text-white font-bold text-xs uppercase tracking-widest shadow-lg shadow-primary/20 hover:opacity-90 disabled:opacity-50 transition-all" 
+          className="px-4 py-2.5 rounded-xl bg-gradient-to-br from-primary to-primary text-primary-foreground font-bold text-xs uppercase tracking-widest shadow-lg shadow-primary/20 hover:opacity-90 disabled:opacity-50 transition-all" 
           disabled={!canSend} 
           aria-label="Send"
         >

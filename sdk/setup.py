@@ -17,7 +17,7 @@ with open("README.md", "r", encoding="utf-8") as f:
 
 setup(
     name="darpan-sdk",
-    version="0.1.0",
+    version="1.0.0",
     author="Darpan Mirror Team",
     author_email="contact@darpan-mirror.io",
     description="Python SDK for Darpan ML Monitoring Platform (The Reflexive Observer)",
@@ -56,9 +56,10 @@ setup(
             "mypy>=0.990",
         ],
     },
-    entry_points={
-        "console_scripts": [
-            "darpan=darpan_sdk.cli:main",
-        ],
-    },
+    # CLI entry point commented out until cli.py is implemented
+    # entry_points={
+    #     "console_scripts": [
+    #         "darpan=darpan_sdk.cli:main",
+    #     ],
+    # },
 )

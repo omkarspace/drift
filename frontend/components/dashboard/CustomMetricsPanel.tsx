@@ -55,7 +55,7 @@ export function CustomMetricsPanel({ className }: { className?: string }) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {metrics.map((metric) => (
-          <Card key={metric.id} className="premium-card glass-strong group border-primary/5">
+          <Card key={metric.id} className="bg-card border bg-card border group border-primary/5">
             <CardHeader className="pb-3 flex flex-row items-start justify-between space-y-0">
               <div className="space-y-1">
                 <CardTitle className="text-base font-semibold">{metric.name}</CardTitle>
@@ -67,9 +67,9 @@ export function CustomMetricsPanel({ className }: { className?: string }) {
                 variant="outline" 
                 className={cn(
                   "capitalize",
-                  metric.status === 'normal' ? "text-emerald-500 bg-emerald-500/10 border-emerald-500/20" :
-                  metric.status === 'warning' ? "text-amber-500 bg-amber-500/10 border-amber-500/20" :
-                  "text-rose-500 bg-rose-500/10 border-rose-500/20"
+                  metric.status === 'normal' ? "text-foreground bg-secondary border-border" :
+                  metric.status === 'warning' ? "text-muted-foreground bg-secondary border-border" :
+                  "text-destructive bg-destructive/10 border-destructive/20"
                 )}
               >
                 {metric.status}
@@ -84,7 +84,7 @@ export function CustomMetricsPanel({ className }: { className?: string }) {
                   <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
                     <Settings2 className="h-4 w-4" />
                   </Button>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-rose-400 hover:text-rose-500">
+                  <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
@@ -113,17 +113,17 @@ export function CustomMetricsPanel({ className }: { className?: string }) {
       </div>
 
       {/* Advanced Prediction Monitoring Section (Filler) */}
-      <Card className="premium-card glass-strong border-emerald-500/10 overflow-hidden relative">
+      <Card className="bg-card border bg-card border border-emerald-500/10 overflow-hidden relative">
         <div className="absolute top-0 right-0 p-4 opacity-5">
           <Sparkles className="h-24 w-24" />
         </div>
         <CardContent className="p-8">
           <div className="flex flex-col md:flex-row items-center gap-8">
             <div className="flex-1 space-y-4 text-center md:text-left">
-              <Badge className="bg-emerald-500/20 text-emerald-400 border-emerald-500/30">AI Insight</Badge>
+              <Badge className="bg-secondary text-foreground border-border">AI Insight</Badge>
               <h3 className="text-2xl font-bold">Smart Feature Correlation</h3>
               <p className="text-muted-foreground">
-                We've detected a high correlation between <span className="text-foreground font-medium">user_latency</span> and <span className="text-rose-400 font-medium">prediction_error</span> in the last 2 hours.
+                We've detected a high correlation between <span className="text-foreground font-medium">user_latency</span> and <span className="text-destructive font-medium">prediction_error</span> in the last 2 hours.
               </p>
               <div className="flex items-center gap-4 justify-center md:justify-start">
                 <Button size="sm" className="rounded-full px-6">Investigate Spike</Button>

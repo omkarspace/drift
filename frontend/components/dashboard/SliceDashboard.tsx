@@ -48,8 +48,8 @@ export function SliceDashboard({ className, timeRange = "24h" }: SliceDashboardP
     <div className={cn("space-y-4", className)}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card/30 backdrop-blur-sm border border-border/20 rounded-xl p-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-500/10">
-            <Sparkles className="h-4 w-4 text-indigo-400" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+            <Sparkles className="h-4 w-4 text-foreground" />
           </div>
           <div>
             <h2 className="text-sm font-bold tracking-tight">Fairness Monitor Active</h2>
@@ -57,10 +57,10 @@ export function SliceDashboard({ className, timeRange = "24h" }: SliceDashboardP
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-bold text-emerald-400 uppercase tracking-widest">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-secondary border border-border text-[10px] font-bold text-foreground uppercase tracking-widest">
             Fairness: Stable
           </div>
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-500/10 border border-amber-500/20 text-[10px] font-bold text-amber-400 uppercase tracking-widest">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-secondary border border-border text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
             <AlertCircle className="h-3 w-3" />
             Bias: Region South
           </div>

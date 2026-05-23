@@ -1,5 +1,12 @@
 """
 DarpanMirror - Main client for logging reflections to Darpan platform.
+
+Supports:
+- Reflection logging with batching
+- LLM transmission monitoring
+- PII scrubbing (enabled by default)
+- Offline fallback to CSV
+- Model wrapping for auto-instrumentation
 """
 
 import os
@@ -13,6 +20,9 @@ from typing import Any, Dict, List, Optional, Union
 from functools import wraps
 
 import requests
+
+from darpan_sdk.pii import PIIScrubber
+from darpan_sdk.telemetry import get_telemetry, configure_telemetry, SemanticConventions
 
 logger = logging.getLogger(__name__)
 
@@ -118,6 +128,10 @@ class DarpanMirror:
         batch_size: int = 50,
         flush_interval: float = 5.0,
         fallback_dir: Optional[str] = None,
+        pii_scrubbing: bool = True,
+        pii_custom_patterns: Optional[Dict[str, str]] = None,
+        otel_enabled: bool = False,
+        otel_endpoint: Optional[str] = None,
     ):
         """
         Initialize DarpanMirror.
@@ -130,12 +144,34 @@ class DarpanMirror:
             batch_size: Number of reflections to batch before sending
             flush_interval: Seconds to wait before flushing batch
             fallback_dir: Directory for local CSV fallback if API unreachable
+            pii_scrubbing: If True, automatically scrub PII from features (SOC2/GDPR)
+            pii_custom_patterns: Additional PII patterns to detect
+            otel_enabled: If True, enable OpenTelemetry tracing
+            otel_endpoint: OTel collector endpoint for telemetry export
         """
         self.api_url = api_url.rstrip('/')
         self.model_id = model_id
         self.api_key = api_key
         self.async_mode = async_mode
         self.fallback_dir = fallback_dir or os.path.expanduser("~/.darpan")
+        
+        # OpenTelemetry setup
+        self.otel_enabled = otel_enabled
+        if otel_enabled and otel_endpoint:
+            configure_telemetry(
+                service_name=f"darpan-{model_id}",
+                otel_endpoint=otel_endpoint
+            )
+            self._telemetry = get_telemetry()
+        else:
+            self._telemetry = None
+        
+        # PII Scrubbing - enabled by default for compliance
+        self.pii_scrubbing = pii_scrubbing
+        self._pii_scrubber = PIIScrubber(
+            custom_patterns=pii_custom_patterns,
+            enabled=pii_scrubbing
+        ) if pii_scrubbing else None
         
         self._batch = ReflectionBatch(max_size=batch_size, flush_interval=flush_interval)
         self._worker_thread: Optional[threading.Thread] = None
@@ -250,6 +286,7 @@ class DarpanMirror:
         actual: Optional[Any] = None,
         metadata: Optional[Dict] = None,
         model_id: Optional[str] = None,
+        pii_scrub: Optional[bool] = None,
     ) -> str:
         """
         Log a reflection to Darpan.
@@ -261,6 +298,7 @@ class DarpanMirror:
             actual: Optional ground truth (if known at log time)
             metadata: Optional additional context
             model_id: Optional override for default model_id
+            pii_scrub: Override PII scrubbing for this specific call
         
         Returns:
             reflection_id: UUID for this reflection
@@ -269,6 +307,13 @@ class DarpanMirror:
         
         from darpan_sdk.utils import serialize_features
         serialized_features = serialize_features(features)
+        
+        # PII Scrubbing - scrub features before sending to API
+        # Raw PII never leaves local environment
+        if self._pii_scrubber and serialized_features:
+            should_scrub = pii_scrub if pii_scrub is not None else True
+            if should_scrub and isinstance(serialized_features, dict):
+                serialized_features = self._pii_scrubber.scrub_features(serialized_features)
         
         ref_data = {
             "reflection_id": reflection_id,
@@ -280,6 +325,17 @@ class DarpanMirror:
             "metadata": metadata or {},
             "client_timestamp": datetime.utcnow().isoformat(),
         }
+        
+        # Record telemetry
+        if self._telemetry:
+            try:
+                self._telemetry.record_reflection(
+                    model_id=model_id or self.model_id,
+                    latency_ms=0,  # Would need to track start time
+                    success=True
+                )
+            except Exception:
+                pass
         
         if self.async_mode:
             should_flush = self._batch.add(ref_data)
@@ -301,7 +357,39 @@ class DarpanMirror:
         """
         if not INTEGRATIONS_AVAILABLE:
             raise ImportError("Integrations not available. Install with: pip install darpan-sdk[integrations]")
-        
+
+        try:
+            import sklearn
+            if isinstance(model, sklearn.base.BaseEstimator):
+                from .integrations.sklearn import wrap_sklearn
+                return wrap_sklearn(model, self, self.model_id)
+        except ImportError:
+            pass
+
+        try:
+            import xgboost as xgb
+            if isinstance(model, xgb.Booster):
+                from .integrations.xgboost import wrap_xgboost
+                return wrap_xgboost(model, self, self.model_id)
+        except ImportError:
+            pass
+
+        try:
+            import torch
+            if isinstance(model, torch.nn.Module):
+                from .integrations.pytorch import wrap_pytorch
+                return wrap_pytorch(model, self, self.model_id)
+        except ImportError:
+            pass
+
+        try:
+            import transformers
+            if isinstance(model, transformers.Pipeline):
+                from .integrations.huggingface import wrap_huggingface
+                return wrap_huggingface(model, self, self.model_id)
+        except ImportError:
+            pass
+
         return MirroredModel(model, self, self.model_id)
 
     def set_mirror_baseline(
@@ -364,6 +452,7 @@ class DarpanMirror:
         metadata: Optional[Dict] = None,
         user_feedback: Optional[str] = None,
         flagged: bool = False,
+        pii_scrub: Optional[bool] = None,
     ) -> Dict[str, Any]:
         """
         Log an LLM reflexive prompt event.
@@ -380,10 +469,18 @@ class DarpanMirror:
             metadata: Additional metadata
             user_feedback: User feedback (thumbs_up, thumbs_down)
             flagged: Whether user flagged this response
+            pii_scrub: Override PII scrubbing for this specific call
         
         Returns:
             Response from server
         """
+        # PII Scrubbing - scrub prompt/response before sending
+        # Critical for LLM apps that may contain sensitive data
+        if self._pii_scrubber:
+            should_scrub = pii_scrub if pii_scrub is not None else True
+            if should_scrub:
+                prompt, response = self._pii_scrubber.scrub_llm_content(prompt, response)
+        
         payload = {
             "model_id": self.model_id,
             "provider": provider,

@@ -147,7 +147,7 @@ model = client.wrap(your_sklearn_model)`}</code>
               {testing && <Loader2 className="h-4 w-4 animate-spin" />}
               Test Connection
               {testResult === "success" && (
-                <span className="ml-2 text-green-500">✓ Connected</span>
+                <span className="ml-2 text-foreground">✓ Connected</span>
               )}
               {testResult === "error" && (
                 <span className="ml-2 text-red-500">✗ Failed</span>

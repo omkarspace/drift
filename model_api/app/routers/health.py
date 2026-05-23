@@ -20,7 +20,7 @@ from app.config import (
 from app.database import get_db_connection
 from app.cache import get_redis_client
 from app.exceptions import ModelNotLoadedException
-from app.schemas.prediction import HealthResponse
+from app.schemas.reflection import HealthResponse
 
 router = APIRouter()
 

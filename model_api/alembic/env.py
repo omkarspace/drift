@@ -16,16 +16,9 @@ import sys
 # Add the app directory to the path
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-# Import your models here
+# Import all models so Base.metadata is populated for autogenerate
 from app.db.database import Base
-from app.db.models import (
-    Prediction,
-    ModelMetadata,
-    APIKey,
-    User,
-    AlertConfig,
-    ModelPerformance
-)
+from app.db import models  # noqa: F401
 
 # This is the Alembic Config object
 config = context.config

@@ -80,8 +80,8 @@ export function ReferenceDataStep({
       </div>
 
       {isDemoMode ? (
-        <div className="p-8 rounded-xl border bg-green-500/10 border-green-500/30 text-center">
-          <Check className="h-12 w-12 mx-auto text-green-500 mb-4" />
+        <div className="p-8 rounded-xl border bg-secondary border-primary/30 text-center">
+          <Check className="h-12 w-12 mx-auto text-foreground mb-4" />
           <h3 className="font-semibold text-lg">Using Iris Dataset</h3>
           <p className="text-muted-foreground mt-2">
             We'll use the built-in Iris flower dataset as your reference data.
@@ -180,8 +180,8 @@ export function ReferenceDataStep({
           )}
 
           {uploadComplete && (
-            <div className="p-6 rounded-xl border bg-green-500/10 border-green-500/30 text-center">
-              <Check className="h-12 w-12 mx-auto text-green-500 mb-4" />
+            <div className="p-6 rounded-xl border bg-secondary border-primary/30 text-center">
+              <Check className="h-12 w-12 mx-auto text-foreground mb-4" />
               <h3 className="font-semibold text-lg">Upload Complete!</h3>
               <p className="text-muted-foreground mt-2">
                 Your reference data has been uploaded successfully.

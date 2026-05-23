@@ -73,7 +73,7 @@ export function AnimatedMetricCard({
     if (trend === undefined || trend === null) return null
     if (Math.abs(trend) < 0.001) return <Minus className="h-4 w-4 text-muted-foreground" />
     return trend > 0 ? (
-      <TrendingUp className="h-4 w-4 text-green-500" />
+      <TrendingUp className="h-4 w-4 text-foreground" />
     ) : (
       <TrendingDown className="h-4 w-4 text-red-500" />
     )
@@ -83,7 +83,7 @@ export function AnimatedMetricCard({
     if (trend === undefined || trend === null) return null
     const direction = trend > 0 ? "+" : ""
     return (
-      <span className={cn("text-xs", trend > 0 ? "text-green-500" : "text-red-500")}>
+      <span className={cn("text-xs", trend > 0 ? "text-foreground" : "text-red-500")}>
         {direction}{(trend * 100).toFixed(1)}% {trendWindow}
       </span>
     )

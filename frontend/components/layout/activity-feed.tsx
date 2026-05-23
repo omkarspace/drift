@@ -80,8 +80,8 @@ export function ActivityFeed() {
                   <div className="flex gap-4">
                     <div className={`mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border/20 shadow-sm transition-transform group-hover:scale-110 ${
                       activity.status === 'critical' ? 'bg-red-500/10 text-red-500' : 
-                      activity.status === 'success' ? 'bg-emerald-500/10 text-emerald-500' : 
-                      'bg-blue-500/10 text-blue-500'
+                      activity.status === 'success' ? 'bg-secondary text-foreground' : 
+                      'bg-primary/10 text-primary'
                     }`}>
                       <Icon className="h-4 w-4" />
                     </div>

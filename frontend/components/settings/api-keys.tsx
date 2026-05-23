@@ -67,7 +67,7 @@ export function APIKeysSettings() {
         </Button>
       </div>
 
-      <div className="glass-strong rounded-2xl border border-border/40 overflow-hidden">
+      <div className="bg-card border rounded-2xl border border-border/40 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-muted/30 border-b border-border/40">
@@ -102,7 +102,7 @@ export function APIKeysSettings() {
                   </td>
                   <td className="px-6 py-4">
                     {key.last_used_at ? (
-                      <Badge variant="secondary" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 text-[10px] uppercase font-bold px-2 py-0">
+                      <Badge variant="secondary" className="bg-secondary text-foreground dark:text-foreground border-border text-[10px] uppercase font-bold px-2 py-0">
                         {key.last_used_at}
                       </Badge>
                     ) : (

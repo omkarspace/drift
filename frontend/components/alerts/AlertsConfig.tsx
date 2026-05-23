@@ -93,7 +93,7 @@ export function AlertsConfig({ isOpen, onClose }: AlertsConfigProps) {
       case "warning":
         return "text-yellow-500 bg-yellow-500/10"
       case "info":
-        return "text-blue-500 bg-blue-500/10"
+        return "text-primary bg-primary/10"
     }
   }
 
