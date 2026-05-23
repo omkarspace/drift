@@ -28,6 +28,7 @@ from app.routers import (
     graphql,
     anomaly,
     feature_importance,
+    data_residency,
 )
 
 # Import middleware
@@ -100,6 +101,7 @@ app.include_router(llm_monitoring.router, prefix="/api/v1")
 app.include_router(what_if_sandbox.router)
 app.include_router(model_health.router)
 app.include_router(graphql.router)
+app.include_router(data_residency.router)
 app.include_router(anomaly.router)
 app.include_router(feature_importance.router)
 

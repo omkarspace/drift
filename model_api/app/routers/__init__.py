@@ -19,9 +19,9 @@ from app.routers import (
     what_if_sandbox,
     model_health,
     graphql,
-    websocket,
     anomaly,
     feature_importance,
+    data_residency,
 )
 
 __all__ = [
@@ -41,7 +41,7 @@ __all__ = [
     "what_if_sandbox",
     "model_health",
     "graphql",
-    "websocket",
     "anomaly",
     "feature_importance",
+    "data_residency",
 ]
