@@ -20,8 +20,8 @@ export default function LandingPage() {
             <Link href="#docs" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Docs</Link>
           </div>
           <div className="flex items-center gap-3">
-            <Link href="/login" className="text-sm text-muted-foreground hover:text-foreground">Login</Link>
-            <Link href="/signup" className="px-4 py-2 text-sm bg-foreground text-background rounded-md hover:opacity-90 transition-opacity">
+            <Link href="/sign-in" className="text-sm text-muted-foreground hover:text-foreground">Login</Link>
+            <Link href="/sign-up" className="px-4 py-2 text-sm bg-foreground text-background rounded-md hover:opacity-90 transition-opacity">
               Get Started
             </Link>
           </div>
@@ -62,7 +62,7 @@ export default function LandingPage() {
               </p>
               
               <div className="flex flex-col sm:flex-row gap-4">
-                <Link href="/signup" className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary text-background font-medium rounded-lg hover:opacity-90 transition-opacity">
+                <Link href="/sign-up" className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary text-background font-medium rounded-lg hover:opacity-90 transition-opacity">
                   Start Free <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link href="#demo" className="inline-flex items-center justify-center gap-2 px-6 py-3 border border-border rounded-lg hover:bg-muted/50 transition-colors">
@@ -220,7 +220,7 @@ export default function LandingPage() {
             Start free, scale as you grow. No credit card required.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/signup" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-primary text-background font-medium rounded-lg hover:opacity-90 transition-opacity">
+            <Link href="/sign-up" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-primary text-background font-medium rounded-lg hover:opacity-90 transition-opacity">
               Get Started Free <ChevronRight className="h-4 w-4" />
             </Link>
             <Link href="#contact" className="inline-flex items-center justify-center gap-2 px-8 py-4 border border-border rounded-lg hover:bg-muted/50 transition-colors">

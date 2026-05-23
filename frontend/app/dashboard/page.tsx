@@ -28,7 +28,7 @@ function useAuthGuard() {
   
   useEffect(() => {
     if (isLoaded && !isSignedIn) {
-      router.replace('/login')
+      router.replace('/sign-in')
     }
   }, [isLoaded, isSignedIn, router])
 }

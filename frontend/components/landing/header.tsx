@@ -73,7 +73,7 @@ export function Header() {
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <div className="hidden items-center gap-2 lg:flex">
-              <Link href="/login">
+              <Link href="/sign-in">
                 <Button variant="ghost" size="sm" className="text-sm text-muted-foreground hover:text-foreground rounded-lg">
                   Sign in
                 </Button>
@@ -152,7 +152,7 @@ export function Header() {
                   GitHub
                 </Link>
                 <div className="border-t border-border/30 pt-3 mt-2 flex flex-col gap-2 px-1">
-                  <Link href="/login">
+                  <Link href="/sign-in">
                     <Button variant="ghost" size="sm" className="w-full justify-start text-muted-foreground">
                       Sign in
                     </Button>
