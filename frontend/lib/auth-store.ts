@@ -110,7 +110,7 @@ export function useAuthGuard(router: any) {
     const valid = checkSession()
     if (!valid) {
       logout()
-      router.replace('/login')
+      router.replace('/sign-in')
       return false
     }
     
@@ -121,7 +121,7 @@ export function useAuthGuard(router: any) {
   if (!isAuthenticated) {
     const storedToken = getToken()
     if (!storedToken) {
-      router.replace('/login')
+      router.replace('/sign-in')
       return
     }
   }

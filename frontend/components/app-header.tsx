@@ -62,7 +62,7 @@ export function AppHeader() {
         <div className="flex flex-1 items-center justify-end gap-2">
           <ThemeToggle />
           <div className="hidden items-center gap-2 lg:flex">
-            <Link href="/login">
+            <Link href="/sign-in">
               <Button variant="ghost" size="sm">
                 Sign in
               </Button>
@@ -116,7 +116,7 @@ export function AppHeader() {
               </Link>
             ))}
             <div className="flex flex-col gap-2 pt-3">
-              <Link href="/login">
+              <Link href="/sign-in">
                 <Button variant="ghost" size="sm" className="w-full justify-start">
                   Sign in
                 </Button>

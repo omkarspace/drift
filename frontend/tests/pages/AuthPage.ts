@@ -3,7 +3,7 @@ import { BasePage } from './BasePage';
 
 export class AuthPage extends BasePage {
   async login(email: string, password: string) {
-    await this.goto('/login');
+    await this.goto('/sign-in');
     await this.page.fill('input[type="email"]', email);
     await this.page.fill('input[type="password"]', password);
     await this.page.click('button[type="submit"]');
@@ -11,7 +11,7 @@ export class AuthPage extends BasePage {
   }
 
   async signup(email: string, password: string, name?: string) {
-    await this.goto('/signup');
+    await this.goto('/sign-up');
     if (name) {
       await this.page.fill('input[id="fullName"]', name);
     }

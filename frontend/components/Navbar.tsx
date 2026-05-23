@@ -32,7 +32,7 @@ export function Navbar() {
   const [theme, setTheme] = useState("system")
 
   const isDashboard = pathname === "/dashboard"
-  const isLogin = pathname === "/login"
+  const isLogin = pathname === "/sign-in"
   const isModelPage = pathname === "/models"
   const isLLMPage = pathname === "/llm"
   const isHealthPage = pathname === "/health"
@@ -169,7 +169,7 @@ export function Navbar() {
                     )}
                   </div>
 
-                  <Link href="/login">
+                  <Link href="/sign-in">
                     <Button variant="outline" size="sm">
                       Login
                     </Button>

@@ -25,9 +25,8 @@ export const PRIVATE_ROUTES: RouteMeta[] = [
 
 export const PUBLIC_ROUTES: RouteMeta[] = [
   { path: '/', heading: /See your models|in real-time/i, authRequired: false },
-  { path: '/login', heading: /Drift/i, authRequired: false },
-  { path: '/signup', heading: /Create Account/i, authRequired: false },
-  { path: '/forgot-password', heading: /Reset Password/i, authRequired: false },
+  { path: '/sign-in', heading: /Drift/i, authRequired: false },
+  { path: '/sign-up', heading: /Create Account/i, authRequired: false },
   { path: '/health', heading: /System Health/i, authRequired: false },
   { path: '/terms', heading: /Terms of Service/i, authRequired: false },
   { path: '/privacy', heading: /Privacy Policy/i, authRequired: false },

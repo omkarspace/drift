@@ -27,7 +27,7 @@ function AuthCallbackContent() {
       return () => clearTimeout(timer)
     }
 
-    router.push('/login')
+    router.push('/sign-in')
   }, [searchParams, router])
 
   if (error) {
@@ -37,7 +37,7 @@ function AuthCallbackContent() {
           <h1 className="text-2xl font-bold text-destructive mb-4">Authentication Error</h1>
           <p className="text-muted-foreground mb-4">{error}</p>
           <button
-            onClick={() => router.push('/login')}
+            onClick={() => router.push('/sign-in')}
             className="px-4 py-3 min-h-[44px] text-primary hover:underline rounded"
           >
             Back to Login

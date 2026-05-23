@@ -7,7 +7,7 @@ export const TEST_USER = {
 
 /** Performs full login via Clerk sign-in form. Requires real credentials in env vars. */
 export async function loginAsTestUser(page: Page) {
-  await page.goto('/login');
+  await page.goto('/sign-in');
   await page.fill('input[type="email"]', TEST_USER.email);
   await page.fill('input[type="password"]', TEST_USER.password);
   await page.waitForTimeout(300);
