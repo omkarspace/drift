@@ -1,0 +1,119 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What-If Sandbox Layout</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body { background: #0f1117; font-family: system-ui, sans-serif; }
+.card { background: #1a1d2e; border: 1px solid #2a2d3e; border-radius: 12px; padding: 24px; }
+.badge-critical { background: rgba(239,68,68,0.15); color: #ef4444; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.badge-warning { background: rgba(234,179,8,0.15); color: #eab308; }
+.badge-none { background: rgba(34,197,94,0.15); color: #22c55e; }
+</style>
+</head>
+<body class="text-gray-100 p-8">
+<div class="max-w-5xl mx-auto space-y-6">
+
+<h1 class="text-2xl font-bold flex items-center gap-3">
+  <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-sm font-bold">W</span>
+  What-If Sandbox
+</h1>
+
+<!-- Top: Upload Area -->
+<div class="card border-dashed border-2 border-cyan-500/30">
+  <div class="flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
+        <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+      </div>
+      <div>
+        <p class="font-semibold text-sm">Upload proposed dataset (CSV)</p>
+        <p class="text-xs text-gray-500">Compare against your model's baseline to predict drift</p>
+      </div>
+    </div>
+    <div class="flex gap-3 items-center">
+      <select class="bg-[#0f1117] border border-gray-700 rounded-lg px-3 py-2 text-xs text-gray-400">
+        <option>iris-classifier</option>
+        <option>churn-prediction-v2</option>
+      </select>
+      <button class="px-5 py-2 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg text-sm font-semibold hover:opacity-90 transition">Analyze</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result: Summary Cards -->
+<div class="grid grid-cols-4 gap-4">
+  <div class="card text-center">
+    <p class="text-xs text-gray-500 mb-1">Drift Prediction</p>
+    <span class="badge-critical">⚠ Drift Expected</span>
+  </div>
+  <div class="card text-center">
+    <p class="text-xs text-gray-500 mb-1">Time to Drift</p>
+    <p class="text-sm font-bold text-amber-400">within 48 hours</p>
+  </div>
+  <div class="card text-center">
+    <p class="text-xs text-gray-500 mb-1">Confidence</p>
+    <p class="text-sm font-bold text-cyan-400">87.3%</p>
+  </div>
+  <div class="card text-center">
+    <p class="text-xs text-gray-500 mb-1">Severity</p>
+    <span class="badge-warning">Warning</span>
+  </div>
+</div>
+
+<!-- Result: Recommendation -->
+<div class="card border-l-4 border-l-amber-500">
+  <div class="flex items-start gap-3">
+    <svg class="w-5 h-5 text-amber-400 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
+    <div>
+      <p class="text-sm font-semibold text-amber-300">Recommendation</p>
+      <p class="text-sm text-gray-400 mt-1">Review and potentially retrain before deploying. The proposed dataset shows significant drift in 3 of 8 features.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Result: Per-Feature Analysis -->
+<div class="card">
+  <h2 class="text-sm font-semibold mb-4">Feature Analysis</h2>
+  <div class="space-y-3">
+    <div class="flex items-center gap-4 p-3 rounded-lg bg-[#0f1117]">
+      <div class="flex-1">
+        <p class="text-sm font-medium">sepal_length</p>
+        <div class="flex items-center gap-2 mt-1">
+          <div class="flex-1 h-2 rounded-full bg-gray-700"><div class="h-2 rounded-full bg-red-500" style="width:78%"></div></div>
+          <span class="text-xs text-red-400 font-medium">0.78</span>
+        </div>
+      </div>
+      <span class="badge-critical text-xs">High Drift</span>
+      <span class="text-xs text-gray-500">μ: 5.84 → 6.92</span>
+    </div>
+    <div class="flex items-center gap-4 p-3 rounded-lg bg-[#0f1117]">
+      <div class="flex-1">
+        <p class="text-sm font-medium">petal_width</p>
+        <div class="flex items-center gap-2 mt-1">
+          <div class="flex-1 h-2 rounded-full bg-gray-700"><div class="h-2 rounded-full bg-yellow-500" style="width:45%"></div></div>
+          <span class="text-xs text-yellow-400 font-medium">0.45</span>
+        </div>
+      </div>
+      <span class="badge-warning text-xs">Moderate</span>
+      <span class="text-xs text-gray-500">μ: 1.30 → 1.65</span>
+    </div>
+    <div class="flex items-center gap-4 p-3 rounded-lg bg-[#0f1117]">
+      <div class="flex-1">
+        <p class="text-sm font-medium">sepal_width</p>
+        <div class="flex items-center gap-2 mt-1">
+          <div class="flex-1 h-2 rounded-full bg-gray-700"><div class="h-2 rounded-full bg-green-500" style="width:12%"></div></div>
+          <span class="text-xs text-green-400 font-medium">0.12</span>
+        </div>
+      </div>
+      <span class="badge-none text-xs">Stable</span>
+      <span class="text-xs text-gray-500">μ: 3.05 → 3.11</span>
+    </div>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

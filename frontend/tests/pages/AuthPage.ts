@@ -13,25 +13,24 @@ export class AuthPage extends BasePage {
   async signup(email: string, password: string, name?: string) {
     await this.goto('/signup');
     if (name) {
-      await this.page.fill('input[name="name"]', name);
+      await this.page.fill('input[id="fullName"]', name);
     }
     await this.page.fill('input[type="email"]', email);
-    await this.page.fill('input[type="password"]', password);
+    await this.page.fill('input[id="password"]', password);
     await this.page.click('button[type="submit"]');
     await this.page.waitForLoadState('networkidle');
   }
 
   async logout() {
-    await this.page.click('[data-testid="user-button"]');
-    await this.page.click('[data-testid="logout-button"]');
+    await this.page.getByText('Logout').first().click();
     await this.page.waitForLoadState('networkidle');
   }
 
   async isLoggedIn() {
-    return this.page.locator('[data-testid="user-button"]').isVisible();
+    return this.page.url().includes('/dashboard');
   }
 
   async getErrorMessage() {
-    return (await this.page.locator('[data-testid="auth-error"]').textContent()) ?? '';
+    return (await this.page.locator('text=Invalid, text=Error, text=failed').first().textContent().catch(() => '')) ?? '';
   }
 }

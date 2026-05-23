@@ -6,15 +6,14 @@ test.describe('Darpan Smoke Tests', () => {
     await page.goto('http://localhost:3000');
     
     // Wait for the page to be ready
-    await page.waitForLoad_state('networkidle');
+    await page.waitForLoadState('networkidle');
     
     // Check for the brand name "Darpan"
     const title = await page.title();
     console.log(`Page Title: ${title}`);
     
-    // Check for core UI elements (Health, Dashboard)
-    // We use flexible selectors to find "Health" or "Dashboard"
-    await expect(page.getByText(/Dashboard|Reflection/i)).toBeVisible({ timeout: 10000 });
+    // Check for core hero section content
+    await expect(page.getByText(/See your models|in real-time/i)).toBeVisible({ timeout: 10000 });
     
     // Take a screenshot to verify the Cyber Cyan / Deep Navy theme
     await page.screenshot({ path: 'tests/screenshots/branding-verify.png', fullPage: true });
@@ -24,10 +23,10 @@ test.describe('Darpan Smoke Tests', () => {
 
   test('should navigate to health view', async ({ page }) => {
     await page.goto('http://localhost:3000/health');
-    await page.waitForLoad_state('networkidle');
+    await page.waitForLoadState('networkidle');
     
-    // Check for "Reflection" terminology if updated, or just generic model health
-    await expect(page.getByText(/Health|Reflexive/i)).toBeVisible();
+    // Check for health page content
+    await expect(page.getByText(/System Health/i)).toBeVisible();
     
     console.log('Smoke test: Health view verified.');
   });

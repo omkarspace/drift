@@ -3,7 +3,7 @@ import { BasePage } from './BasePage';
 
 export class Navbar extends BasePage {
   async navigateTo(section: string) {
-    await this.page.click(`nav >> text=${section}`);
+    await this.page.getByRole('link', { name: section }).click();
     await this.page.waitForLoadState('networkidle');
   }
 

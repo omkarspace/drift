@@ -15,7 +15,9 @@ export class BasePage {
   }
 
   async verifyHeading(text: string | RegExp) {
-    await expect(this.page.locator('h1')).toContainText(text);
+    const headings = await this.page.locator('h1, h2').allTextContents();
+    const matches = headings.some(h => text instanceof RegExp ? text.test(h) : h.toLowerCase().includes(text.toLowerCase()));
+    expect(matches).toBeTruthy();
   }
 
   async verifyElement(testId: string) {
@@ -28,10 +30,10 @@ export class BasePage {
   }
 
   async getErrorState() {
-    return this.page.locator('[data-testid="error-boundary"]');
+    return this.page.locator('text=Something went wrong, text=Failed to load data');
   }
 
   async isErrorStateVisible() {
-    return this.page.locator('[data-testid="error-boundary"]').isVisible();
+    return this.page.locator('text=Something went wrong, text=Failed to load data').first().isVisible().catch(() => false);
   }
 }

@@ -459,3 +459,36 @@ export interface OnboardingStatusResponse {
   first_monitoring_run_complete: boolean;
   onboarding_complete: boolean;
 }
+
+// ========================
+// What-If Sandbox
+// ========================
+
+export interface SandboxModel {
+  id: string;
+  name: string;
+  last_baseline: string;
+}
+
+export interface SandboxModelsResponse {
+  models: SandboxModel[];
+}
+
+export interface FeatureDriftMetric {
+  expected_drift: number;
+  mean_shift: number;
+  severity: string;
+  baseline_mean: number;
+  proposed_mean: number;
+  projection: string;
+}
+
+export interface SandboxAnalyzeResponse {
+  will_trigger_drift: boolean;
+  time_to_drift: string;
+  severity: string;
+  confidence: number;
+  feature_analysis: Record<string, FeatureDriftMetric>;
+  llm_analysis: string | null;
+  recommendation: string;
+}

@@ -35,9 +35,9 @@ import type {
   PlatformHealthResponse,
   SimpleModelHealthResponse,
   OnboardingStatusResponse,
+  SandboxAnalyzeResponse,
+  SandboxModelsResponse,
 } from '@/types/api';
-import logger from './logger';
-import { getCurrentWorkspace } from './workspace';
 
 export type {
   LoginRequest,
@@ -69,6 +69,8 @@ export type {
   PlatformHealthResponse,
   SimpleModelHealthResponse,
   OnboardingStatusResponse,
+  SandboxAnalyzeResponse,
+  SandboxModelsResponse,
 } from '@/types/api';
 
 const API_BASE_URL = typeof window !== 'undefined'
@@ -559,6 +561,45 @@ class APIClient {
 
   async getPlainMetrics(): Promise<{ metrics: Array<{ technical: string; plain: string; value: number }> }> {
     return this.request('/metrics/plain');
+  }
+
+  // ========================
+  // What-If Sandbox
+  // ========================
+
+  private async postFormData<T>(endpoint: string, formData: FormData): Promise<T> {
+    const url = `${this.baseURL}${endpoint}`;
+    const headers: Record<string, string> = {};
+    const token = this.token || getAuthToken();
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+    const wsId = getCurrentWorkspace();
+    if (wsId) {
+      headers['X-Workspace-Id'] = wsId;
+    }
+    const response = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: formData,
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ detail: 'Request failed' }));
+      throw new Error(error.detail || `HTTP ${response.status}`);
+    }
+    return response.json();
+  }
+
+  async analyzeSandbox(file: File, modelId: string, baselineWindow: string = 'last_30_days'): Promise<SandboxAnalyzeResponse> {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('model_id', modelId);
+    formData.append('baseline_window', baselineWindow);
+    return this.postFormData<SandboxAnalyzeResponse>('/api/v1/sandbox/analyze', formData);
+  }
+
+  async listSandboxModels(): Promise<SandboxModelsResponse> {
+    return this.get<SandboxModelsResponse>('/api/v1/sandbox/models');
   }
 }
 

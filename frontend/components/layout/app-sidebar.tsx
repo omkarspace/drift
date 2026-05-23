@@ -9,6 +9,7 @@ import {
   LogOut,
   User,
   Sparkles,
+  FlaskConical,
 } from "lucide-react"
 
 import {
@@ -50,6 +51,11 @@ const navItems = [
     url: "/llm",
     icon: BrainCircuit,
     glow: true,
+  },
+  {
+    title: "What-If Sandbox",
+    url: "/sandbox",
+    icon: FlaskConical,
   },
 ]
 
