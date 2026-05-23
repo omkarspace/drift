@@ -29,3 +29,20 @@ def test_model_registration_rbac():
 def test_data_lineage_rbac_list():
     r = client.get("/data-lineage/list", headers={"X-User-Role": "admin"})
     assert r.status_code in (200, 204, 201)
+
+
+def test_predict_log_batch_rbac():
+    payload = {
+        "predictions": [
+            {"model_id": "test-model", "features": {"sepal_length": 5.1, "sepal_width": 3.5, "petal_length": 1.4, "petal_width": 0.2}, "prediction": 0, "confidence": 0.9}
+        ]
+    }
+    r = client.post("/predict/log/batch", json=payload, headers={"X-User-Role": "admin"})
+    assert r.status_code in (200, 201, 409)
+
+
+def test_guardrails_check_rbac():
+    r = client.post("/guardrails/check", json={"payload": {"features": [1, 2, 3]}})
+    assert r.status_code in (401, 403)
+    r = client.post("/guardrails/check", json={"payload": {"features": [1, 2, 3]}}, headers={"X-User-Role": "admin"})
+    assert r.status_code in (200, 201, 204)

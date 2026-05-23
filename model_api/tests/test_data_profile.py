@@ -21,3 +21,17 @@ def test_data_profile_endpoint_returns_profile():
         first = profile["columns"][0]
         assert "name" in first
         assert "stats" in first
+
+
+def test_data_profile_privacy_rbac():
+    resp = client.get("/data-profile/sample_dataset/privacy")
+    assert resp.status_code in (401, 403)
+    resp = client.get("/data-profile/sample_dataset/privacy", headers={"X-User-Role": "data_scientist"})
+    assert resp.status_code in (200, 401, 403)
+
+
+def test_data_profile_privacy_multi_role():
+    resp = client.get("/data-profile/sample_dataset/privacy", headers={"X-User-Role": "admin,data_scientist"})
+    assert resp.status_code in (200, 201, 204)
+    resp = client.get("/data-profile/sample_dataset/privacy", headers={"X-User-Role": "viewer,guest"})
+    assert resp.status_code in (401, 403)
