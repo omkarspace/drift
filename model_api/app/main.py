@@ -3,6 +3,7 @@ Darpan FastAPI Application Entry Point.
 """
 
 import logging
+import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -68,10 +69,16 @@ app = FastAPI(
 # Setup middleware
 setup_middleware(app)
 
-# Add CORS
+# CORS configuration — read allowed origins from env, fall back to dev defaults
+_cors_origins = os.getenv("CORS_ORIGINS", "")
+if _cors_origins:
+    origins = [o.strip() for o in _cors_origins.split(",")]
+else:
+    origins = ["http://localhost:3000"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
