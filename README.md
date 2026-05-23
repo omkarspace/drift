@@ -31,8 +31,6 @@
 
 ### Platform
 - **REST API** - Full-featured REST endpoints
-- **GraphQL API** - Alternative query interface
-- **WebSocket** - Real-time updates
 - **CLI** - Command-line interface
 
 ## 🚀 Quick Start
