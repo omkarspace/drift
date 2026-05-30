@@ -1,169 +1,114 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Check, ArrowRight, Sparkles } from "lucide-react";
+import Link from "next/link";
 import { motion } from "framer-motion";
+import { Check } from "lucide-react";
 
 const plans = [
   {
     name: "Open Source",
-    price: "Free",
-    period: "",
-    description: "Self-hosted, full control. Perfect for indie hackers and small teams.",
+    price: "$0",
+    period: "forever",
+    description: "For individual developers and small projects",
     features: [
-      "Unlimited models",
-      "Docker Compose setup",
-      "Grafana dashboards",
-      "Slack alerts",
+      "3 models",
+      "Basic drift detection",
       "Community support",
     ],
-    cta: "View on GitHub",
-    highlighted: false,
-    gradient: "",
+    cta: "Get Started",
+    href: "/sign-up",
+    popular: false,
   },
   {
-    name: "Cloud",
-    price: "$99",
-    period: "/month",
-    description: "Managed infrastructure. Zero DevOps, maximum insight.",
+    name: "Pro",
+    price: "$49",
+    period: "per model/mo",
+    description: "For teams that need advanced monitoring",
     features: [
-      "Everything in Open Source",
-      "Hosted Prometheus & Grafana",
-      "LLM cost tracking",
-      "Team collaboration",
-      "Cross-modal analytics",
+      "Unlimited models",
+      "Advanced alerts",
+      "Auto-remediation",
       "Priority support",
-      "99.9% SLA",
     ],
-    cta: "Start free trial",
-    highlighted: true,
-    gradient: "from-primary via-[hsl(var(--primary))] to-primary",
+    cta: "Start Free Trial",
+    href: "/sign-up",
+    popular: true,
   },
   {
     name: "Enterprise",
     price: "Custom",
-    period: "",
-    description: "For large ML teams with advanced compliance needs.",
+    period: "pricing",
+    description: "For organizations with compliance needs",
     features: [
-      "Everything in Cloud",
-      "Kubernetes deployment",
-      "SSO & RBAC",
-      "Custom integrations",
+      "Unlimited models",
+      "Custom rules",
+      "SLA guarantee",
       "Dedicated support",
-      "On-premise option",
     ],
-    cta: "Contact sales",
-    highlighted: false,
-    gradient: "",
+    cta: "Contact Sales",
+    href: "/contact",
+    popular: false,
   },
 ];
 
 export function Pricing() {
   return (
-    <section id="pricing" className="relative py-24 lg:py-32 overflow-hidden">
-      {/* Background */}
-      <div className="pointer-events-none absolute inset-0 -z-10">
-        <div 
-          className="absolute top-0 left-1/4 h-[500px] w-[500px] rounded-full opacity-10 blur-[120px] dark:opacity-15"
-          style={{ background: 'oklch(0.6 0.18 180)' }}
-        />
-        <div 
-          className="absolute bottom-0 right-1/4 h-[400px] w-[400px] rounded-full opacity-10 blur-[100px] dark:opacity-15"
-          style={{ background: 'oklch(0.55 0.2 260)' }}
-        />
-      </div>
+    <section id="pricing" className="py-24">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 className="text-3xl sm:text-4xl font-bold text-white text-center mb-16">
+          Simple, transparent pricing
+        </h2>
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="mx-auto max-w-xl text-center"
-        >
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground/60 mb-4">
-            Pricing
-          </p>
-          <h2 className="text-balance text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">
-            Start free, scale with{" "}
-            <span className="text-foreground">confidence</span>
-          </h2>
-          <p className="mt-4 text-pretty text-muted-foreground sm:text-lg">
-            Open source at heart. Cloud when you need it.
-          </p>
-        </motion.div>
-
-        <div className="mt-14 grid gap-4 lg:grid-cols-3 sm:mt-16">
-          {plans.map((plan, index) => (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+          {plans.map((plan, i) => (
             <motion.div
               key={plan.name}
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className={`group relative overflow-hidden rounded-2xl border p-6 transition-all duration-500 hover:-translate-y-1 sm:p-8 ${
-                plan.highlighted
-                  ? "border-[hsl(var(--primary))]/30 bg-card/40 shadow-lg shadow-[hsl(var(--primary))]/5"
-                  : "border-border/30 bg-card/20 hover:border-border/50"
+              transition={{ delay: i * 0.1 }}
+              className={`glass rounded-2xl p-8 ${
+                plan.popular
+                  ? "border border-emerald-400/50 shadow-[0_0_30px_rgba(52,211,153,0.15)]"
+                  : ""
               }`}
             >
-              {/* Animated gradient border for highlighted */}
-              {plan.highlighted && (
-                <>
-                  <div className="absolute inset-0 -z-10 rounded-2xl bg-gradient-to-br from-primary/10 via-[hsl(var(--primary))]/5 to-primary/10" />
-                  <div className="absolute -top-px left-8 right-8 h-px bg-gradient-to-r from-transparent via-[hsl(var(--primary))]/50 to-transparent" />
-                  <div className="absolute top-4 right-4">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-primary to-primary px-2.5 py-0.5 text-[10px] font-semibold text-primary-foreground dark:text-black">
-                      <Sparkles className="h-2.5 w-2.5" />
-                      Popular
-                    </span>
-                  </div>
-                </>
-              )}
-              
-              <div>
-                <h3 className="text-sm font-semibold text-muted-foreground">{plan.name}</h3>
-                <div className="mt-4 flex items-baseline gap-1">
-                  <span className="text-4xl font-black tracking-tight sm:text-5xl">
-                    {plan.price}
-                  </span>
-                  {plan.period && (
-                    <span className="text-sm text-muted-foreground">{plan.period}</span>
-                  )}
+              {plan.popular && (
+                <div className="text-xs font-semibold text-emerald-400 mb-4">
+                  ★ Most Popular
                 </div>
-                <p className="mt-2 text-sm text-muted-foreground">{plan.description}</p>
+              )}
+              <h3 className="text-xl font-semibold text-white mb-2">
+                {plan.name}
+              </h3>
+              <div className="flex items-baseline gap-1 mb-4">
+                <span className="text-4xl font-bold text-white">
+                  {plan.price}
+                </span>
+                <span className="text-zinc-400 text-sm">{plan.period}</span>
               </div>
-
-              <ul className="mt-8 space-y-3">
+              <p className="text-zinc-400 text-sm mb-6">{plan.description}</p>
+              <ul className="space-y-3 mb-8">
                 {plan.features.map((feature) => (
-                  <li key={feature} className="flex items-start gap-3 text-sm">
-                    <div className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                      plan.highlighted 
-                        ? "bg-[hsl(var(--primary))]/15 text-[hsl(var(--primary))]" 
-                        : "bg-muted text-foreground/40"
-                    }`}>
-                      <Check className="h-3 w-3" />
-                    </div>
-                    <span className="text-muted-foreground">{feature}</span>
+                  <li
+                    key={feature}
+                    className="flex items-center gap-2 text-sm text-zinc-300"
+                  >
+                    <Check className="w-4 h-4 text-emerald-400" />
+                    {feature}
                   </li>
                 ))}
               </ul>
-
-              <Button
-                className={`group/btn mt-8 w-full rounded-full h-11 ${
-                  plan.highlighted
-                    ? "relative overflow-hidden text-primary-foreground dark:text-black shadow-lg shadow-[hsl(var(--primary))]/20 hover:text-primary-foreground"
-                    : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+              <Link
+                href={plan.href}
+                className={`block text-center py-3 rounded-lg font-semibold transition-colors ${
+                  plan.popular
+                    ? "bg-emerald-400 text-black hover:bg-emerald-300"
+                    : "border border-white/20 text-white hover:bg-white/5"
                 }`}
               >
-                {plan.highlighted && (
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary via-[hsl(var(--primary))] to-primary animate-gradient" />
-                )}
-                <span className="relative flex items-center gap-1.5">
-                  {plan.cta}
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover/btn:translate-x-0.5" />
-                </span>
-              </Button>
+                {plan.cta}
+              </Link>
             </motion.div>
           ))}
         </div>
