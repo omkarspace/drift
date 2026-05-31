@@ -90,6 +90,13 @@ export type {
   PromptVersionResponse,
   PromptDiffResponse,
 } from '@/types/api';
+import { getCurrentWorkspace } from '@/lib/workspace';
+
+const logger = {
+  info: (...args: unknown[]) => console.info('[API]', ...args),
+  warn: (...args: unknown[]) => console.warn('[API]', ...args),
+  error: (...args: unknown[]) => console.error('[API]', ...args),
+};
 
 const API_BASE_URL = typeof window !== 'undefined'
   ? (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000')

@@ -7,7 +7,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 
 const PROMETHEUS_URL = process.env.NEXT_PUBLIC_PROMETHEUS_URL || 
-                     (typeof window !== 'undefined' ? window.ENV?.PROMETHEUS_URL : null) ||
                      'http://localhost:9090'
 
 const CACHE_TTL_MS = 30000

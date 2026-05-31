@@ -1,7 +1,18 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Action, mockActions, WeeklyStats } from "@/lib/mock-action-data";
+import { Action, mockActions } from "@/lib/mock-action-data";
+
+interface WeeklyStats {
+  totalModels: number;
+  activeModels: number;
+  remediations: number;
+  lossPrevented: number;
+  systemFidelity: number;
+  fidelityChange: number;
+  alertsTriggered: number;
+  avgDrift: number;
+}
 
 interface DashboardData {
   actions: Action[];

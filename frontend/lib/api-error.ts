@@ -57,7 +57,7 @@ export function createApiHandler(baseUrl: string, defaultHeaders: HeadersInit = 
     async get<T>(path: string, options?: RequestInit): Promise<T | null> {
       return handleApiRequest<T>(
         fetch(`${baseUrl}${path}`, { ...options, headers: { ...defaultHeaders, ...options?.headers } }),
-        { skipToast: options?.headers?.['Skip-Toast'] === 'true' } as any
+        { skipToast: (options?.headers as Record<string, string>)?.['Skip-Toast'] === 'true' }
       )
     },
 
@@ -69,7 +69,7 @@ export function createApiHandler(baseUrl: string, defaultHeaders: HeadersInit = 
           headers: { 'Content-Type': 'application/json', ...defaultHeaders, ...options?.headers },
           body: body ? JSON.stringify(body) : undefined,
         }),
-        { skipToast: options?.headers?.['Skip-Toast'] === 'true' } as any
+        { skipToast: (options?.headers as Record<string, string>)?.['Skip-Toast'] === 'true' }
       )
     },
 
