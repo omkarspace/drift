@@ -2,20 +2,18 @@ import os
 from typing import List, Literal
 from pydantic import BaseModel, Field, field_validator
 
-
 Environment = Literal["development", "staging", "production"]
 
 
 class EnvironmentConfig(BaseModel):
     """Environment configuration with validation."""
-    
+
     ENVIRONMENT: Environment = Field(
-        default="development",
-        description="Runtime environment"
+        default="development", description="Runtime environment"
     )
     DEBUG_MODE: bool = Field(default=False)
     LOG_LEVEL: str = Field(default="INFO")
-    
+
     @field_validator("LOG_LEVEL")
     @classmethod
     def validate_log_level(cls, v: str) -> str:
@@ -23,7 +21,7 @@ class EnvironmentConfig(BaseModel):
         if v.upper() not in allowed:
             return "INFO"
         return v.upper()
-    
+
     @field_validator("ENVIRONMENT")
     @classmethod
     def validate_environment(cls, v: str) -> str:
@@ -31,15 +29,15 @@ class EnvironmentConfig(BaseModel):
         if v.lower() not in allowed:
             raise ValueError(f"ENVIRONMENT must be one of: {allowed}")
         return v.lower()
-    
+
     @property
     def is_production(self) -> bool:
         return self.ENVIRONMENT == "production"
-    
+
     @property
     def is_development(self) -> bool:
         return self.ENVIRONMENT == "development"
-    
+
     @property
     def is_staging(self) -> bool:
         return self.ENVIRONMENT == "staging"
@@ -67,20 +65,22 @@ def get_env_or_fail(key: str, description: str = "") -> str:
     """Get environment variable or raise error if not set."""
     value = os.environ.get(key)
     if not value:
-        raise ValueError(f"Required environment variable '{key}' is not set. {description}")
+        raise ValueError(
+            f"Required environment variable '{key}' is not set. {description}"
+        )
     return value
 
 
 class DatabaseConfig(BaseModel):
     """Database configuration."""
-    
+
     DATABASE_URL: str = Field(default="")
     POSTGRES_HOST: str = Field(default="localhost")
     POSTGRES_PORT: int = Field(default=5432)
     POSTGRES_DB: str = Field(default="darpan")
     POSTGRES_USER: str = Field(default="darpan")
     POSTGRES_PASSWORD: str = Field(default="")
-    
+
     @field_validator("DATABASE_URL")
     @classmethod
     def build_database_url(cls, v: str, info) -> str:
@@ -112,13 +112,13 @@ def get_database_config() -> DatabaseConfig:
 
 class RedisConfig(BaseModel):
     """Redis configuration."""
-    
+
     REDIS_URL: str = Field(default="redis://localhost:6379")
     REDIS_HOST: str = Field(default="localhost")
     REDIS_PORT: int = Field(default=6379)
     REDIS_PASSWORD: str = Field(default="")
     REDIS_DB: int = Field(default=0)
-    
+
     @field_validator("REDIS_URL")
     @classmethod
     def build_redis_url(cls, v: str, info) -> str:
@@ -147,14 +147,14 @@ def get_redis_config() -> RedisConfig:
 def validate_environment() -> List[str]:
     """Validate the entire environment configuration."""
     issues = []
-    
+
     env = get_environment()
-    
+
     if env.is_production and env.DEBUG_MODE:
         issues.append("DEBUG_MODE should be false in production")
-    
+
     missing = validate_required_env_vars(["ENVIRONMENT"])
     if missing:
         issues.append(f"Missing required env vars: {missing}")
-    
+
     return issues

@@ -14,13 +14,12 @@ from app.security.users import get_user_by_username, User
 from app.security.api_keys import api_key_manager
 from app.database import current_tenant_id
 
-
 security = HTTPBearer(auto_error=False)
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 
 async def get_current_user(
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
 ) -> User:
     if not credentials:
         raise HTTPException(
@@ -45,12 +44,11 @@ async def get_current_user(
 
 
 async def get_current_active_user(
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(get_current_user),
 ) -> User:
     if current_user.disabled:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Inactive user"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Inactive user"
         )
     return current_user
 
@@ -60,15 +58,16 @@ def require_scope(required_scope: str):
         if required_scope not in user.scopes and "admin" not in user.scopes:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail=f"Insufficient permissions. Required scope: {required_scope}"
+                detail=f"Insufficient permissions. Required scope: {required_scope}",
             )
         return user
+
     return scope_checker
 
 
 async def verify_api_key_or_token(
     api_key: Optional[str] = Depends(api_key_header),
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security)
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
 ) -> Dict[str, Any]:
     if api_key:
         key_data = api_key_manager.verify_key(api_key)
@@ -81,7 +80,7 @@ async def verify_api_key_or_token(
                 "name": key_data.name,
                 "scopes": key_data.scopes,
                 "rate_limit": key_data.rate_limit,
-                "tenant_id": key_data.tenant_id
+                "tenant_id": key_data.tenant_id,
             }
 
     if credentials:
@@ -95,7 +94,7 @@ async def verify_api_key_or_token(
                 "type": "jwt",
                 "id": token_data.sub,
                 "scopes": token_data.scopes,
-                "tenant_id": user.tenant_id if user else None
+                "tenant_id": user.tenant_id if user else None,
             }
         except HTTPException:
             pass
@@ -122,13 +121,15 @@ class UserRole(BaseModel):
 def _sanitize_role(role: str) -> str:
     if not role:
         return ""
-    sanitized = re.sub(r'[^a-z_]', '', role.lower().strip())
+    sanitized = re.sub(r"[^a-z_]", "", role.lower().strip())
     if sanitized not in ALLOWED_ROLES:
         return ""
     return sanitized
 
 
-def _get_user_role(x_user_role: Optional[str] = Header(None, alias="X-User-Role")) -> UserRole:
+def _get_user_role(
+    x_user_role: Optional[str] = Header(None, alias="X-User-Role")
+) -> UserRole:
     if not x_user_role:
         raise HTTPException(status_code=401, detail="Missing X-User-Role header")
 
@@ -136,12 +137,17 @@ def _get_user_role(x_user_role: Optional[str] = Header(None, alias="X-User-Role"
         roles = [_sanitize_role(r) for r in x_user_role.split(",")]
         roles = [r for r in roles if r]
         if not roles:
-            raise HTTPException(status_code=403, detail="Invalid role: no valid roles found")
+            raise HTTPException(
+                status_code=403, detail="Invalid role: no valid roles found"
+            )
         return UserRole(role=roles[0], roles=roles)
 
     role = _sanitize_role(x_user_role)
     if not role:
-        raise HTTPException(status_code=403, detail=f"Invalid role. Must be one of: {', '.join(ALLOWED_ROLES)}")
+        raise HTTPException(
+            status_code=403,
+            detail=f"Invalid role. Must be one of: {', '.join(ALLOWED_ROLES)}",
+        )
 
     return UserRole(role=role, roles=[role])
 
@@ -152,8 +158,9 @@ def require_roles(required: List[str]):
             return user
         raise HTTPException(
             status_code=403,
-            detail=f"Forbidden: requires one of {required}, but user has {user.roles}"
+            detail=f"Forbidden: requires one of {required}, but user has {user.roles}",
         )
+
     return _inner
 
 
@@ -163,8 +170,9 @@ def require_all_roles(required: List[str]):
             return user
         raise HTTPException(
             status_code=403,
-            detail=f"Forbidden: requires all of {required}, but user has {user.roles}"
+            detail=f"Forbidden: requires all of {required}, but user has {user.roles}",
         )
+
     return _inner
 
 

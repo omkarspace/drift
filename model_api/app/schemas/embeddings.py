@@ -8,15 +8,21 @@ class EmbeddingPoint(BaseModel):
     id: str = Field(..., description="Unique point identifier")
     vector: List[float] = Field(..., description="Raw embedding vector")
     label: Optional[str] = Field(None, description="Label / class for coloring")
-    timestamp: Optional[str] = Field(None, description="ISO timestamp for temporal coloring")
+    timestamp: Optional[str] = Field(
+        None, description="ISO timestamp for temporal coloring"
+    )
     metadata: Optional[Dict[str, Any]] = Field(None, description="Arbitrary metadata")
 
 
 class EmbeddingProjectionRequest(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
-    points: List[EmbeddingPoint] = Field(..., description="Embedding points to project", max_length=10000)
+    points: List[EmbeddingPoint] = Field(
+        ..., description="Embedding points to project", max_length=10000
+    )
     method: str = Field(default="pca", description="Projection method: pca, umap, tsne")
-    n_components: int = Field(default=2, ge=2, le=3, description="Output dimensions (2 or 3)")
+    n_components: int = Field(
+        default=2, ge=2, le=3, description="Output dimensions (2 or 3)"
+    )
 
 
 class ProjectedPoint(BaseModel):

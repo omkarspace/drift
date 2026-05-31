@@ -12,11 +12,7 @@ def test_create_api_key():
     """Test creating a new API key."""
     response = client.post(
         "/api/v1/api-keys",
-        json={
-            "name": "Test Key",
-            "scopes": ["read:all"],
-            "expires_days": 30
-        }
+        json={"name": "Test Key", "scopes": ["read:all"], "expires_days": 30},
     )
     assert response.status_code == 200
     data = response.json()
@@ -29,10 +25,9 @@ def test_list_api_keys():
     """Test listing API keys."""
     # First create a key
     client.post(
-        "/api/v1/api-keys",
-        json={"name": "List Test Key", "scopes": ["read:models"]}
+        "/api/v1/api-keys", json={"name": "List Test Key", "scopes": ["read:models"]}
     )
-    
+
     response = client.get("/api/v1/api-keys")
     assert response.status_code == 200
     keys = response.json()
@@ -42,8 +37,7 @@ def test_list_api_keys():
 def test_api_key_prefix():
     """Test that API key prefix is correct."""
     response = client.post(
-        "/api/v1/api-keys",
-        json={"name": "Prefix Test", "scopes": ["read:all"]}
+        "/api/v1/api-keys", json={"name": "Prefix Test", "scopes": ["read:all"]}
     )
     data = response.json()
     assert data["key_prefix"].endswith("...")

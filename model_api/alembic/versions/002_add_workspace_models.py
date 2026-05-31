@@ -25,7 +25,9 @@ def upgrade():
     op.add_column("workspaces", sa.Column("settings", sa.Text(), server_default="{}"))
 
     # Backfill slug from name for existing rows
-    op.execute("UPDATE workspaces SET slug = LOWER(REPLACE(name, ' ', '-')) WHERE slug IS NULL")
+    op.execute(
+        "UPDATE workspaces SET slug = LOWER(REPLACE(name, ' ', '-')) WHERE slug IS NULL"
+    )
     op.execute("UPDATE workspaces SET owner_id = 'migrated' WHERE owner_id IS NULL")
 
     # Make columns non-nullable after backfill
@@ -40,7 +42,13 @@ def upgrade():
     op.create_table(
         "workspace_members",
         sa.Column("id", sa.String(36), primary_key=True),
-        sa.Column("workspace_id", sa.String(36), sa.ForeignKey("workspaces.id"), nullable=False, index=True),
+        sa.Column(
+            "workspace_id",
+            sa.String(36),
+            sa.ForeignKey("workspaces.id"),
+            nullable=False,
+            index=True,
+        ),
         sa.Column("user_id", sa.String(36), nullable=False, index=True),
         sa.Column("role", sa.String(20), nullable=False, server_default="viewer"),
         sa.Column("joined_at", sa.DateTime(), server_default=sa.text("now()")),
@@ -51,7 +59,13 @@ def upgrade():
     op.create_table(
         "workspace_invitations",
         sa.Column("id", sa.String(36), primary_key=True),
-        sa.Column("workspace_id", sa.String(36), sa.ForeignKey("workspaces.id"), nullable=False, index=True),
+        sa.Column(
+            "workspace_id",
+            sa.String(36),
+            sa.ForeignKey("workspaces.id"),
+            nullable=False,
+            index=True,
+        ),
         sa.Column("email", sa.String(255), nullable=False),
         sa.Column("role", sa.String(20), nullable=False, server_default="viewer"),
         sa.Column("token", sa.String(64), unique=True, nullable=False, index=True),

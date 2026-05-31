@@ -3,8 +3,10 @@ import logging
 from fastapi import APIRouter, Depends
 
 from app.schemas.embeddings import (
-    EmbeddingProjectionRequest, EmbeddingProjectionResponse,
-    EmbeddingDriftScoreRequest, EmbeddingDriftScoreResponse,
+    EmbeddingProjectionRequest,
+    EmbeddingProjectionResponse,
+    EmbeddingDriftScoreRequest,
+    EmbeddingDriftScoreResponse,
 )
 from app.services.embedding_drift import project_embeddings, compute_embedding_drift
 from app.security import verify_api_key_or_token

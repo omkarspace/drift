@@ -33,8 +33,8 @@ def project_pca(
     U, S, Vt = np.linalg.svd(X, full_matrices=False)
     projected = U[:, :n_components] * S[:n_components]
 
-    total_var = np.sum(S ** 2)
-    explained = [float(s ** 2 / total_var) for s in S[:n_components]]
+    total_var = np.sum(S**2)
+    explained = [float(s**2 / total_var) for s in S[:n_components]]
 
     return projected.tolist(), explained
 
@@ -68,7 +68,9 @@ def project_tsne(
         return project_pca(vectors, n_components)
 
     X = _to_matrix(vectors)
-    tsne = TSNE(n_components=n_components, random_state=42, perplexity=min(30, len(X) - 1))
+    tsne = TSNE(
+        n_components=n_components, random_state=42, perplexity=min(30, len(X) - 1)
+    )
     projected = tsne.fit_transform(X)
     return projected.tolist(), None
 
@@ -119,6 +121,7 @@ async def compute_embedding_drift(
 
     if method == "mmd":
         from sklearn.metrics.pairwise import rbf_kernel
+
         K_xx = rbf_kernel(ref, ref)
         K_yy = rbf_kernel(prod, prod)
         K_xy = rbf_kernel(ref, prod)
@@ -127,15 +130,14 @@ async def compute_embedding_drift(
         n = prod.shape[0]
 
         mmd = (
-            np.sum(K_xx) / (m * m) +
-            np.sum(K_yy) / (n * n) -
-            2 * np.sum(K_xy) / (m * n)
+            np.sum(K_xx) / (m * m) + np.sum(K_yy) / (n * n) - 2 * np.sum(K_xy) / (m * n)
         )
         drift_score = float(np.sqrt(max(0, mmd)))
         p_value = None
 
     elif method == "cosine":
         from sklearn.metrics.pairwise import cosine_distances
+
         ref_mean = ref.mean(axis=0, keepdims=True)
         prod_mean = prod.mean(axis=0, keepdims=True)
         dist = cosine_distances(ref_mean, prod_mean)[0][0]
@@ -146,11 +148,7 @@ async def compute_embedding_drift(
         d_ref = np.linalg.norm(ref[:, None] - ref[None, :], axis=2)
         d_prod = np.linalg.norm(prod[:, None] - prod[None, :], axis=2)
         d_cross = np.linalg.norm(ref[:, None] - prod[None, :], axis=2)
-        energy = (
-            2 * d_cross.mean() -
-            d_ref.mean() -
-            d_prod.mean()
-        )
+        energy = 2 * d_cross.mean() - d_ref.mean() - d_prod.mean()
         drift_score = float(energy)
         p_value = None
     else:

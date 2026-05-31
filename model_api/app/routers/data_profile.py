@@ -6,15 +6,17 @@ returns a synthetic profile for testing.
 """
 
 from __future__ import annotations
+import logging
 import pandas as pd
 from app.privacy_profile import privacy_profile_dataframe
 
 import os
 from typing import Any, Dict, List
 from fastapi import APIRouter, Depends
-
 from app.security import require_roles
 from app.audit import log_action
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/data-profile", tags=["DataProfile"])
 
@@ -30,7 +32,7 @@ def _load_dataset(dataset_name: str) -> pd.DataFrame:
         if os.path.exists(path) and os.path.getsize(path) > 0:
             try:
                 return pd.read_csv(path)
-            except Exception:
+            except (pd.errors.ParserError, pd.errors.EmptyDataError):
                 continue
     # Fallback to synthetic sample if no file found
     data = {
@@ -47,15 +49,21 @@ def _summarize_column(name: str, s: pd.Series) -> Dict[str, Any]:
     missing = int(s.isna().sum())
     missing_pct = (missing / total) if total else 0.0
     unique = int(s.nunique(dropna=True))
-    stats: Dict[str, Any] = {"dtype": dtype, "missing_pct": missing_pct, "unique_values": unique}
+    stats: Dict[str, Any] = {
+        "dtype": dtype,
+        "missing_pct": missing_pct,
+        "unique_values": unique,
+    }
 
     if pd.api.types.is_numeric_dtype(s):
-        stats.update({
-            "min": float(s.min()) if total else None,
-            "max": float(s.max()) if total else None,
-            "mean": float(s.mean()) if total else None,
-            "std": float(s.std()) if total else None,
-        })
+        stats.update(
+            {
+                "min": float(s.min()) if total else None,
+                "max": float(s.max()) if total else None,
+                "mean": float(s.mean()) if total else None,
+                "std": float(s.std()) if total else None,
+            }
+        )
     else:
         # Categorical/string: provide a small distribution snapshot
         if total:
@@ -79,13 +87,23 @@ def _summarize_dataframe(df: pd.DataFrame) -> Dict[str, Any]:
 
 
 @router.get("/{dataset_name}/privacy")
-async def privacy_profile(dataset_name: str, role: str = Depends(require_roles(['admin','data_scientist']))) -> Dict[str, Any]:
+async def privacy_profile(
+    dataset_name: str, role: str = Depends(require_roles(["admin", "data_scientist"]))
+) -> Dict[str, Any]:
     """Return a privacy-preserving profile for the dataset."""
-    log_action(action="privacy_profile_access", user=None, user_id=None, user_role=role, resource=f"data-profile/{dataset_name}", details={})
+    log_action(
+        action="privacy_profile_access",
+        user=None,
+        user_id=None,
+        user_role=role,
+        resource=f"data-profile/{dataset_name}",
+        details={},
+    )
     df = _load_dataset(dataset_name)
     try:
         prof = privacy_profile_dataframe(df)
-    except Exception:
+    except Exception as e:
+        logger.warning("Failed to generate privacy profile: %s", e)
         prof = {}
     return {
         "dataset": dataset_name,
@@ -94,14 +112,23 @@ async def privacy_profile(dataset_name: str, role: str = Depends(require_roles([
 
 
 @router.get("/{dataset_name}")
-async def data_profile(dataset_name: str, role: str = Depends(require_roles(['admin','data_scientist']))) -> Dict[str, Any]:
+async def data_profile(
+    dataset_name: str, role: str = Depends(require_roles(["admin", "data_scientist"]))
+) -> Dict[str, Any]:
     """Return a data profile for the given dataset name.
 
     If the dataset CSV exists at known paths, profile it; otherwise, return a synthetic profile.
     """
     df = _load_dataset(dataset_name)
     profile = _summarize_dataframe(df)
-    log_action(action="data_profile_access", user=None, user_id=None, user_role=role, resource=f"data-profile/{dataset_name}", details={"dataset": dataset_name})
+    log_action(
+        action="data_profile_access",
+        user=None,
+        user_id=None,
+        user_role=role,
+        resource=f"data-profile/{dataset_name}",
+        details={"dataset": dataset_name},
+    )
     return {
         "dataset": dataset_name,
         "profile": profile,

@@ -7,7 +7,9 @@ class EvalCase(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
     input: str = Field(..., description="User input / question")
     output: str = Field(..., description="Model response to evaluate")
-    expected_context: Optional[List[str]] = Field(None, description="Retrieved context chunks")
+    expected_context: Optional[List[str]] = Field(
+        None, description="Retrieved context chunks"
+    )
     ground_truth: Optional[str] = Field(None, description="Expected correct answer")
 
 
@@ -56,7 +58,9 @@ class DatasetCreateRequest(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
     name: str = Field(..., description="Dataset name")
     description: Optional[str] = Field(None, description="Dataset description")
-    cases: List[EvalCase] = Field(default_factory=list, description="Initial test cases")
+    cases: List[EvalCase] = Field(
+        default_factory=list, description="Initial test cases"
+    )
 
 
 class DatasetCaseAddRequest(BaseModel):

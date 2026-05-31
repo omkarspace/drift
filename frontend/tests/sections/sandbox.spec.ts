@@ -39,7 +39,7 @@ test.describe('What-If Sandbox', () => {
     // Only run this test if a real model is available (backend running)
     const options = await page.locator('select option').all();
     if (options.length <= 1) {
-      test.skip(!!'No model loaded - backend unavailable');
+      test.skip();
       return;
     }
     const fileInput = page.locator('input[type="file"]');

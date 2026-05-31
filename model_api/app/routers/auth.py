@@ -1,7 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
@@ -25,11 +24,12 @@ def refresh_token(request: RefreshRequest):
     """Refresh an authentication token."""
     if request.token not in VALID_TOKENS:
         raise HTTPException(status_code=401, detail="Invalid token")
-    
+
     import uuid
+
     new_token = f"user_token_{uuid.uuid4().hex[:8]}"
     VALID_TOKENS[new_token] = VALID_TOKENS.pop(request.token)
-    
+
     return RefreshResponse(token=new_token, expiresIn=3600)
 
 

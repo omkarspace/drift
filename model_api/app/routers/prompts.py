@@ -3,13 +3,20 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.schemas.prompts import (
-    PromptCreateRequest, PromptVersionCreateRequest,
-    PromptResponse, PromptSummaryResponse,
-    PromptVersionResponse, PromptDiffRequest, PromptDiffResponse,
+    PromptCreateRequest,
+    PromptVersionCreateRequest,
+    PromptResponse,
+    PromptSummaryResponse,
+    PromptVersionResponse,
+    PromptDiffRequest,
+    PromptDiffResponse,
 )
 from app.services.prompt_registry import (
-    create_prompt, get_prompt, list_prompts,
-    create_version, diff_versions,
+    create_prompt,
+    get_prompt,
+    list_prompts,
+    create_version,
+    diff_versions,
 )
 from app.security import verify_api_key_or_token
 
@@ -37,11 +44,16 @@ async def list_all_prompts(
     prompts = await list_prompts()
     return [
         PromptSummaryResponse(
-            id=p["id"], name=p["name"], description=p["description"],
-            tags=p["tags"], current_version=p["current_version"],
+            id=p["id"],
+            name=p["name"],
+            description=p["description"],
+            tags=p["tags"],
+            current_version=p["current_version"],
             version_count=p["version_count"],
-            created_at=p["created_at"], updated_at=p["updated_at"],
-        ) for p in prompts
+            created_at=p["created_at"],
+            updated_at=p["updated_at"],
+        )
+        for p in prompts
     ]
 
 
@@ -56,14 +68,18 @@ async def get_single_prompt(
     return _prompt_to_response(prompt)
 
 
-@router.post("/{prompt_id}/versions", response_model=PromptVersionResponse, status_code=201)
+@router.post(
+    "/{prompt_id}/versions", response_model=PromptVersionResponse, status_code=201
+)
 async def create_prompt_version(
     prompt_id: str,
     req: PromptVersionCreateRequest,
     auth: dict = Depends(verify_api_key_or_token),
 ):
     try:
-        version = await create_version(prompt_id, req.template, req.commit_message, req.tags, req.auto_eval)
+        version = await create_version(
+            prompt_id, req.template, req.commit_message, req.tags, req.auto_eval
+        )
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
     return PromptVersionResponse(
@@ -103,7 +119,8 @@ def _prompt_to_response(prompt: dict) -> PromptResponse:
                 tags=v.get("tags"),
                 created_at=v["created_at"],
                 eval_results=v.get("eval_results"),
-            ) for v in prompt["versions"]
+            )
+            for v in prompt["versions"]
         ],
         created_at=prompt["created_at"],
         updated_at=prompt["updated_at"],

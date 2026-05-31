@@ -13,8 +13,12 @@ from jose import JWTError, jwt
 from passlib.context import CryptContext
 
 from app.security.config import (
-    SECRET_KEY, ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES,
-    REFRESH_TOKEN_EXPIRE_DAYS, JWT_ISSUER, JWT_AUDIENCE,
+    SECRET_KEY,
+    ALGORITHM,
+    ACCESS_TOKEN_EXPIRE_MINUTES,
+    REFRESH_TOKEN_EXPIRE_DAYS,
+    JWT_ISSUER,
+    JWT_AUDIENCE,
 )
 
 logger = logging.getLogger(__name__)
@@ -22,6 +26,7 @@ JWT_AVAILABLE = True
 
 try:
     from huggingface_hub import HfApi
+
     HF_HUB_AVAILABLE = True
 except ImportError:
     HF_HUB_AVAILABLE = False
@@ -83,7 +88,7 @@ def create_access_token(
     subject: str,
     scopes: List[str] = None,
     api_key_id: Optional[str] = None,
-    additional_claims: Dict[str, Any] = None
+    additional_claims: Dict[str, Any] = None,
 ) -> str:
     if not JWT_AVAILABLE:
         raise RuntimeError("PyJWT is not available")
@@ -110,10 +115,7 @@ def create_access_token(
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
-def create_refresh_token(
-    subject: str,
-    scopes: List[str] = None
-) -> str:
+def create_refresh_token(subject: str, scopes: List[str] = None) -> str:
     if not JWT_AVAILABLE:
         raise RuntimeError("PyJWT is not available")
 
@@ -145,7 +147,7 @@ def verify_token(token: str) -> TokenData:
             SECRET_KEY,
             algorithms=[ALGORITHM],
             audience=JWT_AUDIENCE,
-            issuer=JWT_ISSUER
+            issuer=JWT_ISSUER,
         )
 
         return TokenData(
@@ -154,7 +156,7 @@ def verify_token(token: str) -> TokenData:
             iat=datetime.fromtimestamp(payload.get("iat")),
             token_type=TokenType(payload.get("token_type")),
             scopes=payload.get("scopes", []),
-            api_key_id=payload.get("api_key_id")
+            api_key_id=payload.get("api_key_id"),
         )
     except JWTError as e:
         raise HTTPException(

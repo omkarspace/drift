@@ -65,7 +65,9 @@ def upgrade():
         sa.Column("checksum", sa.String(64)),
         sa.PrimaryKeyConstraint("id"),
     )
-    op.create_index("idx_model_versions_version", "model_versions", ["version"], unique=True)
+    op.create_index(
+        "idx_model_versions_version", "model_versions", ["version"], unique=True
+    )
 
     op.create_table(
         "monitoring_metrics",
@@ -77,7 +79,9 @@ def upgrade():
         sa.Column("timestamp", sa.DateTime(), server_default=sa.text("now()")),
         sa.PrimaryKeyConstraint("id"),
     )
-    op.create_index("idx_metrics_name_time", "monitoring_metrics", ["metric_name", "timestamp"])
+    op.create_index(
+        "idx_metrics_name_time", "monitoring_metrics", ["metric_name", "timestamp"]
+    )
 
     op.create_table(
         "alerts",
@@ -121,7 +125,12 @@ def upgrade():
     op.create_table(
         "ab_reflections",
         sa.Column("id", sa.Integer(), nullable=False),
-        sa.Column("experiment_id", sa.Integer(), sa.ForeignKey("ab_experiments.id", ondelete="CASCADE"), nullable=False),
+        sa.Column(
+            "experiment_id",
+            sa.Integer(),
+            sa.ForeignKey("ab_experiments.id", ondelete="CASCADE"),
+            nullable=False,
+        ),
         sa.Column("model_version", sa.String(50), nullable=False),
         sa.Column("prediction", sa.Integer()),
         sa.Column("actual", sa.Integer()),
@@ -137,7 +146,9 @@ def upgrade():
         sa.Column("slice_name", sa.String(100), nullable=False),
         sa.Column("slice_value", sa.String(100), nullable=False),
         sa.Column("model_version", sa.String(50), nullable=False),
-        sa.Column("sample_size", sa.Integer(), nullable=False, server_default=sa.text("0")),
+        sa.Column(
+            "sample_size", sa.Integer(), nullable=False, server_default=sa.text("0")
+        ),
         sa.Column("predictions_count", sa.Integer(), server_default=sa.text("0")),
         sa.Column("accuracy", sa.Float()),
         sa.Column("precision", sa.Float()),
@@ -153,11 +164,18 @@ def upgrade():
         sa.Column("window_end", sa.DateTime(), nullable=False),
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint(
-            "slice_name", "slice_value", "model_version", "window_start",
+            "slice_name",
+            "slice_value",
+            "model_version",
+            "window_start",
             name="uq_slice_metric_per_window",
         ),
     )
-    op.create_index("idx_slice_model_time", "slice_metrics", ["slice_name", "model_version", "calculated_at"])
+    op.create_index(
+        "idx_slice_model_time",
+        "slice_metrics",
+        ["slice_name", "model_version", "calculated_at"],
+    )
 
     op.create_table(
         "online_reflection_events",
@@ -170,7 +188,11 @@ def upgrade():
         sa.Column("created_at", sa.DateTime(), server_default=sa.text("now()")),
         sa.PrimaryKeyConstraint("id"),
     )
-    op.create_index("idx_reflection_event_time", "online_reflection_events", ["detector_type", "created_at"])
+    op.create_index(
+        "idx_reflection_event_time",
+        "online_reflection_events",
+        ["detector_type", "created_at"],
+    )
 
     # =========================================
     # Tables from postgres/migrations/002-multi-model-llm.sql
@@ -195,7 +217,9 @@ def upgrade():
             PRIMARY KEY (id, created_at)
         ) PARTITION BY RANGE (created_at)
     """)
-    op.execute("CREATE TABLE IF NOT EXISTS llm_logs_default PARTITION OF llm_logs DEFAULT")
+    op.execute(
+        "CREATE TABLE IF NOT EXISTS llm_logs_default PARTITION OF llm_logs DEFAULT"
+    )
     op.create_index("idx_llm_logs_model_id", "llm_logs", ["model_id", "created_at"])
 
     op.create_table(
@@ -236,7 +260,11 @@ def upgrade():
         sa.Column("created_at", sa.DateTime(), server_default=sa.text("now()")),
         sa.PrimaryKeyConstraint("id"),
     )
-    op.create_index("idx_recommendations_model_priority", "recommendations", ["model_id", "priority", "created_at"])
+    op.create_index(
+        "idx_recommendations_model_priority",
+        "recommendations",
+        ["model_id", "priority", "created_at"],
+    )
 
     # =========================================
     # Tables from db/migrations/versions/add_integration_tables.py

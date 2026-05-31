@@ -16,7 +16,9 @@ class PromptVersionCreateRequest(BaseModel):
     template: str = Field(..., description="New prompt template")
     commit_message: Optional[str] = Field(None, description="What changed")
     tags: Optional[List[str]] = Field(None, description="Version tags")
-    auto_eval: bool = Field(default=True, description="Run evaluators against golden datasets")
+    auto_eval: bool = Field(
+        default=True, description="Run evaluators against golden datasets"
+    )
 
 
 class PromptVersionResponse(BaseModel):

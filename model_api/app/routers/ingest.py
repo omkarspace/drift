@@ -28,7 +28,9 @@ except ImportError:
 
 class PredictionLogRequest(BaseModel):
     model_id: str = Field(..., description="Model identifier")
-    features: Dict[str, Any] = Field(..., description="Input features (flexible schema)")
+    features: Dict[str, Any] = Field(
+        ..., description="Input features (flexible schema)"
+    )
     prediction: Any = Field(..., description="Predicted value")
     confidence: Optional[float] = Field(None, description="Confidence score")
     actual: Optional[Any] = Field(None, description="Ground truth (if known)")
@@ -59,12 +61,21 @@ _predictions_store: List[Dict[str, Any]] = []
 @router.post("/predict/log", response_model=PredictionLogResponse)
 async def log_prediction(
     request: PredictionLogRequest,
-    role: str = Depends(require_roles(['admin','ml_engineer','ops','data_scientist'])),
+    role: str = Depends(
+        require_roles(["admin", "ml_engineer", "ops", "data_scientist"])
+    ),
     auth: dict = Depends(verify_api_key_or_token),
 ):
     prediction_id = str(uuid.uuid4())
-    log_action(action="log_prediction", user=None, user_id=None, user_role=role, resource=request.model_id, details={"model_id": request.model_id})
-    
+    log_action(
+        action="log_prediction",
+        user=None,
+        user_id=None,
+        user_role=role,
+        resource=request.model_id,
+        details={"model_id": request.model_id},
+    )
+
     # Flatten for shared DB helper
     record = {
         "prediction_id": prediction_id,
@@ -79,32 +90,39 @@ async def log_prediction(
 
     # Redact PII before persistence
     record = redact_pii(record)
-    
+
     if POSTGRES_AVAILABLE:
         try:
             await save_reflection_to_db(record)
         except Exception as e:
             logger.error("prediction_log_insert_failed: %s", e)
-    
+
     # Store tenant_id in memory record for filtering
     record["tenant_id"] = auth.get("tenant_id")
     _predictions_store.append(record)
-    logger.info("logged_prediction: model_id=%s prediction_id=%s tenant=%s", request.model_id, prediction_id, record["tenant_id"])
-    
+    logger.info(
+        "logged_prediction: model_id=%s prediction_id=%s tenant=%s",
+        request.model_id,
+        prediction_id,
+        record["tenant_id"],
+    )
+
     return PredictionLogResponse(prediction_id=prediction_id, received=True)
 
 
 @router.post("/predict/log/batch", response_model=BatchPredictionResponse)
 async def log_predictions_batch(
     request: BatchPredictionRequest,
-    role: str = Depends(require_roles(['admin','ml_engineer','ops','data_scientist'])),
+    role: str = Depends(
+        require_roles(["admin", "ml_engineer", "ops", "data_scientist"])
+    ),
     auth: dict = Depends(verify_api_key_or_token),
 ):
     count = 0
-    
+
     for pred in request.predictions:
         prediction_id = str(uuid.uuid4())
-        
+
         log_entry = {
             "prediction_id": prediction_id,
             "model_id": pred.model_id,
@@ -115,17 +133,24 @@ async def log_predictions_batch(
             "metadata": pred.metadata or {},
             "client_timestamp": pred.client_timestamp or datetime.utcnow().isoformat(),
             "created_at": datetime.utcnow(),
-            "tenant_id": auth.get("tenant_id")
+            "tenant_id": auth.get("tenant_id"),
         }
-        
+
         # Redact PII for batch entries
         log_entry = redact_pii(log_entry)
-        
+
         _predictions_store.append(log_entry)
         count += 1
-    
-    log_action(action="log_batch_predictions", user=None, user_id=None, user_role=role, resource="batch_predictions", details={"count": count})
-    
+
+    log_action(
+        action="log_batch_predictions",
+        user=None,
+        user_id=None,
+        user_role=role,
+        resource="batch_predictions",
+        details={"count": count},
+    )
+
     return BatchPredictionResponse(count=count, received=True)
 
 
@@ -134,19 +159,28 @@ async def list_predictions(
     model_id: Optional[str] = None,
     limit: int = 100,
     offset: int = 0,
-    role: str = Depends(require_roles(['admin','ml_engineer','ops','data_scientist'])),
+    role: str = Depends(
+        require_roles(["admin", "ml_engineer", "ops", "data_scientist"])
+    ),
     auth: dict = Depends(verify_api_key_or_token),
 ):
     # Enforce tenant isolation
     tenant_id = auth.get("tenant_id")
     predictions = [p for p in _predictions_store if p.get("tenant_id") == tenant_id]
-    
+
     if model_id:
         predictions = [p for p in predictions if p.get("model_id") == model_id]
-    
-    predictions = predictions[offset:offset + limit]
-    
-    log_action(action="list_predictions", user=None, user_id=None, user_role=role, resource="predictions", details={"model_id": model_id})
+
+    predictions = predictions[offset : offset + limit]
+
+    log_action(
+        action="list_predictions",
+        user=None,
+        user_id=None,
+        user_role=role,
+        resource="predictions",
+        details={"model_id": model_id},
+    )
     return {
         "predictions": predictions,
         "total": len(_predictions_store),

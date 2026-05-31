@@ -25,9 +25,13 @@ class APIKeyStatus(str, Enum):
 
 class APIKeyCreate(BaseModel):
     name: str = Field(..., description="Human-readable name for the API key")
-    scopes: List[str] = Field(default=["predict"], description="Permissions for this key")
+    scopes: List[str] = Field(
+        default=["predict"], description="Permissions for this key"
+    )
     rate_limit: int = Field(default=1000, description="Requests per hour")
-    expires_in_days: Optional[int] = Field(default=None, description="Days until expiration")
+    expires_in_days: Optional[int] = Field(
+        default=None, description="Days until expiration"
+    )
 
 
 class APIKeyResponse(BaseModel):
@@ -72,7 +76,13 @@ class APIKeyManager:
                 conn.close()
         return False
 
-    def create_key(self, name: str, scopes: List[str], rate_limit: int, expires_in_days: Optional[int] = None) -> APIKeyCreateResponse:
+    def create_key(
+        self,
+        name: str,
+        scopes: List[str],
+        rate_limit: int,
+        expires_in_days: Optional[int] = None,
+    ) -> APIKeyCreateResponse:
         key_id = secrets.token_urlsafe(16)
         api_key = f"{API_KEY_PREFIX}{secrets.token_urlsafe(API_KEY_LENGTH)}"
         key_hash = hashlib.sha256(api_key.encode()).hexdigest()
@@ -89,22 +99,59 @@ class APIKeyManager:
         if conn:
             try:
                 cursor = conn.cursor()
-                tenant_id = current_tenant_id.get() or '00000000-0000-0000-0000-000000000000'
-                cursor.execute("""
+                tenant_id = (
+                    current_tenant_id.get() or "00000000-0000-0000-0000-000000000000"
+                )
+                cursor.execute(
+                    """
                     INSERT INTO api_keys (tenant_id, key_id, key_hash, key_prefix, name, user_id, scopes, rate_limit, is_active, expires_at, created_at)
                     VALUES (%s, %s, %s, %s, %s, 1, %s, %s, TRUE, %s, %s)
-                """, (tenant_id, key_id, key_hash, key_prefix, name, scopes_str, rate_limit, expires_at, now))
+                """,
+                    (
+                        tenant_id,
+                        key_id,
+                        key_hash,
+                        key_prefix,
+                        name,
+                        scopes_str,
+                        rate_limit,
+                        expires_at,
+                        now,
+                    ),
+                )
                 conn.commit()
                 cursor.close()
                 conn.close()
-                logger.info("api_key_created: name=%s key_id=%s storage=postgres", name, key_id)
+                logger.info(
+                    "api_key_created: name=%s key_id=%s storage=postgres", name, key_id
+                )
             except Exception as e:
                 logger.error("api_key_create_db_failed: %s — falling back to memory", e)
                 if conn:
                     conn.close()
-                self._store_fallback(key_id, name, api_key, key_hash, key_prefix, scopes, rate_limit, now, expires_at)
+                self._store_fallback(
+                    key_id,
+                    name,
+                    api_key,
+                    key_hash,
+                    key_prefix,
+                    scopes,
+                    rate_limit,
+                    now,
+                    expires_at,
+                )
         else:
-            self._store_fallback(key_id, name, api_key, key_hash, key_prefix, scopes, rate_limit, now, expires_at)
+            self._store_fallback(
+                key_id,
+                name,
+                api_key,
+                key_hash,
+                key_prefix,
+                scopes,
+                rate_limit,
+                now,
+                expires_at,
+            )
 
         return APIKeyCreateResponse(
             id=key_id,
@@ -116,17 +163,34 @@ class APIKeyManager:
             created_at=now,
             expires_at=expires_at,
             last_used_at=None,
-            api_key=api_key
+            api_key=api_key,
         )
 
-    def _store_fallback(self, key_id, name, api_key, key_hash, key_prefix, scopes, rate_limit, now, expires_at):
+    def _store_fallback(
+        self,
+        key_id,
+        name,
+        api_key,
+        key_hash,
+        key_prefix,
+        scopes,
+        rate_limit,
+        now,
+        expires_at,
+    ):
         self._fallback_keys[key_id] = {
-            "id": key_id, "name": name, "api_key": api_key,
-            "key_hash": key_hash, "key_prefix": key_prefix,
-            "scopes": scopes, "rate_limit": rate_limit,
+            "id": key_id,
+            "name": name,
+            "api_key": api_key,
+            "key_hash": key_hash,
+            "key_prefix": key_prefix,
+            "scopes": scopes,
+            "rate_limit": rate_limit,
             "status": APIKeyStatus.ACTIVE.value,
-            "created_at": now, "expires_at": expires_at,
-            "last_used_at": None, "usage_count": 0,
+            "created_at": now,
+            "expires_at": expires_at,
+            "last_used_at": None,
+            "usage_count": 0,
         }
         logger.info("api_key_created: name=%s key_id=%s storage=memory", name, key_id)
 
@@ -140,15 +204,29 @@ class APIKeyManager:
         if conn:
             try:
                 cursor = conn.cursor()
-                cursor.execute("""
+                cursor.execute(
+                    """
                     SELECT key_id, name, key_prefix, scopes, rate_limit, is_active, 
                            expires_at, created_at, last_used_at, tenant_id
                     FROM api_keys WHERE key_hash = %s
-                """, (key_hash,))
+                """,
+                    (key_hash,),
+                )
                 row = cursor.fetchone()
 
                 if row:
-                    kid, name, prefix, scopes_str, rlimit, active, exp_at, created, last_used, tenant_id = row
+                    (
+                        kid,
+                        name,
+                        prefix,
+                        scopes_str,
+                        rlimit,
+                        active,
+                        exp_at,
+                        created,
+                        last_used,
+                        tenant_id,
+                    ) = row
 
                     if not active:
                         cursor.close()
@@ -156,27 +234,38 @@ class APIKeyManager:
                         return None
 
                     if exp_at and exp_at < datetime.utcnow():
-                        cursor.execute("UPDATE api_keys SET is_active = FALSE WHERE key_id = %s", (kid,))
+                        cursor.execute(
+                            "UPDATE api_keys SET is_active = FALSE WHERE key_id = %s",
+                            (kid,),
+                        )
                         conn.commit()
                         cursor.close()
                         conn.close()
                         return None
 
-                    cursor.execute("""
+                    cursor.execute(
+                        """
                         UPDATE api_keys SET last_used_at = %s, usage_count = usage_count + 1 
                         WHERE key_id = %s
-                    """, (datetime.utcnow(), kid))
+                    """,
+                        (datetime.utcnow(), kid),
+                    )
                     conn.commit()
                     cursor.close()
                     conn.close()
 
                     scopes = scopes_str.split(",") if scopes_str else ["predict"]
                     return APIKeyResponse(
-                        id=kid, tenant_id=str(tenant_id), name=name, key_prefix=prefix,
-                        scopes=scopes, rate_limit=rlimit,
+                        id=kid,
+                        tenant_id=str(tenant_id),
+                        name=name,
+                        key_prefix=prefix,
+                        scopes=scopes,
+                        rate_limit=rlimit,
                         status=APIKeyStatus.ACTIVE,
-                        created_at=created, expires_at=exp_at,
-                        last_used_at=last_used
+                        created_at=created,
+                        expires_at=exp_at,
+                        last_used_at=last_used,
                     )
 
                 cursor.close()
@@ -190,17 +279,24 @@ class APIKeyManager:
             if key_data["key_hash"] == key_hash:
                 if key_data["status"] != APIKeyStatus.ACTIVE.value:
                     return None
-                if key_data["expires_at"] and key_data["expires_at"] < datetime.utcnow():
+                if (
+                    key_data["expires_at"]
+                    and key_data["expires_at"] < datetime.utcnow()
+                ):
                     key_data["status"] = APIKeyStatus.EXPIRED.value
                     return None
                 key_data["last_used_at"] = datetime.utcnow()
                 key_data["usage_count"] += 1
                 return APIKeyResponse(
-                    id=kid, name=key_data["name"], key_prefix=key_data["key_prefix"],
-                    scopes=key_data["scopes"], rate_limit=key_data["rate_limit"],
+                    id=kid,
+                    name=key_data["name"],
+                    key_prefix=key_data["key_prefix"],
+                    scopes=key_data["scopes"],
+                    rate_limit=key_data["rate_limit"],
                     status=APIKeyStatus(key_data["status"]),
-                    created_at=key_data["created_at"], expires_at=key_data["expires_at"],
-                    last_used_at=key_data["last_used_at"]
+                    created_at=key_data["created_at"],
+                    expires_at=key_data["expires_at"],
+                    last_used_at=key_data["last_used_at"],
                 )
 
         return None
@@ -210,7 +306,9 @@ class APIKeyManager:
         if conn:
             try:
                 cursor = conn.cursor()
-                cursor.execute("UPDATE api_keys SET is_active = FALSE WHERE key_id = %s", (key_id,))
+                cursor.execute(
+                    "UPDATE api_keys SET is_active = FALSE WHERE key_id = %s", (key_id,)
+                )
                 affected = cursor.rowcount
                 conn.commit()
                 cursor.close()
@@ -246,7 +344,18 @@ class APIKeyManager:
                 conn.close()
 
                 for row in rows:
-                    kid, name, prefix, scopes_str, rlimit, active, exp_at, created, last_used, tenant_id = row
+                    (
+                        kid,
+                        name,
+                        prefix,
+                        scopes_str,
+                        rlimit,
+                        active,
+                        exp_at,
+                        created,
+                        last_used,
+                        tenant_id,
+                    ) = row
                     scopes = scopes_str.split(",") if scopes_str else ["predict"]
 
                     if not active:
@@ -256,14 +365,20 @@ class APIKeyManager:
                     else:
                         key_status = APIKeyStatus.ACTIVE
 
-                    result.append(APIKeyResponse(
-                        id=kid, name=name, key_prefix=prefix,
-                        tenant_id=str(tenant_id),
-                        scopes=scopes, rate_limit=rlimit,
-                        status=key_status,
-                        created_at=created, expires_at=exp_at,
-                        last_used_at=last_used
-                    ))
+                    result.append(
+                        APIKeyResponse(
+                            id=kid,
+                            name=name,
+                            key_prefix=prefix,
+                            tenant_id=str(tenant_id),
+                            scopes=scopes,
+                            rate_limit=rlimit,
+                            status=key_status,
+                            created_at=created,
+                            expires_at=exp_at,
+                            last_used_at=last_used,
+                        )
+                    )
                 return result
             except Exception as e:
                 logger.warning("api_key_list_db_failed: %s", e)
@@ -271,13 +386,19 @@ class APIKeyManager:
                     conn.close()
 
         for kid, key_data in self._fallback_keys.items():
-            result.append(APIKeyResponse(
-                id=kid, name=key_data["name"], key_prefix=key_data["key_prefix"],
-                scopes=key_data["scopes"], rate_limit=key_data["rate_limit"],
-                status=APIKeyStatus(key_data["status"]),
-                created_at=key_data["created_at"], expires_at=key_data["expires_at"],
-                last_used_at=key_data["last_used_at"]
-            ))
+            result.append(
+                APIKeyResponse(
+                    id=kid,
+                    name=key_data["name"],
+                    key_prefix=key_data["key_prefix"],
+                    scopes=key_data["scopes"],
+                    rate_limit=key_data["rate_limit"],
+                    status=APIKeyStatus(key_data["status"]),
+                    created_at=key_data["created_at"],
+                    expires_at=key_data["expires_at"],
+                    last_used_at=key_data["last_used_at"],
+                )
+            )
         return result
 
     def get_key(self, key_id: str) -> Optional[APIKeyResponse]:
@@ -285,17 +406,31 @@ class APIKeyManager:
         if conn:
             try:
                 cursor = conn.cursor()
-                cursor.execute("""
+                cursor.execute(
+                    """
                     SELECT key_id, name, key_prefix, scopes, rate_limit, is_active, 
                            expires_at, created_at, last_used_at, tenant_id
                     FROM api_keys WHERE key_id = %s
-                """, (key_id,))
+                """,
+                    (key_id,),
+                )
                 row = cursor.fetchone()
                 cursor.close()
                 conn.close()
 
                 if row:
-                    kid, name, prefix, scopes_str, rlimit, active, exp_at, created, last_used, tenant_id = row
+                    (
+                        kid,
+                        name,
+                        prefix,
+                        scopes_str,
+                        rlimit,
+                        active,
+                        exp_at,
+                        created,
+                        last_used,
+                        tenant_id,
+                    ) = row
                     scopes = scopes_str.split(",") if scopes_str else ["predict"]
 
                     if not active:
@@ -306,12 +441,16 @@ class APIKeyManager:
                         key_status = APIKeyStatus.ACTIVE
 
                     return APIKeyResponse(
-                        id=kid, name=name, key_prefix=prefix,
+                        id=kid,
+                        name=name,
+                        key_prefix=prefix,
                         tenant_id=str(tenant_id),
-                        scopes=scopes, rate_limit=rlimit,
+                        scopes=scopes,
+                        rate_limit=rlimit,
                         status=key_status,
-                        created_at=created, expires_at=exp_at,
-                        last_used_at=last_used
+                        created_at=created,
+                        expires_at=exp_at,
+                        last_used_at=last_used,
                     )
             except Exception as e:
                 logger.warning("api_key_get_db_failed: %s", e)
@@ -321,11 +460,15 @@ class APIKeyManager:
         if key_id in self._fallback_keys:
             key_data = self._fallback_keys[key_id]
             return APIKeyResponse(
-                id=key_id, name=key_data["name"], key_prefix=key_data["key_prefix"],
-                scopes=key_data["scopes"], rate_limit=key_data["rate_limit"],
+                id=key_id,
+                name=key_data["name"],
+                key_prefix=key_data["key_prefix"],
+                scopes=key_data["scopes"],
+                rate_limit=key_data["rate_limit"],
                 status=APIKeyStatus(key_data["status"]),
-                created_at=key_data["created_at"], expires_at=key_data["expires_at"],
-                last_used_at=key_data["last_used_at"]
+                created_at=key_data["created_at"],
+                expires_at=key_data["expires_at"],
+                last_used_at=key_data["last_used_at"],
             )
         return None
 

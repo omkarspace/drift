@@ -4,6 +4,7 @@ from typing import Optional
 
 class SliceMetricResponse(BaseModel):
     """Response model for slice metrics"""
+
     slice_name: str
     slice_value: str
     model_version: str

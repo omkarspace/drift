@@ -23,14 +23,16 @@ class Environment(str, Enum):
 
 
 class SecurityConfig:
-    ENVIRONMENT: Environment = Environment(os.environ.get("ENVIRONMENT", "development").lower())
+    ENVIRONMENT: Environment = Environment(
+        os.environ.get("ENVIRONMENT", "development").lower()
+    )
 
     SECRET_KEY: Optional[str] = os.environ.get("SECRET_KEY")
     if SECRET_KEY is None:
         if ENVIRONMENT == Environment.PRODUCTION:
             raise ValueError(
                 "SECRET_KEY environment variable is required in production. "
-                "Generate a secure key: python -c \"import secrets; print(secrets.token_hex(32))\""
+                'Generate a secure key: python -c "import secrets; print(secrets.token_hex(32))"'
             )
         else:
             SECRET_KEY = secrets.token_hex(32)
@@ -40,8 +42,12 @@ class SecurityConfig:
             )
 
     JWT_ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.environ.get("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
-    REFRESH_TOKEN_EXPIRE_DAYS: int = int(os.environ.get("REFRESH_TOKEN_EXPIRE_DAYS", "7"))
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = int(
+        os.environ.get("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
+    )
+    REFRESH_TOKEN_EXPIRE_DAYS: int = int(
+        os.environ.get("REFRESH_TOKEN_EXPIRE_DAYS", "7")
+    )
     JWT_ISSUER: str = os.environ.get("JWT_ISSUER", "ml-model-api")
     JWT_AUDIENCE: str = os.environ.get("JWT_AUDIENCE", "ml-model-api")
 
@@ -49,20 +55,19 @@ class SecurityConfig:
     API_KEY_LENGTH: int = int(os.environ.get("API_KEY_LENGTH", "32"))
     REQUIRE_AUTH: bool = os.environ.get("REQUIRE_AUTH", "false").lower() == "true"
     API_KEYS: list = [
-        key.strip()
-        for key in os.environ.get("API_KEYS", "").split(",")
-        if key.strip()
+        key.strip() for key in os.environ.get("API_KEYS", "").split(",") if key.strip()
     ]
 
-    RATE_LIMIT_ENABLED: bool = os.environ.get("RATE_LIMIT_ENABLED", "true").lower() == "true"
+    RATE_LIMIT_ENABLED: bool = (
+        os.environ.get("RATE_LIMIT_ENABLED", "true").lower() == "true"
+    )
     RATE_LIMIT_REQUESTS: int = int(os.environ.get("RATE_LIMIT_REQUESTS", "100"))
     RATE_LIMIT_WINDOW: str = os.environ.get("RATE_LIMIT_WINDOW", "minute")
     RATE_LIMIT_PER_USER: int = int(os.environ.get("RATE_LIMIT_PER_USER", "1000"))
     RATE_LIMIT_PER_API_KEY: int = int(os.environ.get("RATE_LIMIT_PER_API_KEY", "500"))
 
     ALLOWED_ORIGINS: list = [
-        origin.strip()
-        for origin in os.environ.get("ALLOWED_ORIGINS", "*").split(",")
+        origin.strip() for origin in os.environ.get("ALLOWED_ORIGINS", "*").split(",")
     ]
     ALLOWED_METHODS: list = os.environ.get(
         "ALLOWED_METHODS", "GET,POST,PUT,DELETE,OPTIONS"
@@ -71,8 +76,7 @@ class SecurityConfig:
         "ALLOWED_HEADERS", "Content-Type,Authorization,X-API-Key"
     ).split(",")
     ALLOWED_HOSTS: list = [
-        host.strip()
-        for host in os.environ.get("ALLOWED_HOSTS", "*").split(",")
+        host.strip() for host in os.environ.get("ALLOWED_HOSTS", "*").split(",")
     ]
     MAX_REQUEST_SIZE: int = int(os.environ.get("MAX_REQUEST_SIZE", "1048576"))
 
@@ -140,13 +144,15 @@ class VaultClient:
 
         try:
             import hvac
+
             self._client = hvac.Client(
-                url=SecurityConfig.VAULT_ADDR,
-                token=SecurityConfig.VAULT_TOKEN
+                url=SecurityConfig.VAULT_ADDR, token=SecurityConfig.VAULT_TOKEN
             )
 
             if self._client.is_authenticated():
-                logger.info(f"Successfully connected to Vault at {SecurityConfig.VAULT_ADDR}")
+                logger.info(
+                    f"Successfully connected to Vault at {SecurityConfig.VAULT_ADDR}"
+                )
                 return True
             else:
                 logger.error("Failed to authenticate with Vault")
@@ -167,7 +173,7 @@ class VaultClient:
             secret = self._client.secrets.kv.v2.read_secret_version(
                 path=SecurityConfig.VAULT_PATH
             )
-            return secret['data']['data'].get(key, default)
+            return secret["data"]["data"].get(key, default)
         except Exception as e:
             logger.warning(f"Failed to get secret {key} from Vault: {e}")
             return os.environ.get(key, default)
@@ -180,7 +186,7 @@ class VaultClient:
             secret = self._client.secrets.kv.v2.read_secret_version(
                 path=SecurityConfig.VAULT_PATH
             )
-            return secret['data']['data']
+            return secret["data"]["data"]
         except Exception as e:
             logger.warning(f"Failed to get secrets from Vault: {e}")
             return {}

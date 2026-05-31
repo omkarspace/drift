@@ -28,7 +28,7 @@ def get_db_connection():
         return None
     try:
         conn = psycopg2.connect(DATABASE_URL)
-        
+
         # Apply RLS context variables to connection
         with conn.cursor() as cur:
             if bypass_rls.get():
@@ -40,7 +40,7 @@ def get_db_connection():
                     cur.execute("SET LOCAL app.current_tenant = %s", (tenant_id,))
             # Commit the session property config
             conn.commit()
-            
+
         return conn
     except Exception as e:
         logger.warning("database_connection_failed: %s", e)
@@ -62,19 +62,22 @@ async def save_reflection_to_db(record: Dict) -> bool:
         return False
 
     # Force tenant_id into the record if it isn't there already
-    if 'tenant_id' not in record:
-        record['tenant_id'] = tenant_id
+    if "tenant_id" not in record:
+        record["tenant_id"] = tenant_id
 
     try:
         cursor = conn.cursor(cursor_factory=RealDictCursor)
-        cursor.execute("""
+        cursor.execute(
+            """
             INSERT INTO reflections 
             (tenant_id, reflection_uuid, created_at, sepal_length, sepal_width, 
              petal_length, petal_width, prediction, actual_class)
             VALUES (%(tenant_id)s, %(prediction_id)s, %(timestamp)s, %(sepal_length)s, 
                     %(sepal_width)s, %(petal_length)s, %(petal_width)s, 
                     %(prediction)s, %(actual)s)
-        """, record)
+        """,
+            record,
+        )
         conn.commit()
         cursor.close()
         conn.close()
@@ -97,7 +100,9 @@ async def get_reflection_from_db(reflection_id: str) -> Optional[Dict]:
 
     try:
         cursor = conn.cursor(cursor_factory=RealDictCursor)
-        cursor.execute("SELECT * FROM reflections WHERE reflection_uuid = %s", (reflection_id,))
+        cursor.execute(
+            "SELECT * FROM reflections WHERE reflection_uuid = %s", (reflection_id,)
+        )
         result = cursor.fetchone()
         cursor.close()
         conn.close()

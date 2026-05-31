@@ -85,10 +85,10 @@ class Query:
                 framework="sklearn",
                 status="active",
                 drift_score=0.12,
-                created_at="2024-01-01T00:00:00Z"
+                created_at="2024-01-01T00:00:00Z",
             )
         ]
-    
+
     @strawberry.field
     def model(self, id: str) -> Optional[Model]:
         return Model(
@@ -98,15 +98,12 @@ class Query:
             framework="sklearn",
             status="active",
             drift_score=0.12,
-            created_at="2024-01-01T00:00:00Z"
+            created_at="2024-01-01T00:00:00Z",
         )
-    
+
     @strawberry.field
     def reflections(
-        self,
-        model_id: str,
-        limit: int = 100,
-        offset: int = 0
+        self, model_id: str, limit: int = 100, offset: int = 0
     ) -> List[Reflection]:
         return [
             Reflection(
@@ -115,24 +112,22 @@ class Query:
                 prediction='{"class": "churn"}',
                 features='{"age": 35}',
                 actual='{"class": "churn"}',
-                timestamp="2024-01-01T00:00:00Z"
+                timestamp="2024-01-01T00:00:00Z",
             )
         ]
-    
+
     @strawberry.field
     def drift(self, model_id: str) -> DriftStatus:
         return DriftStatus(
             model_id=model_id,
             score=0.15,
             status="ok",
-            checked_at="2024-01-01T00:00:00Z"
+            checked_at="2024-01-01T00:00:00Z",
         )
-    
+
     @strawberry.field
     def alerts(
-        self,
-        model_id: Optional[str] = None,
-        severity: Optional[str] = None
+        self, model_id: Optional[str] = None, severity: Optional[str] = None
     ) -> List[Alert]:
         return [
             Alert(
@@ -142,17 +137,13 @@ class Query:
                 severity="warning",
                 message="Drift score exceeded threshold",
                 acknowledged=False,
-                created_at="2024-01-01T00:00:00Z"
+                created_at="2024-01-01T00:00:00Z",
             )
         ]
-    
+
     @strawberry.field
     def health(self) -> HealthStatus:
-        return HealthStatus(
-            overall_status="healthy",
-            score=0.95,
-            version="1.0.0"
-        )
+        return HealthStatus(overall_status="healthy", score=0.95, version="1.0.0")
 
 
 @strawberry.type
@@ -165,9 +156,9 @@ class Mutation:
             prediction=reflection.prediction,
             features=reflection.features,
             actual=reflection.actual,
-            timestamp=datetime.now().isoformat()
+            timestamp=datetime.now().isoformat(),
         )
-    
+
     @strawberry.field
     def acknowledge_alert(self, alert_id: str) -> Alert:
         return Alert(
@@ -177,7 +168,7 @@ class Mutation:
             severity="warning",
             message="Drift score exceeded threshold",
             acknowledged=True,
-            created_at="2024-01-01T00:00:00Z"
+            created_at="2024-01-01T00:00:00Z",
         )
 
 

@@ -49,8 +49,7 @@ class NotificationPreferences(BaseModel):
 
 @router.post("", response_model=Notification)
 async def create_notification(
-    notification: NotificationCreate,
-    workspace_id: str = Query("default")
+    notification: NotificationCreate, workspace_id: str = Query("default")
 ):
     """Create a new notification."""
     notif = Notification(
@@ -62,14 +61,11 @@ async def create_notification(
         model_id=notification.model_id,
         created_at=datetime.now().isoformat(),
         read=False,
-        action_url=notification.action_url
+        action_url=notification.action_url,
     )
-    
-    _notifications_db.append({
-        **notif.dict(),
-        "workspace_id": workspace_id
-    })
-    
+
+    _notifications_db.append({**notif.dict(), "workspace_id": workspace_id})
+
     return notif
 
 
@@ -78,19 +74,18 @@ async def list_notifications(
     workspace_id: str = Query("default"),
     unread_only: bool = Query(False),
     limit: int = Query(50, le=100),
-    offset: int = Query(0)
+    offset: int = Query(0),
 ):
     """List notifications for workspace."""
     workspace_notifs = [
-        n for n in _notifications_db 
-        if n.get("workspace_id") == workspace_id
+        n for n in _notifications_db if n.get("workspace_id") == workspace_id
     ]
-    
+
     if unread_only:
         workspace_notifs = [n for n in workspace_notifs if not n.get("read")]
-    
+
     workspace_notifs.sort(key=lambda x: x["created_at"], reverse=True)
-    
+
     return [
         Notification(
             id=n["id"],
@@ -101,78 +96,68 @@ async def list_notifications(
             model_id=n.get("model_id"),
             created_at=n["created_at"],
             read=n.get("read", False),
-            action_url=n.get("action_url")
+            action_url=n.get("action_url"),
         )
-        for n in workspace_notifs[offset:offset + limit]
+        for n in workspace_notifs[offset : offset + limit]
     ]
 
 
 @router.get("/unread-count")
-async def get_unread_count(
-    workspace_id: str = Query("default")
-):
+async def get_unread_count(workspace_id: str = Query("default")):
     """Get count of unread notifications."""
     count = sum(
-        1 for n in _notifications_db 
+        1
+        for n in _notifications_db
         if n.get("workspace_id") == workspace_id and not n.get("read", False)
     )
     return {"count": count}
 
 
 @router.post("/{notification_id}/read")
-async def mark_as_read(
-    notification_id: str,
-    workspace_id: str = Query("default")
-):
+async def mark_as_read(notification_id: str, workspace_id: str = Query("default")):
     """Mark notification as read."""
     for n in _notifications_db:
         if n["id"] == notification_id and n.get("workspace_id") == workspace_id:
             n["read"] = True
             return {"message": "Marked as read"}
-    
+
     raise HTTPException(status_code=404, detail="Notification not found")
 
 
 @router.post("/read-all")
-async def mark_all_as_read(
-    workspace_id: str = Query("default")
-):
+async def mark_all_as_read(workspace_id: str = Query("default")):
     """Mark all notifications as read."""
     count = 0
     for n in _notifications_db:
         if n.get("workspace_id") == workspace_id:
             n["read"] = True
             count += 1
-    
+
     return {"message": f"Marked {count} as read"}
 
 
 @router.delete("/{notification_id}")
 async def delete_notification(
-    notification_id: str,
-    workspace_id: str = Query("default")
+    notification_id: str, workspace_id: str = Query("default")
 ):
     """Delete a notification."""
     for i, n in enumerate(_notifications_db):
         if n["id"] == notification_id and n.get("workspace_id") == workspace_id:
             _notifications_db.pop(i)
             return {"message": "Deleted"}
-    
+
     raise HTTPException(status_code=404, detail="Notification not found")
 
 
 @router.get("/preferences", response_model=NotificationPreferences)
-async def get_preferences(
-    workspace_id: str = Query("default")
-):
+async def get_preferences(workspace_id: str = Query("default")):
     """Get notification preferences."""
     return _notification_preferences.get(workspace_id, NotificationPreferences())
 
 
 @router.put("/preferences", response_model=NotificationPreferences)
 async def update_preferences(
-    prefs: NotificationPreferences,
-    workspace_id: str = Query("default")
+    prefs: NotificationPreferences, workspace_id: str = Query("default")
 ):
     """Update notification preferences."""
     _notification_preferences[workspace_id] = prefs

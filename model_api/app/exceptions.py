@@ -5,11 +5,13 @@ Custom exceptions for Darpan API.
 
 class DarpanException(Exception):
     """Base exception for Darpan."""
+
     pass
 
 
 class APIException(DarpanException):
     """API error with status code."""
+
     def __init__(self, message: str, status_code: int = 500):
         self.message = message
         self.status_code = status_code
@@ -18,68 +20,80 @@ class APIException(DarpanException):
 
 class AuthenticationError(APIException):
     """Authentication failed."""
+
     def __init__(self, message: str = "Authentication failed"):
         super().__init__(message, status_code=401)
 
 
 class AuthorizationError(APIException):
     """Authorization failed."""
+
     def __init__(self, message: str = "Not authorized"):
         super().__init__(message, status_code=403)
 
 
 class NotFoundError(APIException):
     """Resource not found."""
+
     def __init__(self, resource: str = "Resource"):
         super().__init__(f"{resource} not found", status_code=404)
 
 
 class InvalidInputException(APIException):
     """Invalid input data exception."""
+
     def __init__(self, message: str = "Invalid input"):
         super().__init__(message, status_code=400)
 
 
 class ModelNotLoadedException(APIException):
     """Model not loaded exception."""
+
     def __init__(self, message: str = "Model not loaded"):
         super().__init__(message, status_code=503)
 
 
 class ValidationError(APIException):
     """Input validation failed."""
+
     def __init__(self, message: str):
         super().__init__(message, status_code=422)
 
 
 class RateLimitError(APIException):
     """Rate limit exceeded."""
+
     def __init__(self, message: str = "Rate limit exceeded"):
         super().__init__(message, status_code=429)
 
 
 class DriftError(DarpanException):
     """Drift calculation error."""
+
     pass
 
 
 class ReflectionError(DarpanException):
     """Reflection logging error."""
+
     pass
 
 
 class ModelError(DarpanException):
     """Model operation error."""
+
     pass
 
 
 class TelemetryError(DarpanException):
     """Telemetry error."""
+
     pass
 
 
 class PIIError(DarpanException):
     """PII processing error."""
+
     pass
 
 
@@ -116,11 +130,7 @@ def format_error_response(error: Exception) -> dict:
         return {
             "error": error.message,
             "status_code": error.status_code,
-            "type": error.__class__.__name__
+            "type": error.__class__.__name__,
         }
-    
-    return {
-        "error": str(error),
-        "status_code": 500,
-        "type": "InternalError"
-    }
+
+    return {"error": str(error), "status_code": 500, "type": "InternalError"}

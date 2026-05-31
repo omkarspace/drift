@@ -31,11 +31,15 @@ async def get_residency_config(
     role=Depends(require_roles(["admin", "ops"])),
 ):
     with DatabaseManager.get_session() as session:
-        config = session.query(DataResidencyConfig).filter(
-            DataResidencyConfig.workspace_id == workspace_id
-        ).first()
+        config = (
+            session.query(DataResidencyConfig)
+            .filter(DataResidencyConfig.workspace_id == workspace_id)
+            .first()
+        )
     if not config:
-        raise HTTPException(status_code=404, detail="No residency config found for this workspace")
+        raise HTTPException(
+            status_code=404, detail="No residency config found for this workspace"
+        )
     return config
 
 
@@ -48,13 +52,15 @@ async def update_residency_config(
     if body.preferred_region not in SUPPORTED_REGIONS:
         raise HTTPException(
             status_code=400,
-            detail=f"Unsupported region. Supported: {', '.join(SUPPORTED_REGIONS)}"
+            detail=f"Unsupported region. Supported: {', '.join(SUPPORTED_REGIONS)}",
         )
 
     with DatabaseManager.get_session() as session:
-        config = session.query(DataResidencyConfig).filter(
-            DataResidencyConfig.workspace_id == workspace_id
-        ).first()
+        config = (
+            session.query(DataResidencyConfig)
+            .filter(DataResidencyConfig.workspace_id == workspace_id)
+            .first()
+        )
         if config:
             config.preferred_region = body.preferred_region
             config.compliance_standard = body.compliance_standard

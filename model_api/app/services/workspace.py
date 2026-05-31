@@ -196,7 +196,9 @@ class WorkspaceService:
     def get_workspace_settings(self, workspace_id: str) -> Dict[str, Any]:
         """Get workspace settings."""
         with DatabaseManager.get_session() as session:
-            workspace = session.query(Workspace).filter(Workspace.id == workspace_id).first()
+            workspace = (
+                session.query(Workspace).filter(Workspace.id == workspace_id).first()
+            )
             if not workspace:
                 return {}
             return json.loads(workspace.settings or "{}")
@@ -208,7 +210,9 @@ class WorkspaceService:
     ) -> Optional[Workspace]:
         """Update workspace settings."""
         with DatabaseManager.get_session() as session:
-            workspace = session.query(Workspace).filter(Workspace.id == workspace_id).first()
+            workspace = (
+                session.query(Workspace).filter(Workspace.id == workspace_id).first()
+            )
             if not workspace:
                 return None
             workspace.settings = json.dumps(settings)

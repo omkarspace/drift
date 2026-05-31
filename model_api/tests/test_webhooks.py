@@ -16,8 +16,8 @@ def test_create_webhook():
             "name": "Test Webhook",
             "url": "https://example.com/webhook",
             "events": ["drift_detected"],
-            "enabled": True
-        }
+            "enabled": True,
+        },
     )
     assert response.status_code == 200
     data = response.json()
@@ -33,10 +33,10 @@ def test_list_webhooks():
         json={
             "name": "List Test",
             "url": "https://example.com/test",
-            "events": ["alert_triggered"]
-        }
+            "events": ["alert_triggered"],
+        },
     )
-    
+
     response = client.get("/api/v1/webhooks")
     assert response.status_code == 200
     webhooks = response.json()
@@ -50,8 +50,8 @@ def test_invalid_event():
         json={
             "name": "Invalid Event",
             "url": "https://example.com/test",
-            "events": ["invalid_event"]
-        }
+            "events": ["invalid_event"],
+        },
     )
     assert response.status_code == 400
 
@@ -64,21 +64,17 @@ def test_toggle_webhook():
         json={
             "name": "Toggle Test",
             "url": "https://example.com/toggle",
-            "events": ["drift_detected"]
-        }
+            "events": ["drift_detected"],
+        },
     )
     webhook_id = create_resp.json()["id"]
-    
+
     # Disable it
-    response = client.post(
-        f"/api/v1/webhooks/{webhook_id}/toggle?enabled=false"
-    )
+    response = client.post(f"/api/v1/webhooks/{webhook_id}/toggle?enabled=false")
     assert response.status_code == 200
-    
+
     # Enable it
-    response = client.post(
-        f"/api/v1/webhooks/{webhook_id}/toggle?enabled=true"
-    )
+    response = client.post(f"/api/v1/webhooks/{webhook_id}/toggle?enabled=true")
     assert response.status_code == 200
 
 

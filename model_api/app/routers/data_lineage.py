@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from app.audit import log_action
 from app.security import verify_api_key_or_token
 from app.security import require_roles
- 
+
 
 import json
 import os
@@ -54,7 +54,10 @@ def _save_lineage(data: List[Dict[str, Any]]):
 
 
 @router.post("/log", response_model=DataLineageLogResponse)
-async def log_lineage(req: DataLineageLogRequest, role: str = Depends(require_roles(["admin","ml_engineer","ops"]))):
+async def log_lineage(
+    req: DataLineageLogRequest,
+    role: str = Depends(require_roles(["admin", "ml_engineer", "ops"])),
+):
     # Log and persist lineage information
     lineage = _load_lineage()
     lineage_id = str(len(lineage) + 1)
@@ -70,13 +73,32 @@ async def log_lineage(req: DataLineageLogRequest, role: str = Depends(require_ro
     }
     lineage.append(entry)
     _save_lineage(lineage)
-    log_action(action="data_lineage_log", user=None, user_role=role, resource=req.source_dataset, details={"lineage_id": lineage_id, "source_dataset": req.source_dataset, "target_dataset": req.target_dataset, "operation": req.operation})
-    return DataLineageLogResponse(lineage_id=lineage_id, logged_at=entry["logged_at"], source_dataset=req.source_dataset, target_dataset=req.target_dataset, operation=req.operation)
+    log_action(
+        action="data_lineage_log",
+        user=None,
+        user_role=role,
+        resource=req.source_dataset,
+        details={
+            "lineage_id": lineage_id,
+            "source_dataset": req.source_dataset,
+            "target_dataset": req.target_dataset,
+            "operation": req.operation,
+        },
+    )
+    return DataLineageLogResponse(
+        lineage_id=lineage_id,
+        logged_at=entry["logged_at"],
+        source_dataset=req.source_dataset,
+        target_dataset=req.target_dataset,
+        operation=req.operation,
+    )
 
 
 @router.get("/list")
 async def list_lineage(
-    role: str = Depends(require_roles(["admin","ops","ml_engineer","data_scientist"])),
+    role: str = Depends(
+        require_roles(["admin", "ops", "ml_engineer", "data_scientist"])
+    ),
     auth: dict = Depends(verify_api_key_or_token),
 ):
     log_action(action="data_lineage_list", user=None, user_role=role, details={})

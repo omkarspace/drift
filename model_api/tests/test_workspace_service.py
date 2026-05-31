@@ -19,7 +19,9 @@ def _sqlite_overrides(monkeypatch):
     """Override DatabaseManager to use SQLite in-memory."""
     engine = create_engine("sqlite:///:memory:", echo=False)
     Base.metadata.create_all(bind=engine)
-    session_factory = sessionmaker(bind=engine, autocommit=False, autoflush=False, expire_on_commit=False)
+    session_factory = sessionmaker(
+        bind=engine, autocommit=False, autoflush=False, expire_on_commit=False
+    )
 
     @contextmanager
     def mock_get_session():

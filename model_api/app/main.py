@@ -49,13 +49,13 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI):
     """Application lifespan handler."""
     logger.info("Starting Darpan API...")
-    
+
     config = get_config()
     logger.info(f"Environment: {config.environment}")
     logger.info(f"Debug: {config.debug}")
-    
+
     yield
-    
+
     logger.info("Shutting down Darpan API...")
 
 
@@ -66,7 +66,7 @@ app = FastAPI(
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
-    lifespan=lifespan
+    lifespan=lifespan,
 )
 
 # Setup middleware
@@ -115,22 +115,16 @@ app.include_router(prompts.router)
 @app.get("/")
 async def root():
     """Root endpoint."""
-    return {
-        "name": "Darpan ML Observability API",
-        "version": "1.0.0",
-        "docs": "/docs"
-    }
+    return {"name": "Darpan ML Observability API", "version": "1.0.0", "docs": "/docs"}
 
 
 @app.get("/health")
 async def health_check():
     """Health check endpoint."""
-    return {
-        "status": "healthy",
-        "version": "1.0.0"
-    }
+    return {"status": "healthy", "version": "1.0.0"}
 
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(app, host="0.0.0.0", port=8000)

@@ -20,7 +20,7 @@ except ImportError:
     RealDictCursor = None
 
 
-@router.get('/metrics/reflection-distribution')
+@router.get("/metrics/reflection-distribution")
 async def get_prediction_distribution(
     auth: dict = Depends(verify_api_key_or_token),
 ):
@@ -62,7 +62,7 @@ async def get_prediction_distribution(
     return _compute_distribution_metrics(ref_dist, current_dist)
 
 
-@router.get('/metrics/feature-attribution')
+@router.get("/metrics/feature-attribution")
 async def get_feature_attribution(
     auth: dict = Depends(verify_api_key_or_token),
 ):
@@ -87,8 +87,13 @@ async def get_feature_attribution(
                     labels = row.get("labels", "")
                     if labels:
                         import json
+
                         try:
-                            label_dict = json.loads(labels) if isinstance(labels, str) else labels
+                            label_dict = (
+                                json.loads(labels)
+                                if isinstance(labels, str)
+                                else labels
+                            )
                             feature_name = label_dict.get("feature", "unknown")
                             feature_drift[feature_name] = row["value"]
                         except Exception as e:
@@ -103,16 +108,24 @@ async def get_feature_attribution(
     if metrics_history and metrics_history[-1].get("feature_reflection"):
         return _build_attribution_response(metrics_history[-1]["feature_reflection"])
 
-    sample_reflection = {"sepal_length": 0.12, "sepal_width": 0.08, "petal_length": 0.35, "petal_width": 0.28}
+    sample_reflection = {
+        "sepal_length": 0.12,
+        "sepal_width": 0.08,
+        "petal_length": 0.35,
+        "petal_width": 0.28,
+    }
     return _build_attribution_response(sample_reflection)
 
 
-@router.get('/metrics/unstable-features')
+@router.get("/metrics/unstable-features")
 async def get_unstable_features(
     auth: dict = Depends(verify_api_key_or_token),
 ):
     if not _feature_reflection_history:
-        return {"unstable_features": [], "message": "No reflection history available yet"}
+        return {
+            "unstable_features": [],
+            "message": "No reflection history available yet",
+        }
 
     all_features = set()
     for h in _feature_reflection_history:
@@ -125,17 +138,22 @@ async def get_unstable_features(
             mean = sum(historical) / len(historical)
             variance = sum((v - mean) ** 2 for v in historical) / len(historical)
             if variance > 0.05:
-                unstable.append({
-                    "feature": feature, "variance": round(variance, 4),
-                    "mean_reflection": round(mean, 4), "latest_reflection": round(historical[-1], 4),
-                    "runs_tracked": len(historical),
-                })
+                unstable.append(
+                    {
+                        "feature": feature,
+                        "variance": round(variance, 4),
+                        "mean_reflection": round(mean, 4),
+                        "latest_reflection": round(historical[-1], 4),
+                        "runs_tracked": len(historical),
+                    }
+                )
 
     unstable.sort(key=lambda x: x["variance"], reverse=True)
     return {"unstable_features": unstable, "total_features_tracked": len(all_features)}
 
 
 # ---------- Helpers ----------
+
 
 def _compute_distribution_metrics(ref_dist: dict, cur_dist: dict) -> dict:
     all_classes = sorted(set(list(ref_dist.keys()) + list(cur_dist.keys())))
@@ -160,8 +178,12 @@ def _compute_distribution_metrics(ref_dist: dict, cur_dist: dict) -> dict:
     return {
         "reference_distribution": {c: ref_dist.get(c, 0) for c in all_classes},
         "current_distribution": {c: cur_dist.get(c, 0) for c in all_classes},
-        "reference_probabilities": {c: round(p, 4) for c, p in zip(all_classes, ref_probs)},
-        "current_probabilities": {c: round(p, 4) for c, p in zip(all_classes, cur_probs)},
+        "reference_probabilities": {
+            c: round(p, 4) for c, p in zip(all_classes, ref_probs)
+        },
+        "current_probabilities": {
+            c: round(p, 4) for c, p in zip(all_classes, cur_probs)
+        },
         "classes": all_classes,
         "kl_divergence": round(kl_divergence, 4),
         "entropy": round(entropy, 4),
@@ -179,7 +201,9 @@ def _build_attribution_response(feature_reflection: dict) -> dict:
 
     stability = {}
     for feature in feature_reflection:
-        historical = [h.get(feature, 0) for h in _feature_reflection_history if feature in h]
+        historical = [
+            h.get(feature, 0) for h in _feature_reflection_history if feature in h
+        ]
         if len(historical) >= 2:
             mean = sum(historical) / len(historical)
             variance = sum((v - mean) ** 2 for v in historical) / len(historical)
@@ -189,16 +213,26 @@ def _build_attribution_response(feature_reflection: dict) -> dict:
                 "runs_tracked": len(historical),
             }
         else:
-            stability[feature] = {"variance": 0.0, "unstable": False, "runs_tracked": len(historical)}
+            stability[feature] = {
+                "variance": 0.0,
+                "unstable": False,
+                "runs_tracked": len(historical),
+            }
 
-    sorted_features = sorted(feature_reflection.items(), key=lambda x: abs(x[1]), reverse=True)
+    sorted_features = sorted(
+        feature_reflection.items(), key=lambda x: abs(x[1]), reverse=True
+    )
 
     return {
         "feature_reflection": {k: round(v, 4) for k, v in sorted_features},
         "stability": stability,
         "unstable_features": [f for f, s in stability.items() if s["unstable"]],
         "most_reflected": sorted_features[0][0] if sorted_features else None,
-        "avg_reflection": round(sum(v for _, v in sorted_features) / len(sorted_features), 4) if sorted_features else 0.0,
+        "avg_reflection": (
+            round(sum(v for _, v in sorted_features) / len(sorted_features), 4)
+            if sorted_features
+            else 0.0
+        ),
         "reflection_threshold": 0.3,
         "features_above_threshold": [f for f, v in sorted_features if v > 0.3],
     }

@@ -13,7 +13,13 @@ class _InMemoryPromptStore:
     def __init__(self):
         self._prompts: Dict[str, dict] = {}
 
-    def create(self, name: str, description: Optional[str], template: str, tags: Optional[List[str]]) -> dict:
+    def create(
+        self,
+        name: str,
+        description: Optional[str],
+        template: str,
+        tags: Optional[List[str]],
+    ) -> dict:
         pid = str(uuid.uuid4())
         now = datetime.utcnow().isoformat()
         version = {
@@ -48,15 +54,27 @@ class _InMemoryPromptStore:
 
     def list_all(self) -> List[dict]:
         return [
-            {"id": p["id"], "name": p["name"], "description": p["description"],
-             "tags": p["tags"], "current_version": p["current_version"],
-             "version_count": len(p["versions"]),
-             "created_at": p["created_at"], "updated_at": p["updated_at"]}
+            {
+                "id": p["id"],
+                "name": p["name"],
+                "description": p["description"],
+                "tags": p["tags"],
+                "current_version": p["current_version"],
+                "version_count": len(p["versions"]),
+                "created_at": p["created_at"],
+                "updated_at": p["updated_at"],
+            }
             for p in self._prompts.values()
         ]
 
-    def add_version(self, pid: str, template: str, commit_message: Optional[str],
-                    tags: Optional[List[str]], eval_results: Optional[dict] = None) -> Optional[dict]:
+    def add_version(
+        self,
+        pid: str,
+        template: str,
+        commit_message: Optional[str],
+        tags: Optional[List[str]],
+        eval_results: Optional[dict] = None,
+    ) -> Optional[dict]:
         prompt = self._prompts.get(pid)
         if not prompt:
             return None
@@ -87,8 +105,16 @@ class _InMemoryPromptStore:
         from_lines = fv["template"].splitlines(keepends=True)
         to_lines = tv["template"].splitlines(keepends=True)
         diff = list(difflib.unified_diff(from_lines, to_lines, n=3))
-        additions = [line[1:].strip() for line in diff if line.startswith("+") and not line.startswith("+++")]
-        removals = [line[1:].strip() for line in diff if line.startswith("-") and not line.startswith("---")]
+        additions = [
+            line[1:].strip()
+            for line in diff
+            if line.startswith("+") and not line.startswith("+++")
+        ]
+        removals = [
+            line[1:].strip()
+            for line in diff
+            if line.startswith("-") and not line.startswith("---")
+        ]
         return {
             "from_template": fv["template"],
             "to_template": tv["template"],
@@ -100,7 +126,9 @@ class _InMemoryPromptStore:
 _store = _InMemoryPromptStore()
 
 
-async def create_prompt(name: str, description: Optional[str], template: str, tags: Optional[List[str]]) -> dict:
+async def create_prompt(
+    name: str, description: Optional[str], template: str, tags: Optional[List[str]]
+) -> dict:
     existing = _store.get_by_name(name)
     if existing:
         raise ValueError(f"Prompt '{name}' already exists")
@@ -115,8 +143,13 @@ async def list_prompts() -> List[dict]:
     return _store.list_all()
 
 
-async def create_version(pid: str, template: str, commit_message: Optional[str],
-                         tags: Optional[List[str]], auto_eval: bool = True) -> dict:
+async def create_version(
+    pid: str,
+    template: str,
+    commit_message: Optional[str],
+    tags: Optional[List[str]],
+    auto_eval: bool = True,
+) -> dict:
     prompt = _store.get(pid)
     if not prompt:
         raise ValueError(f"Prompt {pid} not found")
@@ -145,12 +178,18 @@ async def diff_versions(pid: str, from_version: int, to_version: int) -> dict:
     return result
 
 
-async def _auto_eval_prompt(template: str, prompt_name: str) -> Optional[Dict[str, Any]]:
+async def _auto_eval_prompt(
+    template: str, prompt_name: str
+) -> Optional[Dict[str, Any]]:
     try:
         from darpan_sdk.evaluators import (
-            EvalSuite, EvalRunner,
-            FaithfulnessEvaluator, RelevanceEvaluator, HallucinationEvaluator,
+            EvalSuite,
+            EvalRunner,
+            FaithfulnessEvaluator,
+            RelevanceEvaluator,
+            HallucinationEvaluator,
         )
+
         evaluators = [
             FaithfulnessEvaluator(),
             RelevanceEvaluator(),
@@ -167,7 +206,11 @@ async def _auto_eval_prompt(template: str, prompt_name: str) -> Optional[Dict[st
             },
         ]
         result = await runner.run(cases)
-        return result.to_dict() if hasattr(result, 'to_dict') else {"summary": result.summary}
+        return (
+            result.to_dict()
+            if hasattr(result, "to_dict")
+            else {"summary": result.summary}
+        )
     except ImportError:
         logger.warning("darpan_sdk.evaluators not installed, skipping auto-eval")
         return None

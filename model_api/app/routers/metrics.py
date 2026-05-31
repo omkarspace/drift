@@ -31,7 +31,9 @@ def record_request(endpoint: str, duration: float):
     _metrics["request_duration_seconds"][endpoint].append(duration)
     # Keep only last 1000 durations
     if len(_metrics["request_duration_seconds"][endpoint]) > 1000:
-        _metrics["request_duration_seconds"][endpoint] = _metrics["request_duration_seconds"][endpoint][-1000:]
+        _metrics["request_duration_seconds"][endpoint] = _metrics[
+            "request_duration_seconds"
+        ][endpoint][-1000:]
 
 
 def record_reflection(model_id: str):
@@ -54,12 +56,14 @@ def generate_prometheus_metrics() -> str:
     """Generate Prometheus-format metrics."""
     lines = []
     timestamp = int(time.time() * 1000)
-    
+
     # Request totals
     for endpoint, count in _metrics["requests_total"].items():
         safe_endpoint = endpoint.replace("/", "_").strip("_")
-        lines.append(f'darpan_requests_total{{endpoint="{safe_endpoint}"}} {count} {timestamp}')
-    
+        lines.append(
+            f'darpan_requests_total{{endpoint="{safe_endpoint}"}} {count} {timestamp}'
+        )
+
     # Request duration (p50, p95, p99)
     for endpoint, durations in _metrics["request_duration_seconds"].items():
         if durations:
@@ -67,28 +71,42 @@ def generate_prometheus_metrics() -> str:
             p50 = sorted_durations[int(len(sorted_durations) * 0.50)]
             p95 = sorted_durations[int(len(sorted_durations) * 0.95)]
             p99 = sorted_durations[int(len(sorted_durations) * 0.99)]
-            
+
             safe_endpoint = endpoint.replace("/", "_").strip("_")
-            lines.append(f'darpan_request_duration_seconds{{endpoint="{safe_endpoint}",quantile="0.5"}} {p50} {timestamp}')
-            lines.append(f'darpan_request_duration_seconds{{endpoint="{safe_endpoint}",quantile="0.95"}} {p95} {timestamp}')
-            lines.append(f'darpan_request_duration_seconds{{endpoint="{safe_endpoint}",quantile="0.99"}} {p99} {timestamp}')
-    
+            lines.append(
+                f'darpan_request_duration_seconds{{endpoint="{safe_endpoint}",quantile="0.5"}} {p50} {timestamp}'
+            )
+            lines.append(
+                f'darpan_request_duration_seconds{{endpoint="{safe_endpoint}",quantile="0.95"}} {p95} {timestamp}'
+            )
+            lines.append(
+                f'darpan_request_duration_seconds{{endpoint="{safe_endpoint}",quantile="0.99"}} {p99} {timestamp}'
+            )
+
     # Reflections
     for model_id, count in _metrics["reflections_total"].items():
-        lines.append(f'darpan_reflections_total{{model_id="{model_id}"}} {count} {timestamp}')
-    
-    lines.append(f'darpan_reflections_total {sum(_metrics["reflections_total"].values())} {timestamp}')
-    
+        lines.append(
+            f'darpan_reflections_total{{model_id="{model_id}"}} {count} {timestamp}'
+        )
+
+    lines.append(
+        f'darpan_reflections_total {sum(_metrics["reflections_total"].values())} {timestamp}'
+    )
+
     # Alerts
     for severity, count in _metrics["alerts_total"].items():
-        lines.append(f'darpan_alerts_total{{severity="{severity}"}} {count} {timestamp}')
-    
-    lines.append(f'darpan_alerts_total {sum(_metrics["alerts_total"].values())} {timestamp}')
-    
+        lines.append(
+            f'darpan_alerts_total{{severity="{severity}"}} {count} {timestamp}'
+        )
+
+    lines.append(
+        f'darpan_alerts_total {sum(_metrics["alerts_total"].values())} {timestamp}'
+    )
+
     # Models
     lines.append(f'darpan_models_total {_metrics["models_total"]} {timestamp}')
     lines.append(f'darpan_active_models {_metrics["active_models"]} {timestamp}')
-    
+
     return "\n".join(lines) + "\n"
 
 
@@ -96,8 +114,7 @@ def generate_prometheus_metrics() -> str:
 async def get_metrics():
     """Get all metrics in Prometheus format."""
     return Response(
-        content=generate_prometheus_metrics(),
-        media_type="text/plain; charset=utf-8"
+        content=generate_prometheus_metrics(), media_type="text/plain; charset=utf-8"
     )
 
 
@@ -111,8 +128,8 @@ async def get_metrics_json():
         "alerts": dict(_metrics["alerts_total"]),
         "models": {
             "total": _metrics["models_total"],
-            "active": _metrics["active_models"]
-        }
+            "active": _metrics["active_models"],
+        },
     }
 
 
@@ -135,10 +152,10 @@ async def reset_metrics():
 async def metrics_middleware(request, call_next):
     """Middleware to record request metrics."""
     start_time = time.time()
-    
+
     response = await call_next(request)
-    
+
     duration = time.time() - start_time
     record_request(request.url.path, duration)
-    
+
     return response

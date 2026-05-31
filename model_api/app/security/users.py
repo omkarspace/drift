@@ -10,12 +10,18 @@ from pydantic import BaseModel
 from jose import JWTError, jwt
 
 from app.security.config import (
-    SECRET_KEY, ALGORITHM, JWT_ISSUER, JWT_AUDIENCE,
-    ACCESS_TOKEN_EXPIRE_MINUTES, _get_db_connection,
+    SECRET_KEY,
+    ALGORITHM,
+    JWT_ISSUER,
+    JWT_AUDIENCE,
+    ACCESS_TOKEN_EXPIRE_MINUTES,
+    _get_db_connection,
 )
 from app.security.auth import (
-    verify_password, get_password_hash,
-    create_access_token, create_refresh_token,
+    verify_password,
+    get_password_hash,
+    create_access_token,
+    create_refresh_token,
 )
 
 logger = logging.getLogger(__name__)
@@ -70,10 +76,13 @@ def _get_user_from_db(username: str) -> Optional[Dict[str, Any]]:
 
     try:
         cursor = conn.cursor()
-        cursor.execute("""
+        cursor.execute(
+            """
             SELECT username, email, hashed_password, full_name, is_active, is_admin, tenant_id
             FROM users WHERE username = %s
-        """, (username,))
+        """,
+            (username,),
+        )
         row = cursor.fetchone()
         cursor.close()
         conn.close()
@@ -104,7 +113,11 @@ def _get_user_from_db(username: str) -> Optional[Dict[str, Any]]:
 def authenticate_user(username: str, password: str) -> Optional[UserInDB]:
     user_data = _get_user_from_db(username)
 
-    if user_data and not user_data.get("disabled") and verify_password(password, user_data["hashed_password"]):
+    if (
+        user_data
+        and not user_data.get("disabled")
+        and verify_password(password, user_data["hashed_password"])
+    ):
         return UserInDB(**user_data)
 
     return None
@@ -117,11 +130,14 @@ def soft_delete_account(username: str) -> bool:
 
     try:
         cursor = conn.cursor()
-        cursor.execute("""
+        cursor.execute(
+            """
             UPDATE users 
             SET is_active = FALSE, deleted_at = CURRENT_TIMESTAMP 
             WHERE username = %s
-        """, (username,))
+        """,
+            (username,),
+        )
         success = cursor.rowcount > 0
         conn.commit()
         cursor.close()
@@ -139,7 +155,9 @@ def register_user(req: SignupRequest) -> Optional[User]:
 
     conn = _get_db_connection()
     if not conn:
-        raise HTTPException(status_code=503, detail="Database is unavailable. Cannot register user.")
+        raise HTTPException(
+            status_code=503, detail="Database is unavailable. Cannot register user."
+        )
 
     if _get_user_from_db(req.username):
         raise HTTPException(status_code=400, detail="Username already registered")
@@ -149,11 +167,14 @@ def register_user(req: SignupRequest) -> Optional[User]:
         tenant_id = req.tenant_id or "00000000-0000-0000-0000-000000000000"
         hashed_pw = get_password_hash(req.password)
 
-        cursor.execute("""
+        cursor.execute(
+            """
             INSERT INTO users (username, email, hashed_password, full_name, tenant_id, is_active, is_admin)
             VALUES (%s, %s, %s, %s, %s, TRUE, FALSE)
             RETURNING username, email, full_name, tenant_id
-        """, (req.username, req.email, hashed_pw, req.full_name, tenant_id))
+        """,
+            (req.username, req.email, hashed_pw, req.full_name, tenant_id),
+        )
 
         row = cursor.fetchone()
         conn.commit()
@@ -168,7 +189,7 @@ def register_user(req: SignupRequest) -> Optional[User]:
                 email=email,
                 full_name=full_name,
                 disabled=False,
-                scopes=["predict", "metrics", "feedback"]
+                scopes=["predict", "metrics", "feedback"],
             )
         return None
     except Exception as e:
@@ -217,7 +238,9 @@ def process_forgot_password(email: str) -> bool:
             reset_token = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
             logger.info(f"PASSWORD RESET REQUESTED FOR [{email}]. TOKEN: {reset_token}")
-            print(f"\n--- PASSWORD RESET LINK (LOCAL DEV) ---\nhttp://localhost:3000/reset-password?token={reset_token}\n")
+            print(
+                f"\n--- PASSWORD RESET LINK (LOCAL DEV) ---\nhttp://localhost:3000/reset-password?token={reset_token}\n"
+            )
             return True
         return False
     except Exception as e:
@@ -229,7 +252,13 @@ def process_forgot_password(email: str) -> bool:
 
 def complete_password_reset(token: str, new_password: str) -> bool:
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM], audience=JWT_AUDIENCE, issuer=JWT_ISSUER)
+        payload = jwt.decode(
+            token,
+            SECRET_KEY,
+            algorithms=[ALGORITHM],
+            audience=JWT_AUDIENCE,
+            issuer=JWT_ISSUER,
+        )
         if payload.get("token_type") != "reset":
             return False
 
@@ -243,7 +272,10 @@ def complete_password_reset(token: str, new_password: str) -> bool:
             return False
 
         cursor = conn.cursor()
-        cursor.execute("UPDATE users SET hashed_password = %s WHERE username = %s", (hashed_pw, username))
+        cursor.execute(
+            "UPDATE users SET hashed_password = %s WHERE username = %s",
+            (hashed_pw, username),
+        )
         updated = cursor.rowcount > 0
         conn.commit()
         cursor.close()
@@ -257,18 +289,12 @@ def complete_password_reset(token: str, new_password: str) -> bool:
 
 
 def create_token_response(user: User) -> TokenResponse:
-    access_token = create_access_token(
-        subject=user.username,
-        scopes=user.scopes
-    )
-    refresh_token = create_refresh_token(
-        subject=user.username,
-        scopes=user.scopes
-    )
+    access_token = create_access_token(subject=user.username, scopes=user.scopes)
+    refresh_token = create_refresh_token(subject=user.username, scopes=user.scopes)
 
     return TokenResponse(
         access_token=access_token,
         refresh_token=refresh_token,
         token_type="bearer",
-        expires_in=ACCESS_TOKEN_EXPIRE_MINUTES * 60
+        expires_in=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
     )

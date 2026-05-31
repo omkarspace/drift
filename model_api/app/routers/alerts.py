@@ -26,6 +26,7 @@ except ImportError:
 
 # ---------- Schemas ----------
 
+
 class AlertResponse(BaseModel):
     id: int
     alert_name: str
@@ -77,7 +78,8 @@ class AlertRuleCreateRequest(BaseModel):
 
 # ---------- Endpoints ----------
 
-@router.get('/alerts', response_model=List[AlertResponse])
+
+@router.get("/alerts", response_model=List[AlertResponse])
 async def list_alerts(
     status_filter: Optional[str] = None,
     severity: Optional[str] = None,
@@ -92,11 +94,11 @@ async def list_alerts(
         filtered = [a for a in filtered if a["severity"] == severity]
 
     if not POSTGRES_AVAILABLE:
-        return filtered[offset:offset + limit]
+        return filtered[offset : offset + limit]
 
     conn = get_db_connection()
     if not conn:
-        return filtered[offset:offset + limit]
+        return filtered[offset : offset + limit]
 
     try:
         cursor = conn.cursor(cursor_factory=RealDictCursor)
@@ -129,8 +131,14 @@ async def list_alerts(
                 threshold=row["threshold"],
                 status=row["status"],
                 fired_at=row["fired_at"].isoformat() if row["fired_at"] else "",
-                acknowledged_at=row.get("acknowledged_at").isoformat() if row.get("acknowledged_at") else None,
-                resolved_at=row["resolved_at"].isoformat() if row["resolved_at"] else None,
+                acknowledged_at=(
+                    row.get("acknowledged_at").isoformat()
+                    if row.get("acknowledged_at")
+                    else None
+                ),
+                resolved_at=(
+                    row["resolved_at"].isoformat() if row["resolved_at"] else None
+                ),
                 notified_channels=row["notified_channels"],
             )
             for row in rows
@@ -139,10 +147,10 @@ async def list_alerts(
         logger.error("alerts_query_failed: %s", e)
         if conn:
             conn.close()
-        return SAMPLE_ALERTS[offset:offset + limit]
+        return SAMPLE_ALERTS[offset : offset + limit]
 
 
-@router.post('/alerts', response_model=AlertResponse)
+@router.post("/alerts", response_model=AlertResponse)
 async def create_alert(
     req: AlertCreateRequest,
     auth: dict = Depends(verify_api_key_or_token),
@@ -172,23 +180,39 @@ async def create_alert(
 
     try:
         cursor = conn.cursor(cursor_factory=RealDictCursor)
-        cursor.execute("""
+        cursor.execute(
+            """
             INSERT INTO alerts (alert_name, severity, message, metric_name, metric_value, threshold, status, notified_channels)
             VALUES (%s, %s, %s, %s, %s, %s, 'firing', %s)
             RETURNING *
-        """, (req.alert_name, req.severity, req.message, req.metric_name, req.metric_value, req.threshold, req.notified_channels))
+        """,
+            (
+                req.alert_name,
+                req.severity,
+                req.message,
+                req.metric_name,
+                req.metric_value,
+                req.threshold,
+                req.notified_channels,
+            ),
+        )
         row = cursor.fetchone()
         conn.commit()
         cursor.close()
         conn.close()
 
         return AlertResponse(
-            id=row["id"], alert_name=row["alert_name"], severity=row["severity"],
-            message=row["message"], metric_name=row["metric_name"],
-            metric_value=row["metric_value"], threshold=row["threshold"],
+            id=row["id"],
+            alert_name=row["alert_name"],
+            severity=row["severity"],
+            message=row["message"],
+            metric_name=row["metric_name"],
+            metric_value=row["metric_value"],
+            threshold=row["threshold"],
             status=row["status"],
             fired_at=row["fired_at"].isoformat() if row["fired_at"] else "",
-            acknowledged_at=None, resolved_at=None,
+            acknowledged_at=None,
+            resolved_at=None,
             notified_channels=row["notified_channels"],
         )
     except Exception as e:
@@ -198,7 +222,7 @@ async def create_alert(
         raise HTTPException(status_code=500, detail=f"Failed to create alert: {e}")
 
 
-@router.put('/alerts/{alert_id}/acknowledge', response_model=AlertResponse)
+@router.put("/alerts/{alert_id}/acknowledge", response_model=AlertResponse)
 async def acknowledge_alert(
     alert_id: int,
     auth: dict = Depends(verify_api_key_or_token),
@@ -217,27 +241,38 @@ async def acknowledge_alert(
 
     try:
         cursor = conn.cursor(cursor_factory=RealDictCursor)
-        cursor.execute("""
+        cursor.execute(
+            """
             UPDATE alerts SET status = 'acknowledged', acknowledged_at = NOW()
             WHERE id = %s AND status = 'firing' RETURNING *
-        """, (alert_id,))
+        """,
+            (alert_id,),
+        )
         row = cursor.fetchone()
         if not row:
             cursor.close()
             conn.close()
-            raise HTTPException(status_code=404, detail="Alert not found or already acknowledged")
+            raise HTTPException(
+                status_code=404, detail="Alert not found or already acknowledged"
+            )
 
         conn.commit()
         cursor.close()
         conn.close()
 
         return AlertResponse(
-            id=row["id"], alert_name=row["alert_name"], severity=row["severity"],
-            message=row["message"], metric_name=row["metric_name"],
-            metric_value=row["metric_value"], threshold=row["threshold"],
+            id=row["id"],
+            alert_name=row["alert_name"],
+            severity=row["severity"],
+            message=row["message"],
+            metric_name=row["metric_name"],
+            metric_value=row["metric_value"],
+            threshold=row["threshold"],
             status=row["status"],
             fired_at=row["fired_at"].isoformat() if row["fired_at"] else "",
-            acknowledged_at=row["acknowledged_at"].isoformat() if row["acknowledged_at"] else None,
+            acknowledged_at=(
+                row["acknowledged_at"].isoformat() if row["acknowledged_at"] else None
+            ),
             resolved_at=row["resolved_at"].isoformat() if row["resolved_at"] else None,
             notified_channels=row["notified_channels"],
         )
@@ -250,7 +285,7 @@ async def acknowledge_alert(
         raise HTTPException(status_code=500, detail=f"Failed to acknowledge alert: {e}")
 
 
-@router.put('/alerts/{alert_id}/resolve', response_model=AlertResponse)
+@router.put("/alerts/{alert_id}/resolve", response_model=AlertResponse)
 async def resolve_alert(
     alert_id: int,
     auth: dict = Depends(verify_api_key_or_token),
@@ -269,10 +304,13 @@ async def resolve_alert(
 
     try:
         cursor = conn.cursor(cursor_factory=RealDictCursor)
-        cursor.execute("""
+        cursor.execute(
+            """
             UPDATE alerts SET status = 'resolved', resolved_at = NOW()
             WHERE id = %s RETURNING *
-        """, (alert_id,))
+        """,
+            (alert_id,),
+        )
         row = cursor.fetchone()
         if not row:
             cursor.close()
@@ -284,12 +322,18 @@ async def resolve_alert(
         conn.close()
 
         return AlertResponse(
-            id=row["id"], alert_name=row["alert_name"], severity=row["severity"],
-            message=row["message"], metric_name=row["metric_name"],
-            metric_value=row["metric_value"], threshold=row["threshold"],
+            id=row["id"],
+            alert_name=row["alert_name"],
+            severity=row["severity"],
+            message=row["message"],
+            metric_name=row["metric_name"],
+            metric_value=row["metric_value"],
+            threshold=row["threshold"],
             status=row["status"],
             fired_at=row["fired_at"].isoformat() if row["fired_at"] else "",
-            acknowledged_at=row["acknowledged_at"].isoformat() if row["acknowledged_at"] else None,
+            acknowledged_at=(
+                row["acknowledged_at"].isoformat() if row["acknowledged_at"] else None
+            ),
             resolved_at=row["resolved_at"].isoformat() if row["resolved_at"] else None,
             notified_channels=row["notified_channels"],
         )
@@ -302,7 +346,7 @@ async def resolve_alert(
         raise HTTPException(status_code=500, detail=f"Failed to resolve alert: {e}")
 
 
-@router.get('/alerts/rules', response_model=List[AlertRuleResponse])
+@router.get("/alerts/rules", response_model=List[AlertRuleResponse])
 async def list_alert_rules(
     auth: dict = Depends(verify_api_key_or_token),
 ):
@@ -322,10 +366,15 @@ async def list_alert_rules(
 
         return [
             AlertRuleResponse(
-                id=row["id"], name=row["name"], description=row["description"],
-                metric_name=row["metric_name"], condition=row["condition"],
-                threshold=row["threshold"], severity=row["severity"],
-                channels=row["channels"], is_active=row["is_active"],
+                id=row["id"],
+                name=row["name"],
+                description=row["description"],
+                metric_name=row["metric_name"],
+                condition=row["condition"],
+                threshold=row["threshold"],
+                severity=row["severity"],
+                channels=row["channels"],
+                is_active=row["is_active"],
                 created_at=row["created_at"].isoformat() if row["created_at"] else "",
             )
             for row in rows
@@ -337,7 +386,7 @@ async def list_alert_rules(
         return SAMPLE_ALERT_RULES
 
 
-@router.post('/alerts/rules', response_model=AlertRuleResponse)
+@router.post("/alerts/rules", response_model=AlertRuleResponse)
 async def create_alert_rule(
     req: AlertRuleCreateRequest,
     auth: dict = Depends(verify_api_key_or_token),
@@ -345,10 +394,15 @@ async def create_alert_rule(
     if not POSTGRES_AVAILABLE:
         new_id = max((r["id"] for r in SAMPLE_ALERT_RULES), default=0) + 1
         rule = {
-            "id": new_id, "name": req.name, "description": req.description,
-            "metric_name": req.metric_name, "condition": req.condition,
-            "threshold": req.threshold, "severity": req.severity,
-            "channels": req.channels, "is_active": True,
+            "id": new_id,
+            "name": req.name,
+            "description": req.description,
+            "metric_name": req.metric_name,
+            "condition": req.condition,
+            "threshold": req.threshold,
+            "severity": req.severity,
+            "channels": req.channels,
+            "is_active": True,
             "created_at": datetime.now().isoformat(),
         }
         SAMPLE_ALERT_RULES.append(rule)
@@ -360,20 +414,36 @@ async def create_alert_rule(
 
     try:
         cursor = conn.cursor(cursor_factory=RealDictCursor)
-        cursor.execute("""
+        cursor.execute(
+            """
             INSERT INTO alert_rules (name, description, metric_name, condition, threshold, severity, channels)
             VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING *
-        """, (req.name, req.description, req.metric_name, req.condition, req.threshold, req.severity, req.channels))
+        """,
+            (
+                req.name,
+                req.description,
+                req.metric_name,
+                req.condition,
+                req.threshold,
+                req.severity,
+                req.channels,
+            ),
+        )
         row = cursor.fetchone()
         conn.commit()
         cursor.close()
         conn.close()
 
         return AlertRuleResponse(
-            id=row["id"], name=row["name"], description=row["description"],
-            metric_name=row["metric_name"], condition=row["condition"],
-            threshold=row["threshold"], severity=row["severity"],
-            channels=row["channels"], is_active=row["is_active"],
+            id=row["id"],
+            name=row["name"],
+            description=row["description"],
+            metric_name=row["metric_name"],
+            condition=row["condition"],
+            threshold=row["threshold"],
+            severity=row["severity"],
+            channels=row["channels"],
+            is_active=row["is_active"],
             created_at=row["created_at"].isoformat() if row["created_at"] else "",
         )
     except Exception as e:
@@ -383,7 +453,7 @@ async def create_alert_rule(
         raise HTTPException(status_code=500, detail=f"Failed to create alert rule: {e}")
 
 
-@router.delete('/alerts/rules/{rule_id}')
+@router.delete("/alerts/rules/{rule_id}")
 async def delete_alert_rule(
     rule_id: int,
     auth: dict = Depends(verify_api_key_or_token),

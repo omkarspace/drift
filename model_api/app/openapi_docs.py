@@ -57,11 +57,11 @@ mirror.log_reflection(
     contact={
         "name": "Darpan Team",
         "url": "https://darpan.ai",
-        "email": "support@darpan.ai"
+        "email": "support@darpan.ai",
     },
     license={
         "name": "MIT",
-        "url": "https://github.com/darpan-ai/darpan/blob/main/LICENSE"
+        "url": "https://github.com/darpan-ai/darpan/blob/main/LICENSE",
     },
     docs_url="/docs",
     redoc_url="/redoc",
@@ -76,7 +76,7 @@ mirror.log_reflection(
         {"name": "Webhooks", "description": "Webhook configuration"},
         {"name": "Notifications", "description": "Notification management"},
         {"name": "Metrics", "description": "Prometheus metrics"},
-    ]
+    ],
 )
 
 
@@ -84,34 +84,27 @@ def custom_openapi():
     """Generate custom OpenAPI schema."""
     if app.openapi_schema:
         return app.openapi_schema
-    
+
     openapi_schema = get_openapi(
         title=app.title,
         version=app.version,
         description=app.description,
         routes=app.routes,
     )
-    
+
     # Add security scheme
     openapi_schema["components"]["securitySchemes"] = {
         "BearerAuth": {
             "type": "http",
             "scheme": "bearer",
-            "description": "API key authentication"
+            "description": "API key authentication",
         },
-        "ApiKeyHeader": {
-            "type": "apiKey",
-            "in": "header",
-            "name": "X-API-Key"
-        }
+        "ApiKeyHeader": {"type": "apiKey", "in": "header", "name": "X-API-Key"},
     }
-    
+
     # Add default security
-    openapi_schema["security"] = [
-        {"BearerAuth": []},
-        {"ApiKeyHeader": []}
-    ]
-    
+    openapi_schema["security"] = [{"BearerAuth": []}, {"ApiKeyHeader": []}]
+
     app.openapi_schema = openapi_schema
     return app.openapi_schema
 
@@ -126,7 +119,7 @@ API_V2 = "/api/v2"
 # Common parameters
 PAGINATION_PARAMS = {
     "limit": {"query": {"ge": 1, "le": 100}, "default": 50},
-    "offset": {"query": {"ge": 0}, "default": 0}
+    "offset": {"query": {"ge": 0}, "default": 0},
 }
 
 # Error responses
@@ -137,5 +130,5 @@ ERROR_RESPONSES = {
     404: {"description": "Not Found - Resource doesn't exist"},
     422: {"description": "Validation Error - Invalid parameters"},
     429: {"description": "Rate Limit Exceeded"},
-    500: {"description": "Internal Server Error"}
+    500: {"description": "Internal Server Error"},
 }

@@ -3,12 +3,20 @@ import logging
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.schemas.evaluation import (
-    EvalRunRequest, EvalRunResponse, EvalMetricsResponse,
-    DatasetCreateRequest, DatasetCaseAddRequest, DatasetResponse,
+    EvalRunRequest,
+    EvalRunResponse,
+    EvalMetricsResponse,
+    DatasetCreateRequest,
+    DatasetCaseAddRequest,
+    DatasetResponse,
 )
 from app.services.evaluation import (
-    run_evaluation, get_evaluator_list,
-    create_dataset, get_dataset, add_dataset_cases, list_datasets,
+    run_evaluation,
+    get_evaluator_list,
+    create_dataset,
+    get_dataset,
+    add_dataset_cases,
+    list_datasets,
 )
 from app.security import verify_api_key_or_token
 
@@ -62,10 +70,16 @@ async def create_eval_dataset(
 async def list_eval_datasets(
     auth: dict = Depends(verify_api_key_or_token),
 ):
-    return [DatasetResponse(
-        id=d["id"], name=d["name"], description=d.get("description"),
-        case_count=d["case_count"], created_at=d["created_at"],
-    ) for d in list_datasets()]
+    return [
+        DatasetResponse(
+            id=d["id"],
+            name=d["name"],
+            description=d.get("description"),
+            case_count=d["case_count"],
+            created_at=d["created_at"],
+        )
+        for d in list_datasets()
+    ]
 
 
 @router.get("/datasets/{dataset_id}", response_model=DatasetResponse)
@@ -77,8 +91,11 @@ async def get_eval_dataset(
     if not ds:
         raise HTTPException(status_code=404, detail="Dataset not found")
     return DatasetResponse(
-        id=ds["id"], name=ds["name"], description=ds.get("description"),
-        case_count=len(ds["cases"]), created_at=ds["created_at"],
+        id=ds["id"],
+        name=ds["name"],
+        description=ds.get("description"),
+        case_count=len(ds["cases"]),
+        created_at=ds["created_at"],
     )
 
 

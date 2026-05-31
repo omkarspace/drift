@@ -3,6 +3,7 @@ from model_api.app.main import app
 
 client = TestClient(app)
 
+
 def test_lineage_list_gate_and_content():
     r = client.get("/data-lineage/list")
     assert r.status_code in (401, 403, 200, 204, 201)

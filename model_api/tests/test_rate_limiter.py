@@ -6,7 +6,9 @@ from app.rate_limiter import RateLimiter, RateLimitConfig
 
 
 def test_allows_within_limit():
-    limiter = RateLimiter(RateLimitConfig(requests_per_minute=10, requests_per_day=1000))
+    limiter = RateLimiter(
+        RateLimitConfig(requests_per_minute=10, requests_per_day=1000)
+    )
     for _ in range(10):
         status = limiter.check("user:test")
         assert status.allowed is True
@@ -32,6 +34,7 @@ def test_separate_keys_independent():
 
 def test_rate_limit_key_format():
     from app.rate_limiter import rate_limit_key
+
     key = rate_limit_key("user_123", "/api/v1/models")
     assert key == "user_123:/api/v1/models"
 

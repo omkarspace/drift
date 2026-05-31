@@ -13,7 +13,6 @@ from app.config import _model_registry_store
 from app.security import verify_api_key_or_token
 from app.security import require_roles
 from app.audit import log_action
- 
 
 logger = logging.getLogger(__name__)
 
@@ -23,14 +22,20 @@ router = APIRouter(tags=["Model"])
 class ModelRegisterRequest(BaseModel):
     name: str = Field(..., description="Model name", min_length=1, max_length=100)
     version: str = Field(..., description="Model version", min_length=1, max_length=50)
-    model_type: str = Field(..., description="Model type: classification, regression, clustering")
+    model_type: str = Field(
+        ..., description="Model type: classification, regression, clustering"
+    )
     framework: str = Field(default="sklearn", description="ML framework")
     description: Optional[str] = Field(None, description="Model description")
     features: List[Dict[str, str]] = Field(..., description="Feature definitions")
-    classes: Optional[List[str]] = Field(None, description="Class labels for classification")
+    classes: Optional[List[str]] = Field(
+        None, description="Class labels for classification"
+    )
     metrics: Optional[Dict[str, float]] = Field(None, description="Training metrics")
     hf_repo_id: Optional[str] = Field(None, description="Hugging Face repository ID")
-    hf_token: Optional[str] = Field(None, description="Hugging Face token for private repos")
+    hf_token: Optional[str] = Field(
+        None, description="Hugging Face token for private repos"
+    )
 
 
 class ModelRegisterResponse(BaseModel):
@@ -84,7 +89,7 @@ class ReferenceDataResponse(BaseModel):
 @router.post("/model/register", response_model=ModelRegisterResponse)
 async def register_model(
     request: ModelRegisterRequest,
-    role: str = Depends(require_roles(['admin','ml_engineer','ops'])),
+    role: str = Depends(require_roles(["admin", "ml_engineer", "ops"])),
     auth: dict = Depends(verify_api_key_or_token),
 ):
     model_id = f"{request.name.lower().replace(' ', '-')}-{request.version}"
@@ -116,8 +121,17 @@ async def register_model(
         model_entry["hf_token_provided"] = True
 
     _model_registry_store[model_id] = model_entry
-    logger.info("Registered model: %s v%s (ID: %s)", request.name, request.version, model_id)
-    log_action(action="register_model", user=None, user_id=None, user_role=role, resource=model_id, details={"model_id": model_id, "name": request.name})
+    logger.info(
+        "Registered model: %s v%s (ID: %s)", request.name, request.version, model_id
+    )
+    log_action(
+        action="register_model",
+        user=None,
+        user_id=None,
+        user_role=role,
+        resource=model_id,
+        details={"model_id": model_id, "name": request.name},
+    )
 
     return ModelRegisterResponse(
         model_id=model_id,
@@ -130,10 +144,19 @@ async def register_model(
 
 @router.get("/model/list", response_model=ModelListResponse)
 async def list_models(
-    role: str = Depends(require_roles(['admin','ml_engineer','ops','data_scientist'])),
-    auth: dict = Depends(verify_api_key_or_token)
+    role: str = Depends(
+        require_roles(["admin", "ml_engineer", "ops", "data_scientist"])
+    ),
+    auth: dict = Depends(verify_api_key_or_token),
 ):
-    log_action(action="list_models", user=None, user_id=None, user_role=role, resource="model", details={})
+    log_action(
+        action="list_models",
+        user=None,
+        user_id=None,
+        user_role=role,
+        resource="model",
+        details={},
+    )
     models = list(_model_registry_store.values())
     return ModelListResponse(models=models, total=len(models))
 
@@ -141,10 +164,19 @@ async def list_models(
 @router.get("/model/{model_id}")
 async def get_model_details(
     model_id: str,
-    role: str = Depends(require_roles(['admin','ml_engineer','ops','data_scientist'])),
+    role: str = Depends(
+        require_roles(["admin", "ml_engineer", "ops", "data_scientist"])
+    ),
     auth: dict = Depends(verify_api_key_or_token),
 ):
-    log_action(action="get_model_details", user=None, user_id=None, user_role=role, resource=f"model/{model_id}", details={"model_id": model_id})
+    log_action(
+        action="get_model_details",
+        user=None,
+        user_id=None,
+        user_role=role,
+        resource=f"model/{model_id}",
+        details={"model_id": model_id},
+    )
     if model_id not in _model_registry_store:
         raise HTTPException(status_code=404, detail=f"Model {model_id} not found")
     return _model_registry_store[model_id]
@@ -153,10 +185,15 @@ async def get_model_details(
 @router.delete("/model/{model_id}")
 async def delete_model(
     model_id: str,
-    role: str = Depends(require_roles(['admin','ml_engineer','ops'])),
+    role: str = Depends(require_roles(["admin", "ml_engineer", "ops"])),
     auth: dict = Depends(verify_api_key_or_token),
 ):
-    log_action(action="delete_model_attempt", user=None, user_role=role, details={"model_id": model_id})
+    log_action(
+        action="delete_model_attempt",
+        user=None,
+        user_role=role,
+        details={"model_id": model_id},
+    )
     if model_id not in _model_registry_store:
         raise HTTPException(status_code=404, detail=f"Model {model_id} not found")
     deleted_model = _model_registry_store.pop(model_id)
@@ -167,15 +204,23 @@ async def delete_model(
 @router.get("/model/{model_id}/health-score", response_model=HealthScoreResponse)
 async def get_model_health_score(
     model_id: str,
-    role: str = Depends(require_roles(['admin','ops','ml_engineer','data_scientist'])),
+    role: str = Depends(
+        require_roles(["admin", "ops", "ml_engineer", "data_scientist"])
+    ),
     auth: dict = Depends(verify_api_key_or_token),
 ):
-    log_action(action="get_model_health_score", user=None, user_role=role, details={"model_id": model_id})
+    log_action(
+        action="get_model_health_score",
+        user=None,
+        user_role=role,
+        details={"model_id": model_id},
+    )
     from app.recommendations import recommendation_engine
     from app.config import SAMPLE_ALERTS
 
     try:
         from app.database import get_db_connection
+
         conn = get_db_connection()
         if conn:
             cursor = conn.cursor()
@@ -188,7 +233,9 @@ async def get_model_health_score(
             active_alerts = result[0] if result else 0
             conn.close()
         else:
-            active_alerts = len([a for a in SAMPLE_ALERTS if a.get("status") == "firing"])
+            active_alerts = len(
+                [a for a in SAMPLE_ALERTS if a.get("status") == "firing"]
+            )
     except Exception:
         active_alerts = len([a for a in SAMPLE_ALERTS if a.get("status") == "firing"])
 
@@ -212,17 +259,27 @@ async def get_model_health_score(
     )
 
 
-@router.get("/model/{model_id}/recommendations", response_model=List[RecommendationResponse])
+@router.get(
+    "/model/{model_id}/recommendations", response_model=List[RecommendationResponse]
+)
 async def get_model_recommendations(
     model_id: str,
-    role: str = Depends(require_roles(['admin','ops','ml_engineer','data_scientist'])),
+    role: str = Depends(
+        require_roles(["admin", "ops", "ml_engineer", "data_scientist"])
+    ),
     auth: dict = Depends(verify_api_key_or_token),
 ):
-    log_action(action="get_model_recommendations", user=None, user_role=role, details={"model_id": model_id})
+    log_action(
+        action="get_model_recommendations",
+        user=None,
+        user_role=role,
+        details={"model_id": model_id},
+    )
     from app.recommendations import recommendation_engine, DriftResult, Alert
 
     try:
         from app.database import get_db_connection
+
         conn = get_db_connection()
         if conn:
             cursor = conn.cursor()
@@ -287,7 +344,7 @@ async def get_model_recommendations(
 async def set_reference_data(
     model_id: str,
     request: ReferenceDataRequest,
-    role: str = Depends(require_roles(['admin','ml_engineer','ops'])),
+    role: str = Depends(require_roles(["admin", "ml_engineer", "ops"])),
     auth: dict = Depends(verify_api_key_or_token),
 ):
     import os
@@ -296,11 +353,19 @@ async def set_reference_data(
     model_dir = os.path.join("/app/data", model_id)
     os.makedirs(model_dir, exist_ok=True)
 
-    log_action(action="set_reference_data", user=None, user_role=role, details={"model_id": model_id})
+    log_action(
+        action="set_reference_data",
+        user=None,
+        user_role=role,
+        details={"model_id": model_id},
+    )
     reference_path = os.path.join(model_dir, "reference.csv")
 
     iris = load_iris()
-    df = pd.DataFrame(iris.data, columns=["sepal_length", "sepal_width", "petal_length", "petal_width"])
+    df = pd.DataFrame(
+        iris.data,
+        columns=["sepal_length", "sepal_width", "petal_length", "petal_width"],
+    )
     df.to_csv(reference_path, index=False)
 
     return ReferenceDataResponse(
@@ -315,4 +380,5 @@ async def set_reference_data(
 def load_iris():
     """Lazy import for sklearn iris dataset."""
     from sklearn.datasets import load_iris
+
     return load_iris()

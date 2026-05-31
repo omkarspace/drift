@@ -34,8 +34,13 @@ class _InMemoryDatasetStore:
 
     def list_all(self) -> List[dict]:
         return [
-            {"id": d["id"], "name": d["name"], "description": d.get("description"),
-             "case_count": len(d["cases"]), "created_at": d["created_at"]}
+            {
+                "id": d["id"],
+                "name": d["name"],
+                "description": d.get("description"),
+                "case_count": len(d["cases"]),
+                "created_at": d["created_at"],
+            }
             for d in self._datasets.values()
         ]
 
@@ -43,13 +48,41 @@ class _InMemoryDatasetStore:
 _dataset_store = _InMemoryDatasetStore()
 
 AVAILABLE_EVALUATORS = [
-    {"name": "faithfulness", "description": "Measures whether response claims are supported by retrieved context", "threshold": 0.7},
-    {"name": "hallucination", "description": "Detects fabricated or unsupported claims in the response", "threshold": 0.8},
-    {"name": "relevance", "description": "Measures how well the response addresses the input", "threshold": 0.6},
-    {"name": "answer_relevancy", "description": "Evaluates answer relevance to question (RAGAS-compatible)", "threshold": 0.6},
-    {"name": "context_precision", "description": "Measures how much retrieved context is relevant", "threshold": 0.6},
-    {"name": "context_recall", "description": "Measures whether all necessary info was retrieved", "threshold": 0.6},
-    {"name": "answer_correctness", "description": "Factual alignment between answer and ground truth", "threshold": 0.6},
+    {
+        "name": "faithfulness",
+        "description": "Measures whether response claims are supported by retrieved context",
+        "threshold": 0.7,
+    },
+    {
+        "name": "hallucination",
+        "description": "Detects fabricated or unsupported claims in the response",
+        "threshold": 0.8,
+    },
+    {
+        "name": "relevance",
+        "description": "Measures how well the response addresses the input",
+        "threshold": 0.6,
+    },
+    {
+        "name": "answer_relevancy",
+        "description": "Evaluates answer relevance to question (RAGAS-compatible)",
+        "threshold": 0.6,
+    },
+    {
+        "name": "context_precision",
+        "description": "Measures how much retrieved context is relevant",
+        "threshold": 0.6,
+    },
+    {
+        "name": "context_recall",
+        "description": "Measures whether all necessary info was retrieved",
+        "threshold": 0.6,
+    },
+    {
+        "name": "answer_correctness",
+        "description": "Factual alignment between answer and ground truth",
+        "threshold": 0.6,
+    },
 ]
 
 
@@ -112,7 +145,9 @@ async def run_evaluation(
     if judge_base_url and "localhost" in judge_base_url:
         judge = LocalJudge(base_url=judge_base_url)
     else:
-        judge = OpenAIGuardJudge(model=judge_model, api_key=judge_api_key, base_url=judge_base_url)
+        judge = OpenAIGuardJudge(
+            model=judge_model, api_key=judge_api_key, base_url=judge_base_url
+        )
 
     evaluators = []
     for name in evaluator_names:
@@ -145,24 +180,51 @@ async def _fallback_evaluation(
                 out_words = set(case.get("output", "").lower().split())
                 overlap = len(out_words & set(combined.split()))
                 score = overlap / len(out_words) if out_words else 0
-                example_results[name] = {"score": score, "label": "pass" if score >= 0.7 else "fail", "explanation": f"Heuristic overlap: {overlap} words", "passed": score >= 0.7}
+                example_results[name] = {
+                    "score": score,
+                    "label": "pass" if score >= 0.7 else "fail",
+                    "explanation": f"Heuristic overlap: {overlap} words",
+                    "passed": score >= 0.7,
+                }
             elif name == "relevance":
                 q_words = set(case.get("input", "").lower().split())
                 a_words = set(case.get("output", "").lower().split())
                 overlap = len(q_words & a_words)
                 score = overlap / len(q_words) if q_words else 0
-                example_results[name] = {"score": score, "label": "pass" if score >= 0.5 else "fail", "explanation": f"Word overlap: {overlap}", "passed": score >= 0.5}
+                example_results[name] = {
+                    "score": score,
+                    "label": "pass" if score >= 0.5 else "fail",
+                    "explanation": f"Word overlap: {overlap}",
+                    "passed": score >= 0.5,
+                }
             else:
-                example_results[name] = {"score": 0.5, "label": "warn", "explanation": "No judge model configured", "passed": False}
-        all_results.append({"example_index": i, "input": case.get("input", ""), "results": example_results})
+                example_results[name] = {
+                    "score": 0.5,
+                    "label": "warn",
+                    "explanation": "No judge model configured",
+                    "passed": False,
+                }
+        all_results.append(
+            {
+                "example_index": i,
+                "input": case.get("input", ""),
+                "results": example_results,
+            }
+        )
 
     summary = {}
     for name in evaluator_names:
-        scores = [r["results"][name]["score"] for r in all_results if name in r["results"]]
+        scores = [
+            r["results"][name]["score"] for r in all_results if name in r["results"]
+        ]
         if scores:
             summary[f"{name}_avg"] = sum(scores) / len(scores)
-            summary[f"{name}_pass_rate"] = sum(1 for s in scores if s >= 0.5) / len(scores)
-    summary["overall_avg"] = sum(v for k, v in summary.items() if k.endswith("_avg")) / max(sum(1 for k in summary if k.endswith("_avg")), 1)
+            summary[f"{name}_pass_rate"] = sum(1 for s in scores if s >= 0.5) / len(
+                scores
+            )
+    summary["overall_avg"] = sum(
+        v for k, v in summary.items() if k.endswith("_avg")
+    ) / max(sum(1 for k in summary if k.endswith("_avg")), 1)
 
     return {
         "run_id": str(uuid.uuid4()),

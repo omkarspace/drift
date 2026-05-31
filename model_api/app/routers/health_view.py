@@ -72,26 +72,35 @@ METRIC_LABEL_MAP = {
 @router.get("/health", response_model=PlatformHealthResponse)
 async def get_platform_health(
     auth: dict = Depends(verify_api_key_or_token),
-    role: str = Depends(require_roles(['admin','ops','ml_engineer','data_scientist'])),
+    role: str = Depends(
+        require_roles(["admin", "ops", "ml_engineer", "data_scientist"])
+    ),
 ):
-    log_action(action="health_view_health", user=None, user_id=None, user_role=role, resource="health", details={"endpoint":"/health"})
+    log_action(
+        action="health_view_health",
+        user=None,
+        user_id=None,
+        user_role=role,
+        resource="health",
+        details={"endpoint": "/health"},
+    )
     """Get overall platform health status for non-technical users."""
-    
+
     models_count = len(_model_registry_store)
     if models_count == 0:
         models_count = 1
-    
+
     active_alerts = len([a for a in SAMPLE_ALERTS if a.get("status") == "firing"])
-    
+
     if active_alerts == 0:
         overall_status = "good"
     elif active_alerts <= 2:
         overall_status = "warning"
     else:
         overall_status = "critical"
-    
+
     uptime_today = 99.2
-    
+
     return PlatformHealthResponse(
         overall_status=overall_status,
         models_count=models_count,
@@ -104,19 +113,28 @@ async def get_platform_health(
 @router.get("/health/models", response_model=List[SimpleModelHealthResponse])
 async def get_all_models_health(
     auth: dict = Depends(verify_api_key_or_token),
-    role: str = Depends(require_roles(['admin','ops','ml_engineer','data_scientist'])),
+    role: str = Depends(
+        require_roles(["admin", "ops", "ml_engineer", "data_scientist"])
+    ),
 ):
-    log_action(action="health_view_models", user=None, user_id=None, user_role=role, resource="health_models", details={})
+    log_action(
+        action="health_view_models",
+        user=None,
+        user_id=None,
+        user_role=role,
+        resource="health_models",
+        details={},
+    )
     """Get simplified health for all models."""
-    
+
     models = []
-    
+
     if not _model_registry_store:
         models.append(_create_default_model_health())
     else:
         for model_id, model_data in _model_registry_store.items():
             models.append(_create_model_health(model_id, model_data))
-    
+
     return models
 
 
@@ -137,21 +155,23 @@ def _create_default_model_health() -> SimpleModelHealthResponse:
     )
 
 
-def _create_model_health(model_id: str, model_data: Dict[str, Any]) -> SimpleModelHealthResponse:
+def _create_model_health(
+    model_id: str, model_data: Dict[str, Any]
+) -> SimpleModelHealthResponse:
     try:
         from app.recommendations import recommendation_engine
-        
+
         health = recommendation_engine.compute_health_score(
             model_id=model_id,
             mirror_score=0.15,
             accuracy=0.96,
             active_alerts=0,
         )
-        
+
         score = health["score"]
     except Exception:
         score = 94
-    
+
     if score >= 80:
         status_color = "green"
         status_message = "Model is performing normally. No action needed."
@@ -164,7 +184,7 @@ def _create_model_health(model_id: str, model_data: Dict[str, Any]) -> SimpleMod
     else:
         status_color = "red"
         status_message = "Critical issue detected. Immediate action required."
-    
+
     return SimpleModelHealthResponse(
         model_id=model_id,
         model_name=model_data.get("name", model_id),
@@ -187,42 +207,52 @@ async def get_model_health_simple(
     auth: dict = Depends(verify_api_key_or_token),
 ):
     """Get simplified model health without technical jargon."""
-    
+
     if model_id in _model_registry_store:
         model_data = _model_registry_store[model_id]
         return _create_model_health(model_id, model_data)
-    
+
     return _create_default_model_health()
 
 
 @router.get("/onboarding/status", response_model=OnboardingStatusResponse)
 async def get_onboarding_status(
     auth: dict = Depends(verify_api_key_or_token),
-    role: str = Depends(require_roles(['admin','ops','ml_engineer','data_scientist'])),
+    role: str = Depends(
+        require_roles(["admin", "ops", "ml_engineer", "data_scientist"])
+    ),
 ):
-    log_action(action="health_view_onboarding_status", user=None, user_id=None, user_role=role, resource="onboarding_status", details={})
-    log_action(action="health_view_onboarding_status", user=None, user_role=role, details={})
+    log_action(
+        action="health_view_onboarding_status",
+        user=None,
+        user_id=None,
+        user_role=role,
+        resource="onboarding_status",
+        details={},
+    )
+    log_action(
+        action="health_view_onboarding_status", user=None, user_role=role, details={}
+    )
     """Get onboarding progress status."""
-    
+
     model_registered = len(_model_registry_store) > 0
-    
+
     reference_path = "/app/data/iris-classifier/reference.csv"
     reference_data_uploaded = os.path.exists(reference_path)
-    
+
     try:
         from app.routers.ingest import _predictions_store
+
         first_prediction_received = len(_predictions_store) > 0
     except Exception:
         first_prediction_received = False
-    
+
     first_monitoring_run_complete = True
-    
+
     onboarding_complete = (
-        model_registered and 
-        reference_data_uploaded and 
-        first_prediction_received
+        model_registered and reference_data_uploaded and first_prediction_received
     )
-    
+
     return OnboardingStatusResponse(
         model_registered=model_registered,
         reference_data_uploaded=reference_data_uploaded,
@@ -235,16 +265,32 @@ async def get_onboarding_status(
 @router.get("/metrics/plain")
 async def get_plain_english_metrics(
     auth: dict = Depends(verify_api_key_or_token),
-    role: str = Depends(require_roles(['admin','ops','ml_engineer','data_scientist'])),
+    role: str = Depends(
+        require_roles(["admin", "ops", "ml_engineer", "data_scientist"])
+    ),
 ):
-    log_action(action="health_view_plain_metrics", user=None, user_role=role, details={})
+    log_action(
+        action="health_view_plain_metrics", user=None, user_role=role, details={}
+    )
     """Get metrics with plain English labels."""
-    
+
     return {
         "metrics": [
-            {"technical": "kl_divergence", "plain": "Prediction distribution shift", "value": 0.12},
-            {"technical": "ks_test_p_value", "plain": "Data similarity score", "value": 0.85},
-            {"technical": "model_data_drift", "plain": "Input data drift", "value": 0.15},
+            {
+                "technical": "kl_divergence",
+                "plain": "Prediction distribution shift",
+                "value": 0.12,
+            },
+            {
+                "technical": "ks_test_p_value",
+                "plain": "Data similarity score",
+                "value": 0.85,
+            },
+            {
+                "technical": "model_data_drift",
+                "plain": "Input data drift",
+                "value": 0.15,
+            },
             {"technical": "fpr", "plain": "False alarm rate", "value": 0.05},
             {"technical": "tpr", "plain": "Detection rate", "value": 0.92},
             {"technical": "f1_score", "plain": "Balanced accuracy", "value": 0.94},
