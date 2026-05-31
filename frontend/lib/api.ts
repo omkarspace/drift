@@ -37,6 +37,15 @@ import type {
   OnboardingStatusResponse,
   SandboxAnalyzeResponse,
   SandboxModelsResponse,
+  EvalRunRequest,
+  EvalRunResponse,
+  EvalMetricsResponse,
+  DatasetResponse,
+  PromptCreateRequest,
+  PromptResponse,
+  PromptSummaryResponse,
+  PromptVersionResponse,
+  PromptDiffResponse,
 } from '@/types/api';
 
 export type {
@@ -71,6 +80,15 @@ export type {
   OnboardingStatusResponse,
   SandboxAnalyzeResponse,
   SandboxModelsResponse,
+  EvalRunRequest,
+  EvalRunResponse,
+  EvalMetricsResponse,
+  DatasetResponse,
+  PromptCreateRequest,
+  PromptResponse,
+  PromptSummaryResponse,
+  PromptVersionResponse,
+  PromptDiffResponse,
 } from '@/types/api';
 
 const API_BASE_URL = typeof window !== 'undefined'
@@ -561,6 +579,69 @@ class APIClient {
 
   async getPlainMetrics(): Promise<{ metrics: Array<{ technical: string; plain: string; value: number }> }> {
     return this.request('/metrics/plain');
+  }
+
+  // ========================
+  // LLM Evaluation
+  // ========================
+
+  async runEvaluation(req: EvalRunRequest): Promise<EvalRunResponse> {
+    return this.request<EvalRunResponse>('/api/v1/evaluation/run', {
+      method: 'POST',
+      body: JSON.stringify(req),
+    });
+  }
+
+  async getEvalMetrics(): Promise<EvalMetricsResponse> {
+    return this.get<EvalMetricsResponse>('/api/v1/evaluation/metrics');
+  }
+
+  async listDatasets(): Promise<DatasetResponse[]> {
+    return this.get<DatasetResponse[]>('/api/v1/evaluation/datasets');
+  }
+
+  async createDataset(name: string, cases: EvalRunRequest['cases'], description?: string): Promise<DatasetResponse> {
+    return this.request<DatasetResponse>('/api/v1/evaluation/datasets', {
+      method: 'POST',
+      body: JSON.stringify({ name, description, cases }),
+    });
+  }
+
+  async getDataset(id: string): Promise<DatasetResponse> {
+    return this.get<DatasetResponse>(`/api/v1/evaluation/datasets/${id}`);
+  }
+
+  // ========================
+  // Prompt Registry
+  // ========================
+
+  async createPrompt(req: PromptCreateRequest): Promise<PromptResponse> {
+    return this.request<PromptResponse>('/api/v1/prompts', {
+      method: 'POST',
+      body: JSON.stringify(req),
+    });
+  }
+
+  async listPrompts(): Promise<PromptSummaryResponse[]> {
+    return this.get<PromptSummaryResponse[]>('/api/v1/prompts');
+  }
+
+  async getPrompt(id: string): Promise<PromptResponse> {
+    return this.get<PromptResponse>(`/api/v1/prompts/${id}`);
+  }
+
+  async createPromptVersion(id: string, template: string, commitMessage?: string, autoEval = true): Promise<PromptVersionResponse> {
+    return this.request<PromptVersionResponse>(`/api/v1/prompts/${id}/versions`, {
+      method: 'POST',
+      body: JSON.stringify({ template, commitMessage, autoEval }),
+    });
+  }
+
+  async diffPromptVersions(promptId: string, fromVersion: number, toVersion: number): Promise<PromptDiffResponse> {
+    return this.request<PromptDiffResponse>('/api/v1/prompts/diff', {
+      method: 'POST',
+      body: JSON.stringify({ promptId, fromVersion, toVersion }),
+    });
   }
 
   // ========================

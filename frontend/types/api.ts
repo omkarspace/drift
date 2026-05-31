@@ -461,6 +461,61 @@ export interface OnboardingStatusResponse {
 }
 
 // ========================
+// LLM Evaluation
+// ========================
+
+export interface EvalCase {
+  input: string;
+  output: string;
+  expectedContext?: string[];
+  groundTruth?: string;
+}
+
+export interface EvalRunRequest {
+  suiteName: string;
+  evaluators: string[];
+  cases: EvalCase[];
+  judgeModel?: string;
+  judgeApiKey?: string;
+  judgeBaseUrl?: string;
+  threshold?: number;
+}
+
+export interface EvalDetail {
+  score: number;
+  label: string;
+  explanation: string;
+  passed: boolean;
+}
+
+export interface EvalCaseResult {
+  exampleIndex: number;
+  input: string;
+  results: Record<string, EvalDetail>;
+}
+
+export interface EvalRunResponse {
+  runId: string;
+  suiteName: string;
+  timestamp: string;
+  totalExamples: number;
+  results: EvalCaseResult[];
+  summary: Record<string, number>;
+}
+
+export interface EvalMetricsResponse {
+  evaluators: Array<{ name: string; description: string; threshold: number }>;
+}
+
+export interface DatasetResponse {
+  id: string;
+  name: string;
+  description?: string;
+  caseCount: number;
+  createdAt: string;
+}
+
+// ========================
 // What-If Sandbox
 // ========================
 
@@ -491,4 +546,57 @@ export interface SandboxAnalyzeResponse {
   feature_analysis: Record<string, FeatureDriftMetric>;
   llm_analysis: string | null;
   recommendation: string;
+}
+
+// ========================
+// Prompt Registry
+// ========================
+
+export interface PromptCreateRequest {
+  name: string;
+  template: string;
+  description?: string;
+  tags?: string[];
+}
+
+export interface PromptVersionResponse {
+  version: number;
+  template: string;
+  commitMessage?: string;
+  tags?: string[];
+  createdAt: string;
+  evalResults?: Record<string, unknown>;
+}
+
+export interface PromptResponse {
+  id: string;
+  name: string;
+  description?: string;
+  tags?: string[];
+  currentVersion: number;
+  versions: PromptVersionResponse[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PromptSummaryResponse {
+  id: string;
+  name: string;
+  description?: string;
+  tags?: string[];
+  currentVersion: number;
+  versionCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PromptDiffResponse {
+  promptId: string;
+  promptName: string;
+  fromVersion: number;
+  toVersion: number;
+  fromTemplate: string;
+  toTemplate: string;
+  additions: string[];
+  removals: string[];
 }

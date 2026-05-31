@@ -10,6 +10,8 @@ import {
   User,
   Sparkles,
   FlaskConical,
+  ListChecks,
+  FileText,
 } from "lucide-react"
 
 import {
@@ -56,6 +58,17 @@ const navItems = [
     title: "What-If Sandbox",
     url: "/sandbox",
     icon: FlaskConical,
+  },
+  {
+    title: "Eval Suite",
+    url: "/eval",
+    icon: ListChecks,
+    glow: true,
+  },
+  {
+    title: "Prompt Registry",
+    url: "/prompts",
+    icon: FileText,
   },
 ]
 
