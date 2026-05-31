@@ -13,33 +13,39 @@ import {
 const features = [
   {
     icon: Search,
-    title: "Drift Detection",
-    description: "Catch data before it breaks your models",
+    problem: "Drift happens silently",
+    agitate: "By the time you notice, your users already felt it.",
+    solve: "Darpan detects drift in real-time before it hits production.",
   },
   {
     icon: Bell,
-    title: "Real-Time Alerts",
-    description: "Get notified instantly when models degrade",
+    problem: "Your pager screams for every tiny blip",
+    agitate: "Your team stops trusting the noise and misses real issues.",
+    solve: "Darpan surfaces only the alerts that need human attention.",
   },
   {
     icon: Wrench,
-    title: "Auto-Remediation",
-    description: "Fix issues before they impact your users",
+    problem: "Fixing the same drift over and over",
+    agitate: "Manual firefighting doesn't scale.",
+    solve: "Auto-remediate with one click. Let Darpan handle the routine fixes.",
   },
   {
     icon: Activity,
-    title: "Model Health",
-    description: "Track model performance over time",
+    problem: "You can't track every model manually",
+    agitate: "Some degrade without anyone noticing.",
+    solve: "One pane of glass across all your models. Health scores at a glance.",
   },
   {
     icon: FlaskConical,
-    title: "What-If Sandbox",
-    description: "Test scenarios without risk",
+    problem: "Testing changes in prod is a gamble",
+    agitate: "One bad deploy can cost you days of recovery.",
+    solve: "Darpan's sandbox lets you test scenarios without touching production.",
   },
   {
     icon: Shield,
-    title: "Governance & Audit",
-    description: "Complete audit trail for compliance",
+    problem: "Compliance audits turn into fire drills",
+    agitate: "You scramble to piece together what happened.",
+    solve: "Every prediction, drift event, and remediation is auto-logged.",
   },
 ];
 
@@ -62,8 +68,8 @@ export function Features() {
   return (
     <section id="features" className="py-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl sm:text-4xl font-bold text-white text-center mb-16">
-          Everything you need to monitor ML models
+        <h2 className="text-3xl sm:text-4xl font-bold text-white text-center mb-16 leading-[110%]">
+          You shouldn&apos;t have to chase every broken model
         </h2>
 
         <motion.div
@@ -75,15 +81,14 @@ export function Features() {
         >
           {features.map((feature) => (
             <motion.div
-              key={feature.title}
+              key={feature.problem}
               variants={item}
               className="glass glass-hover rounded-2xl p-6"
             >
-              <feature.icon className="w-12 h-12 text-emerald-400 mb-4" />
-              <h3 className="text-xl font-semibold text-white mb-2">
-                {feature.title}
-              </h3>
-              <p className="text-zinc-400 text-sm">{feature.description}</p>
+              <feature.icon className="w-8 h-8 text-emerald-400 mb-4" />
+              <p className="text-sm text-zinc-400 italic mb-1">{feature.problem}</p>
+              <p className="text-zinc-500 text-xs mb-3">{feature.agitate}</p>
+              <p className="text-sm text-emerald-400 font-medium">{feature.solve}</p>
             </motion.div>
           ))}
         </motion.div>
