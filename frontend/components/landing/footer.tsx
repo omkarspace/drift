@@ -1,112 +1,67 @@
 "use client";
 
 import Link from "next/link";
-import { Github, Twitter, BookOpen, Activity, Heart } from "lucide-react";
-import { useState } from "react";
-import confetti from "canvas-confetti";
 
-const footerLinks = [
-  {
-    title: "Product",
-    links: [
-      { name: "Features", href: "#features" },
-      { name: "Pricing", href: "#pricing" },
-      { name: "SDK", href: "#sdk" },
-      { name: "Changelog", href: "#" },
-    ],
-  },
-  {
-    title: "Resources",
-    links: [
-      { name: "Documentation", href: "#" },
-      { name: "API Reference", href: "#" },
-      { name: "Blog", href: "#" },
-      { name: "Status", href: "#" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { name: "About", href: "#" },
-      { name: "Careers", href: "#" },
-      { name: "Privacy", href: "/privacy" },
-      { name: "Terms", href: "/terms" },
-    ],
-  },
-];
-
-const socialLinks = [
-  { name: "Twitter", icon: Twitter, href: "#" },
-  { name: "GitHub", icon: Github, href: "#" },
-  { name: "Docs", icon: BookOpen, href: "#" },
-  { name: "Status", icon: Activity, href: "#" },
-];
+const footerLinks = {
+  Product: [
+    { label: "Features", href: "#features" },
+    { label: "Pricing", href: "#pricing" },
+    { label: "Docs", href: "/docs" },
+    { label: "Changelog", href: "/changelog" },
+  ],
+  Company: [
+    { label: "About", href: "/about" },
+    { label: "Blog", href: "/blog" },
+    { label: "Careers", href: "/careers" },
+    { label: "Contact", href: "/contact" },
+  ],
+  Legal: [
+    { label: "Privacy", href: "/privacy" },
+    { label: "Terms", href: "/terms" },
+    { label: "Security", href: "/security" },
+  ],
+  Connect: [
+    { label: "GitHub", href: "https://github.com/darpan" },
+    { label: "Twitter", href: "https://twitter.com/darpan" },
+    { label: "LinkedIn", href: "https://linkedin.com/company/darpan" },
+    { label: "Discord", href: "https://discord.gg/darpan" },
+  ],
+};
 
 export function Footer() {
-  const [clickCount, setClickCount] = useState(0);
-  const [easterEggFound, setEasterEggFound] = useState(false);
-
-  const handleLogoClick = () => {
-    const newCount = clickCount + 1;
-    setClickCount(newCount);
-    
-    if (newCount >= 7 && !easterEggFound) {
-      setEasterEggFound(true);
-      confetti({
-        particleCount: 100,
-        spread: 70,
-        origin: { y: 0.9 },
-        colors: ["#ffffff", "#d4af37", "#fef08a"],
-      });
-    }
-  };
-
   return (
-    <footer className="relative border-t border-border/20">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-14 sm:py-16">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
-          {/* Brand */}
-          <div className="lg:col-span-2">
-            <div className="flex items-center gap-2.5 mb-4">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-primary via-[hsl(var(--primary))] to-primary shadow-sm">
-                <span className="text-xs font-black text-black" style={{ fontFamily: 'var(--font-devanagari)' }}>द</span>
+    <footer className="border-t border-white/10 py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-8 mb-12">
+          {/* Logo & Tagline */}
+          <div className="col-span-2 md:col-span-1">
+            <Link href="/" className="flex items-center gap-2 mb-4">
+              <div className="w-8 h-8 rounded-lg bg-emerald-400 flex items-center justify-center">
+                <span className="text-black font-bold text-sm">D</span>
               </div>
-              <span className="text-sm font-bold tracking-tight">Darpan</span>
-            </div>
-            <p className="text-sm text-muted-foreground/70 max-w-xs leading-relaxed">
-              The crystal-clear mirror for production ML. Monitor, protect, and optimize your models in real-time.
+              <span className="text-white font-bold text-lg tracking-tight">
+                Darpan
+              </span>
+            </Link>
+            <p className="text-zinc-500 text-sm">
+              ML observability that mirrors your model&apos;s true state.
             </p>
-            <div className="flex gap-2 mt-5">
-              {socialLinks.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-border/30 text-muted-foreground/50 transition-all hover:border-border/60 hover:text-foreground hover:bg-accent/50"
-                    aria-label={item.name}
-                  >
-                    <Icon className="h-4 w-4" />
-                  </Link>
-                );
-              })}
-            </div>
           </div>
 
-          {/* Link columns */}
-          {footerLinks.map((group) => (
-            <div key={group.title}>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/50 mb-4">
-                {group.title}
-              </p>
-              <ul className="space-y-2.5">
-                {group.links.map((link) => (
-                  <li key={link.name}>
+          {/* Link Columns */}
+          {Object.entries(footerLinks).map(([category, links]) => (
+            <div key={category}>
+              <h4 className="text-white font-semibold text-sm mb-4">
+                {category}
+              </h4>
+              <ul className="space-y-2">
+                {links.map((link) => (
+                  <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-sm text-muted-foreground/60 transition-colors hover:text-foreground"
+                      className="text-zinc-500 hover:text-emerald-400 text-sm transition-colors"
                     >
-                      {link.name}
+                      {link.label}
                     </Link>
                   </li>
                 ))}
@@ -115,28 +70,11 @@ export function Footer() {
           ))}
         </div>
 
-        {/* Bottom bar */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border/20 pt-8 sm:flex-row">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground/40">
-            <span>© {new Date().getFullYear()} Darpan.</span>
-            <span>Built with</span>
-            <Heart className="h-3 w-3 text-red-400 fill-red-400" />
-            <span>by engineers who hate black boxes.</span>
-          </div>
-          
-          {/* Easter egg: click 7 times to trigger */}
-          <button
-            onClick={handleLogoClick}
-            className={`text-sm transition-all duration-300 cursor-default select-none ${
-              easterEggFound
-                ? "bg-gradient-to-r from-primary via-[hsl(var(--primary))] to-primary bg-clip-text text-transparent font-bold animate-pulse"
-                : "text-muted-foreground/30 hover:text-muted-foreground/50"
-            }`}
-            style={{ fontFamily: 'var(--font-devanagari)' }}
-            aria-label="Darpan in Hindi"
-          >
-            {easterEggFound ? "🪞 दर्पण — You found the secret mirror! ✨" : "दर्पण"}
-          </button>
+        {/* Divider */}
+        <div className="border-t border-white/10 pt-8">
+          <p className="text-zinc-500 text-sm text-center">
+            &copy; 2026 Darpan. Built with 🪞 in India.
+          </p>
         </div>
       </div>
     </footer>
