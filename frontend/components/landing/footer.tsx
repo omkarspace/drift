@@ -73,7 +73,7 @@ export function Footer() {
         {/* Divider */}
         <div className="border-t border-white/10 pt-8">
           <p className="text-zinc-500 text-sm text-center">
-            &copy; 2026 Darpan. Built with 🪞 in India.
+            &copy; 2026 Darpan. All rights reserved.
           </p>
         </div>
       </div>
