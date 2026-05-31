@@ -3,8 +3,7 @@ Feature importance API endpoints.
 """
 
 import logging
-from typing import Optional
-from fastapi import APIRouter, Query, HTTPException
+from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 
 logger = logging.getLogger(__name__)

@@ -2,7 +2,7 @@
 Notification templates for different alert types.
 """
 
-from typing import Dict, Any, Callable
+from typing import Dict, Any
 from dataclasses import dataclass
 
 

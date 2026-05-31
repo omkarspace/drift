@@ -3,7 +3,7 @@ Anomaly detection API endpoints.
 """
 
 import logging
-from typing import Optional, List
+from typing import List
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
 

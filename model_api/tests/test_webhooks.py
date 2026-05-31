@@ -2,7 +2,6 @@
 Tests for Webhooks router.
 """
 
-import pytest
 from fastapi.testclient import TestClient
 from model_api.app.routers.webhooks import router
 

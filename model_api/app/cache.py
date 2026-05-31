@@ -141,8 +141,6 @@ def get_redis_client():
         except Exception:
             redis_client = None
     return redis_client
-    key = f"pred:{model_id}:{features_hash}"
-    return prediction_cache.get(key)
 
 
 def invalidate_model_cache(model_id: str):

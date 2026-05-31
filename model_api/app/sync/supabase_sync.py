@@ -7,7 +7,8 @@ import os
 import logging
 import uuid
 from typing import Optional, Dict, Any
-from datetime import datetime
+
+from app.database import get_db_connection
 
 logger = logging.getLogger(__name__)
 
@@ -16,8 +17,6 @@ try:
     HAS_REALDICT = True
 except ImportError:
     HAS_REALDICT = False
-
-from app.database import get_db_connection
 
 
 class UserSyncManager:

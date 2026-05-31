@@ -9,11 +9,12 @@ import logging
 import uuid
 from typing import Any, Dict, List, Optional, Tuple
 
+import numpy as np
+
 logger = logging.getLogger(__name__)
 
 
 def _to_matrix(vectors: List[List[float]]) -> "np.ndarray":
-    import numpy as np
     return np.array(vectors, dtype=np.float64)
 
 
@@ -26,7 +27,6 @@ def project_pca(
     n_components: int = 2,
 ) -> Tuple[List[List[float]], Optional[List[float]]]:
     """Project embeddings to 2D/3D using PCA (SVD-based)."""
-    import numpy as np
     X = _to_matrix(vectors)
     X = _center(X)
 
@@ -50,7 +50,6 @@ def project_umap(
         logger.warning("umap-learn not installed, falling back to PCA")
         return project_pca(vectors, n_components)
 
-    import numpy as np
     X = _to_matrix(vectors)
     reducer = umap.UMAP(n_components=n_components, random_state=42)
     projected = reducer.fit_transform(X)
@@ -68,7 +67,6 @@ def project_tsne(
         logger.warning("scikit-learn not installed, falling back to PCA")
         return project_pca(vectors, n_components)
 
-    import numpy as np
     X = _to_matrix(vectors)
     tsne = TSNE(n_components=n_components, random_state=42, perplexity=min(30, len(X) - 1))
     projected = tsne.fit_transform(X)
@@ -116,8 +114,6 @@ async def compute_embedding_drift(
     method: str = "mmd",
     threshold: float = 0.05,
 ) -> Dict[str, Any]:
-    import numpy as np
-
     ref = _to_matrix(reference)
     prod = _to_matrix(production)
 

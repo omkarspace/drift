@@ -1,12 +1,9 @@
 import logging
-import numpy as np
 from datetime import datetime, timedelta
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 
-from app.config import POSTGRES_AVAILABLE
-from app.database import get_db_connection
 from app.routers.reflection import MIRROR_DIFFERENTIAL_GAUGE
 from app.routers.llm_monitoring import _llm_logs_store
 from app.security import verify_api_key_or_token
@@ -45,12 +42,10 @@ async def get_cross_modal_analytics(
     # Analyze recent LLM logs
     now = datetime.utcnow()
     start = now - timedelta(hours=window_hours)
-    recent_logs = [l for l in _llm_logs_store if l.get("created_at", now) >= start]
+    recent_logs = [entry for entry in _llm_logs_store if entry.get("created_at", now) >= start]
     
-    flagged_rate = 0.0
     if recent_logs:
-        flagged_count = len([l for l in recent_logs if l.get("flagged")])
-        flagged_rate = flagged_count / len(recent_logs)
+        pass
     
     # Basic heuristic correlation
     # If reflection is high and flagged rate is high -> likely correlation

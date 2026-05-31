@@ -8,12 +8,10 @@ Usage:
 """
 
 import os
-import time
 import logging
 from typing import Optional
 from fastapi import HTTPException, Request, Depends
 from pydantic import BaseModel
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 logger = logging.getLogger(__name__)
 

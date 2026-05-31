@@ -3,7 +3,7 @@ Feature importance analysis for drift.
 """
 
 import logging
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 from collections import defaultdict
 import numpy as np
 

@@ -7,7 +7,6 @@ categorical columns without exposing raw values.
 
 from __future__ import annotations
 
-import math
 from typing import Dict, Any
 
 import pandas as pd

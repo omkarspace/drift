@@ -8,12 +8,9 @@ Observability Module
 
 import os
 import logging
-import json
-import uuid
-import time
 from contextlib import contextmanager
 from datetime import datetime
-from typing import Optional, Dict, Any, Callable
+from typing import Dict, Any, Optional, Callable
 from functools import wraps
 
 # OpenTelemetry imports
@@ -21,18 +18,13 @@ try:
     from opentelemetry import trace
     from opentelemetry.trace import SpanKind, Status, StatusCode
     from opentelemetry.sdk.trace import TracerProvider
-    from opentelemetry.sdk.trace.export import BatchSpanProcessor, ConsoleSpanExporter
     from opentelemetry.sdk.resources import Resource
-    from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
-    from opentelemetry.exporter.prometheus import PrometheusMetricReader
     from opentelemetry.sdk.metrics import MeterProvider
-    from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
-    from opentelemetry.propagate import inject, extract
     from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
     
     OPENTELEMETRY_AVAILABLE = True
 except ImportError:
-OPENTELEMETRY_AVAILABLE = False
+    OPENTELEMETRY_AVAILABLE = False
 
 # JSON logging support for production-grade logs
 try:

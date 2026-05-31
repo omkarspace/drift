@@ -1,7 +1,7 @@
-import asyncio
+import time
 from typing import Dict, Any, List, Optional
 from pydantic import BaseModel
-import time
+from datetime import datetime
 
 
 class HealthCheckResult(BaseModel):
@@ -25,7 +25,6 @@ async def check_database_health() -> HealthCheckResult:
     """Check database connectivity."""
     from app.config import POSTGRES_AVAILABLE
     from app.database import get_db_connection
-    import time
     
     start = time.time()
     
@@ -56,7 +55,7 @@ async def check_database_health() -> HealthCheckResult:
         return HealthCheckResult(
             name="database",
             status="healthy",
-            message=f"Connection successful",
+            message="Connection successful",
             latency_ms=(time.time() - start) * 1000,
             details={"test_result": result[0] if result else None}
         )
@@ -73,7 +72,6 @@ async def check_redis_health() -> HealthCheckResult:
     """Check Redis connectivity."""
     from app.config import REDIS_AVAILABLE
     from app.cache import get_redis_client
-    import time
     
     start = time.time()
     
@@ -116,7 +114,6 @@ async def check_redis_health() -> HealthCheckResult:
 async def check_model_health() -> HealthCheckResult:
     """Check ML model status."""
     from app.config import model, MODEL_VERSION
-    import time
     import numpy as np
     
     start = time.time()
@@ -151,8 +148,6 @@ async def check_model_health() -> HealthCheckResult:
 
 async def check_disk_health() -> HealthCheckResult:
     """Check disk space."""
-    import os
-    import time
     
     start = time.time()
     
@@ -190,7 +185,6 @@ async def check_disk_health() -> HealthCheckResult:
 
 async def check_memory_health() -> HealthCheckResult:
     """Check memory usage."""
-    import time
     
     start = time.time()
     
@@ -234,7 +228,6 @@ async def check_memory_health() -> HealthCheckResult:
 
 async def get_all_dependency_health() -> DependencyHealth:
     """Get health of all dependencies."""
-    from datetime import datetime
     from app.config import API_VERSION
     from asyncio import gather
     
@@ -260,9 +253,3 @@ async def get_all_dependency_health() -> DependencyHealth:
         version=API_VERSION,
         checks=list(checks)
     )
-
-import asyncio
-from typing import Dict, Any, List, Optional
-from pydantic import BaseModel
-import time
-from datetime import datetime

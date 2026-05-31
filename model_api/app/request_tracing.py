@@ -6,9 +6,7 @@ import uuid
 import time
 from typing import Optional, Callable
 from fastapi import Request, Response
-from fastapi.dependencies.utils import get_body
 from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.datastructures import Headers
 
 
 class RequestContext:

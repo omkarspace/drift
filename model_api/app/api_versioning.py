@@ -3,9 +3,8 @@ API versioning utilities.
 Supports URL path versioning and header-based API versioning.
 """
 
-from typing import Dict, Optional, Callable
+from typing import Optional, Callable
 from fastapi import APIRouter, Request, HTTPException
-from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 

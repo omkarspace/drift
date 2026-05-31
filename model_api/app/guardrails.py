@@ -1,6 +1,6 @@
 import logging
 import re
-from typing import List, Dict, Any, Tuple
+from typing import List, Dict, Any, Optional, Tuple
 import numpy as np
 import os
 
@@ -93,7 +93,7 @@ class Guardrails:
         hallucination_indicators = ["as an ai language model", "i don't have personal", "my knowledge cutoff", "i cannot fulfill this request"]
         for indicator in hallucination_indicators:
             if indicator in text.lower():
-                violations.append(f"Hallucination: AI refusal pattern detected")
+                violations.append("Hallucination: AI refusal pattern detected")
                 break
         
         return len(violations) > 0, violations
@@ -110,7 +110,6 @@ class Guardrails:
         base_confidence = max(probabilities) if probabilities else 1.0
         
         # OOD Penalty
-        violations = []
         max_z = 0
         for feature, value in features.items():
             if feature in self.reference_stats:

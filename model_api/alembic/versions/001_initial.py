@@ -4,15 +4,9 @@ Run migrations with: alembic upgrade head
 Create new migration: alembic revision --autogenerate -m "description"
 """
 
-from alembic import context
+from alembic import context, op
 from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, Boolean, Text, Index
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.dialects import postgresql
 
-# Alembic Config
-config = context.config
-
-# Import models
 from app.db.models import Base
 
 target_metadata = Base.metadata

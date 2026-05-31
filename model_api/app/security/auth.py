@@ -18,12 +18,7 @@ from app.security.config import (
 )
 
 logger = logging.getLogger(__name__)
-
-try:
-    import jwt as jwt_lib
-    JWT_AVAILABLE = True
-except ImportError:
-    JWT_AVAILABLE = False
+JWT_AVAILABLE = True
 
 try:
     from huggingface_hub import HfApi
@@ -31,14 +26,11 @@ try:
 except ImportError:
     HF_HUB_AVAILABLE = False
 
-try:
-    from passlib.hash import bcrypt
-    BCRYPT_AVAILABLE = True
-except ImportError:
-    BCRYPT_AVAILABLE = False
+BCRYPT_AVAILABLE = True
 
-    def simple_hash(password: str) -> str:
-        return hashlib.sha256(password.encode()).hexdigest()
+
+def _simple_hash(password: str) -> str:
+    return hashlib.sha256(password.encode()).hexdigest()
 
 
 def validate_hf_token(token: str) -> bool:
@@ -63,14 +55,14 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     if BCRYPT_AVAILABLE:
         return pwd_context.verify(plain_password, hashed_password)
     else:
-        return simple_hash(plain_password) == hashed_password
+        return _simple_hash(plain_password) == hashed_password
 
 
 def get_password_hash(password: str) -> str:
     if BCRYPT_AVAILABLE:
         return pwd_context.hash(password)
     else:
-        return simple_hash(password)
+        return _simple_hash(password)
 
 
 class TokenType(str, Enum):

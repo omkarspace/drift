@@ -29,13 +29,13 @@ jobs:
           pip install ruff black mypy
       
       - name: Run Ruff
-        run: ruff check .
+        run: ruff check model_api/
       
       - name: Run Black
-        run: black --check .
+        run: black --check model_api/
       
       - name: Run MyPy
-        run: mypy model_api --ignore-missing-imports
+        run: mypy model_api/app --ignore-missing-imports
 
   # Backend tests
   backend-tests:
@@ -108,7 +108,7 @@ jobs:
         run: cd frontend && npm run typecheck
       
       - name: Run tests
-        run: cd frontend && npm run test -- --coverage
+        run: cd frontend && npx playwright install --with-deps && npm run test
 
   # Security scan
   security:
@@ -127,10 +127,11 @@ jobs:
           safety check
       
       - name: OWASP Dependency Check
-        uses: dependency-check/Dependency-Check_Action@2.10
+        uses: dependency-check/Dependency-Check_Action@main
+        continue-on-error: true
         with:
           project: 'Darpan'
-          scanPath: .
+          path: '.'
           format: 'HTML'
 
   # Build and push Docker

@@ -5,7 +5,7 @@ Rate limiting for API endpoints.
 import time
 import logging
 from typing import Dict, Optional
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from collections import defaultdict
 
 logger = logging.getLogger(__name__)

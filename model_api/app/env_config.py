@@ -1,5 +1,5 @@
 import os
-from typing import List, Literal, Any
+from typing import List, Literal
 from pydantic import BaseModel, Field, field_validator
 
 

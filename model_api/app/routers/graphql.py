@@ -8,7 +8,6 @@ from typing import Optional, List
 from datetime import datetime
 
 from fastapi import APIRouter, Body
-from pydantic import BaseModel, Field
 import strawberry
 
 logger = logging.getLogger(__name__)

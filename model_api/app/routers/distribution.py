@@ -4,14 +4,15 @@ Mirror Reflection distribution, feature attribution, and unstable-features endpo
 
 import math
 import logging
-from typing import Dict, List
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
-from app.config import POSTGRES_AVAILABLE, _feature_reflection_history, metrics_history
+from app.config import _feature_reflection_history, metrics_history
 from app.database import get_db_connection
 from app.security import verify_api_key_or_token
-from fastapi import APIRouter, Depends
+
+logger = logging.getLogger(__name__)
+router = APIRouter()
 
 try:
     from psycopg2.extras import RealDictCursor

@@ -4,7 +4,7 @@ Database connection and query helpers with Multi-tenant capabilities.
 
 import logging
 import contextvars
-from typing import Optional, Dict, Any
+from typing import Optional, Dict
 
 from app.config import DATABASE_URL, POSTGRES_AVAILABLE
 

@@ -3,6 +3,7 @@ Security package — merged from security.py, security_config.py, security_rbac.
 
 All symbols are re-exported so that existing imports from `app.security` keep working.
 """
+# ruff: noqa: F401
 
 from app.security.config import (
     Environment,

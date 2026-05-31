@@ -7,7 +7,7 @@ import time
 import uuid
 import logging
 from datetime import datetime
-from typing import Optional, List
+from typing import List
 
 import numpy as np
 import pandas as pd
@@ -18,10 +18,10 @@ from slowapi.util import get_remote_address
 from prometheus_client import Counter, Histogram, Gauge
 
 from app.config import (
-    DATA_DIR, MODEL_VERSION, RATE_LIMIT_REQUESTS, RATE_LIMIT_WINDOW,
+    RATE_LIMIT_REQUESTS, RATE_LIMIT_WINDOW,
     POSTGRES_AVAILABLE, PRED_LOG,
 )
-from app.database import get_db_connection, save_reflection_to_db, current_tenant_id
+from app.database import get_db_connection, save_reflection_to_db
 from app.cache import set_cached_prediction, get_cached_prediction
 from app.exceptions import InvalidInputException
 from app.schemas.reflection import ReflectRequest, FeedbackRequest, ReflectionResponse
@@ -99,7 +99,7 @@ async def reflect(
         # We need probabilities for confidence calculation
         try:
             proba = cfg.model.predict_proba(payload)[0].tolist()
-        except:
+        except Exception:
             proba = None
 
         prediction = int(cfg.model.predict(payload)[0])
@@ -263,7 +263,8 @@ async def get_unlabeled_reflections(limit: int = 100, request: Request = None):
                 return results
             except Exception as e:
                 logger.warning(f"Failed to fetch unlabeled reflections from DB: {e}")
-                if conn: conn.close()
+                if conn:
+                    conn.close()
     
     # Fallback to CSV
     if os.path.exists(PRED_LOG):

@@ -2,7 +2,6 @@
 Tests for API Keys router.
 """
 
-import pytest
 from fastapi.testclient import TestClient
 from model_api.app.routers.api_keys import router
 

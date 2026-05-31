@@ -8,10 +8,10 @@ production-ready SecurityConfig class (from security_config.py).
 import os
 import secrets
 import logging
-from typing import Optional, List
+from typing import Optional
 from enum import Enum
 
-from app.database import get_db_connection, bypass_rls, current_tenant_id
+from app.database import get_db_connection, bypass_rls
 
 logger = logging.getLogger(__name__)
 

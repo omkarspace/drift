@@ -5,7 +5,6 @@ from fastapi import APIRouter, Depends, HTTPException
 from app.schemas.evaluation import (
     EvalRunRequest, EvalRunResponse, EvalMetricsResponse,
     DatasetCreateRequest, DatasetCaseAddRequest, DatasetResponse,
-    EvalCaseResult, EvalDetail,
 )
 from app.services.evaluation import (
     run_evaluation, get_evaluator_list,

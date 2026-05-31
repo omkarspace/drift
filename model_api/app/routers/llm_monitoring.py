@@ -2,28 +2,29 @@
 LLM Monitoring endpoints.
 """
 
+import json
 import logging
 import hashlib
 from datetime import datetime, timedelta
 from typing import Optional, List, Dict, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Request, BackgroundTasks
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
-
-logger = logging.getLogger(__name__)
-
-router = APIRouter(tags=["LLM Monitoring"])
-
-try:
-    from psycopg2.extras import RealDictCursor
-except ImportError:
-    RealDictCursor = None
 
 from app.config import POSTGRES_AVAILABLE
 from app.database import get_db_connection
 from app.guardrails import redact_pii, guardrail_service
 from app.security import verify_api_key_or_token
 from app.limiter import limiter
+
+try:
+    from psycopg2.extras import RealDictCursor
+except ImportError:
+    RealDictCursor = None
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(tags=["LLM Monitoring"])
 
 
 class LLMLogRequest(BaseModel):
@@ -221,7 +222,7 @@ async def get_llm_metrics(
     else:
         start = now - timedelta(days=1)
 
-    model_logs = [l for l in _llm_logs_store if l.get("model_id") == model_id and l.get("created_at", now) >= start]
+    model_logs = [entry for entry in _llm_logs_store if entry.get("model_id") == model_id and entry.get("created_at", now) >= start]
 
     if POSTGRES_AVAILABLE:
         conn = get_db_connection()
@@ -275,16 +276,16 @@ async def get_llm_metrics(
         )
 
     total_requests = len(model_logs)
-    total_cost = sum(l.get("cost_usd", 0) or 0 for l in model_logs)
-    latencies = [l.get("latency_ms", 0) for l in model_logs]
+    total_cost = sum(entry.get("cost_usd", 0) or 0 for entry in model_logs)
+    latencies = [entry.get("latency_ms", 0) for entry in model_logs]
     avg_latency = sum(latencies) / total_requests if total_requests else 0
     p95_latency = sorted(latencies)[int(total_requests * 0.95)] if total_requests > 0 else 0
 
-    feedback_logs = [l for l in model_logs if l.get("user_feedback")]
-    thumbs_up_count = len([l for l in feedback_logs if l.get("user_feedback") == "thumbs_up"])
+    feedback_logs = [entry for entry in model_logs if entry.get("user_feedback")]
+    thumbs_up_count = len([entry for entry in feedback_logs if entry.get("user_feedback") == "thumbs_up"])
     thumbs_up_rate = thumbs_up_count / len(feedback_logs) if feedback_logs else None
 
-    flagged_count = len([l for l in model_logs if l.get("flagged")])
+    flagged_count = len([entry for entry in model_logs if entry.get("flagged")])
     flagged_rate = flagged_count / total_requests if total_requests else None
 
     return LLMMetricsResponse(
@@ -294,10 +295,10 @@ async def get_llm_metrics(
         total_cost_usd=round(total_cost, 4),
         avg_latency_ms=round(avg_latency, 2),
         p95_latency_ms=round(p95_latency, 2),
-        avg_prompt_tokens=round(sum(l.get("prompt_tokens", 0) for l in model_logs) / total_requests, 1),
-        avg_completion_tokens=round(sum(l.get("completion_tokens", 0) for l in model_logs) / total_requests, 1),
-        avg_fidelity_score=round(sum(l.get("fidelity_score", 1.0) for l in model_logs) / total_requests, 2),
-        distortions_count={d: sum(1 for l in model_logs if d in l.get("distortions", [])) for d in ["Toxicity", "PII", "Hallucination"]}, # Example aggregation
+        avg_prompt_tokens=round(sum(entry.get("prompt_tokens", 0) for entry in model_logs) / total_requests, 1),
+        avg_completion_tokens=round(sum(entry.get("completion_tokens", 0) for entry in model_logs) / total_requests, 1),
+        avg_fidelity_score=round(sum(entry.get("fidelity_score", 1.0) for entry in model_logs) / total_requests, 2),
+        distortions_count={d: sum(1 for entry in model_logs if d in entry.get("distortions", [])) for d in ["Toxicity", "PII", "Hallucination"]}, # Example aggregation
         thumbs_up_rate=round(thumbs_up_rate, 3) if thumbs_up_rate else None,
         flagged_rate=round(flagged_rate, 3) if flagged_rate else None,
         cost_trend="stable",
@@ -340,14 +341,14 @@ async def list_llm_logs(
     # Fallback to in-memory store
     logs = _llm_logs_store
     if model_id:
-        logs = [l for l in logs if l.get("model_id") == model_id]
+        logs = [entry for entry in logs if entry.get("model_id") == model_id]
     
     return sorted(logs, key=lambda x: x.get("created_at", datetime.min), reverse=True)[offset:offset+limit]
 
 
 @router.get("/llm/models")
 async def list_llm_models(auth: dict = Depends(verify_api_key_or_token)):
-    model_ids = list(set(l.get("model_id") for l in _llm_logs_store if l.get("model_id")))
+    model_ids = list(set(entry.get("model_id") for entry in _llm_logs_store if entry.get("model_id")))
     if not model_ids:
         model_ids = ["gpt-4-customer-support", "claude-support-bot"]
     return {"models": model_ids, "total": len(model_ids)}

@@ -3,7 +3,7 @@ Alert and alert-rule endpoints.
 """
 
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Optional, List, Dict, Any
 
 from fastapi import APIRouter, HTTPException
@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 from app.config import POSTGRES_AVAILABLE, SAMPLE_ALERTS, SAMPLE_ALERT_RULES
 from app.database import get_db_connection
 from app.security import verify_api_key_or_token
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import Depends
 
 logger = logging.getLogger(__name__)
 

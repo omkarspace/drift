@@ -6,7 +6,7 @@ import json
 import hashlib
 import logging
 import time
-from typing import Any, Callable, Dict, Optional, Type, TypeVar
+from typing import Any, Callable, Optional, TypeVar
 from functools import wraps
 
 from app.cache import get_redis_client, REDIS_AVAILABLE

@@ -7,10 +7,6 @@ from typing import Optional
 
 import numpy as np
 from fastapi import APIRouter, Depends, HTTPException
-import logging
-logger = logging.getLogger(__name__)
-from app.security import require_roles
-from app.audit import log_action
 from fastapi.security import APIKeyHeader
 
 from app.config import (
@@ -19,8 +15,11 @@ from app.config import (
 )
 from app.database import get_db_connection
 from app.cache import get_redis_client
-from app.exceptions import ModelNotLoadedException
 from app.schemas.reflection import HealthResponse
+from app.security import require_roles
+from app.audit import log_action
+import logging
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 

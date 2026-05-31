@@ -107,7 +107,6 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
 
 def setup_middleware(app):
     """Apply all middleware to the app."""
-    from fastapi import FastAPI
 
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(RateLimitMiddleware)

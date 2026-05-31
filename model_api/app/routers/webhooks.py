@@ -7,7 +7,7 @@ Allows users to configure webhooks that get triggered when drift is detected.
 import logging
 import uuid
 from datetime import datetime
-from typing import Optional, List, Dict, Any
+from typing import Optional, List
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field

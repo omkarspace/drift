@@ -9,7 +9,7 @@ from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import APIKeyHeader, HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel
 
-from app.security.auth import verify_token, validate_hf_token
+from app.security.auth import verify_token
 from app.security.users import get_user_by_username, User
 from app.security.api_keys import api_key_manager
 from app.database import current_tenant_id

@@ -3,7 +3,6 @@ Database models for Darpan.
 """
 
 from datetime import datetime
-from typing import Optional
 from sqlalchemy import (
     Column, String, Integer, Float, Boolean, DateTime, Text,
     ForeignKey, Index, JSON

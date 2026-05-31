@@ -6,13 +6,13 @@ Provides simplified, plain-English health information.
 import logging
 import os
 from datetime import datetime
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 
-from app.config import POSTGRES_AVAILABLE, SAMPLE_ALERTS, _model_registry_store
+from app.config import SAMPLE_ALERTS, _model_registry_store
 from app.security import verify_api_key_or_token
 from app.security import require_roles
 from app.audit import log_action
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)

@@ -9,11 +9,10 @@ POST /api/v1/sandbox/analyze
 
 import logging
 import io
-import json
-from typing import Optional, List, Dict, Any
+from typing import Optional, Dict, Any
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 import pandas as pd
 import numpy as np
 
@@ -23,9 +22,6 @@ router = APIRouter(prefix="/api/v1/sandbox", tags=["What-If Sandbox"])
 
 # Try to import evidently for drift calculation
 try:
-    from evidently.dashboard import Dashboard
-    from evidently.metric_preset import DataDriftPreset
-    from evidently.report import Report
     EVIDENTLY_AVAILABLE = True
 except ImportError:
     EVIDENTLY_AVAILABLE = False

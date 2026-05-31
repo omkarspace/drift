@@ -10,7 +10,6 @@ from pydantic import BaseModel, Field
 
 
 # Module-level constants used by routers
-import math
 from datetime import datetime
 
 POSTGRES_AVAILABLE = os.getenv("POSTGRES_AVAILABLE", "true").lower() == "true"

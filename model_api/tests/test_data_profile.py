@@ -1,4 +1,3 @@
-import json
 from fastapi.testclient import TestClient
 
 from model_api.app.main import app

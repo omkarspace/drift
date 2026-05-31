@@ -1,6 +1,6 @@
 import logging
 import numpy as np
-from typing import Dict, List, Any, Optional
+from typing import Dict, Any
 
 logger = logging.getLogger(__name__)
 
@@ -67,7 +67,7 @@ class XAIEngine:
         base_features = features.copy()
         try:
             base_proba = model.predict_proba(base_features)[0][prediction]
-        except:
+        except Exception:
             # If no predict_proba, use decision_function or just skip
             return {name: 0.25 for name in self.feature_names}
 

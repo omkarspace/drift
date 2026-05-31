@@ -87,8 +87,8 @@ class _InMemoryPromptStore:
         from_lines = fv["template"].splitlines(keepends=True)
         to_lines = tv["template"].splitlines(keepends=True)
         diff = list(difflib.unified_diff(from_lines, to_lines, n=3))
-        additions = [l[1:].strip() for l in diff if l.startswith("+") and not l.startswith("+++")]
-        removals = [l[1:].strip() for l in diff if l.startswith("-") and not l.startswith("---")]
+        additions = [line[1:].strip() for line in diff if line.startswith("+") and not line.startswith("+++")]
+        removals = [line[1:].strip() for line in diff if line.startswith("-") and not line.startswith("---")]
         return {
             "from_template": fv["template"],
             "to_template": tv["template"],

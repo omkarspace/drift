@@ -4,7 +4,6 @@ Anomaly detection for unusual prediction patterns.
 
 import logging
 from typing import List, Dict, Any, Optional
-from datetime import datetime, timedelta
 from collections import defaultdict
 import numpy as np
 

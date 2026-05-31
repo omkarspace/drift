@@ -3,13 +3,14 @@ Background worker for async tasks.
 """
 
 import logging
-import time
 from datetime import datetime, timedelta
 from typing import List, Dict, Any
 
 from celery import Celery
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+
+from app.models.database import Reflection, Model, Webhook
 
 logger = logging.getLogger(__name__)
 

@@ -7,16 +7,17 @@ import uuid
 from datetime import datetime
 from typing import Optional, List, Dict, Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from app.config import POSTGRES_AVAILABLE
-from app.database import get_db_connection, save_reflection_to_db
+from app.database import save_reflection_to_db
 from app.guardrails import redact_pii
-from app.security import verify_api_key_or_token, current_tenant_id
+from app.security import verify_api_key_or_token
 from app.security import require_roles
 from app.audit import log_action
 
+logger = logging.getLogger(__name__)
 router = APIRouter(tags=["Ingest"])
 
 try:

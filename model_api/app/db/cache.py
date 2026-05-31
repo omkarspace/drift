@@ -8,7 +8,6 @@ import json
 import logging
 from typing import Any, Optional, Callable
 from functools import wraps
-from datetime import timedelta
 
 import redis
 from redis.exceptions import RedisError

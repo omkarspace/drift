@@ -1,8 +1,7 @@
 import logging
 import json
-import httpx
 import asyncio
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 from datetime import datetime
 
 logger = logging.getLogger(__name__)

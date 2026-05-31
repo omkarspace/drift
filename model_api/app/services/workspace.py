@@ -7,8 +7,6 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from typing import List, Optional, Dict, Any
 
-from sqlalchemy import or_
-
 from app.db.database import DatabaseManager
 from app.db.models import Workspace, WorkspaceMember, WorkspaceInvite
 

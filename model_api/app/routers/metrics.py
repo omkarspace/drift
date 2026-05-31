@@ -6,10 +6,8 @@ import time
 import logging
 from collections import defaultdict
 from datetime import datetime
-from typing import Dict, List
 
 from fastapi import APIRouter, Response
-from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)
 

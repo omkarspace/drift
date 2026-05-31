@@ -4,12 +4,12 @@ A/B testing endpoints.
 
 import logging
 from datetime import datetime
-from typing import Optional, Dict, Any, List
+from typing import Optional, List
 
 from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel, Field
 
-from app.config import POSTGRES_AVAILABLE, _ab_experiments, _ab_next_id
+from app.config import POSTGRES_AVAILABLE, _ab_experiments
 from app.database import get_db_connection
 from app.security import verify_api_key_or_token
 

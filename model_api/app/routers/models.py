@@ -9,7 +9,7 @@ from typing import Optional, Dict, Any, List
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from app.config import MODEL_VERSION, API_VERSION, BUILD_DATE, _model_registry_store
+from app.config import _model_registry_store
 from app.security import verify_api_key_or_token
 from app.security import require_roles
 from app.audit import log_action

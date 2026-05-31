@@ -135,7 +135,7 @@ def soft_delete_account(username: str) -> bool:
 
 
 def register_user(req: SignupRequest) -> Optional[User]:
-    from fastapi import HTTPException, status
+    from fastapi import HTTPException
 
     conn = _get_db_connection()
     if not conn:
