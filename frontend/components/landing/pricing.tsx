@@ -9,21 +9,17 @@ const plans = [
     name: "Open Source",
     price: "$0",
     period: "forever",
-    description: "For individual developers and small projects",
-    features: [
-      "3 models",
-      "Basic drift detection",
-      "Community support",
-    ],
-    cta: "Get Started",
+    features: ["3 models", "Basic drift detection", "Community support"],
+    cta: "Start Free",
     href: "/sign-up",
     popular: false,
   },
   {
     name: "Pro",
     price: "$49",
-    period: "per model/mo",
-    description: "For teams that need advanced monitoring",
+    period: "/mo per model",
+    annualPrice: "$470/yr",
+    annualNote: "Save 20%",
     features: [
       "Unlimited models",
       "Advanced alerts",
@@ -38,7 +34,6 @@ const plans = [
     name: "Enterprise",
     price: "Custom",
     period: "pricing",
-    description: "For organizations with compliance needs",
     features: [
       "Unlimited models",
       "Custom rules",
@@ -55,7 +50,7 @@ export function Pricing() {
   return (
     <section id="pricing" className="py-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl sm:text-4xl font-bold text-white text-center mb-16">
+        <h2 className="text-3xl sm:text-4xl font-bold text-white text-center mb-16 leading-[110%]">
           Simple, transparent pricing
         </h2>
 
@@ -67,34 +62,34 @@ export function Pricing() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
-              className={`glass rounded-2xl p-8 ${
+              className={`glass rounded-2xl p-8 flex flex-col ${
                 plan.popular
-                  ? "border border-emerald-400/50 shadow-[0_0_30px_rgba(52,211,153,0.15)]"
+                  ? "border border-emerald-400/50 shadow-[0_0_30px_rgba(52,211,153,0.15)] scale-[1.02] md:scale-105"
                   : ""
               }`}
             >
               {plan.popular && (
-                <div className="text-xs font-semibold text-emerald-400 mb-4">
-                  ★ Most Popular
+                <div className="inline-flex self-start text-[10px] font-semibold text-emerald-400 bg-emerald-400/10 px-3 py-1 rounded-full mb-4 uppercase tracking-wider">
+                  Most Popular
                 </div>
               )}
-              <h3 className="text-xl font-semibold text-white mb-2">
-                {plan.name}
-              </h3>
-              <div className="flex items-baseline gap-1 mb-4">
-                <span className="text-4xl font-bold text-white">
-                  {plan.price}
-                </span>
+              <h3 className="text-xl font-semibold text-white mb-2">{plan.name}</h3>
+              <div className="flex items-baseline gap-1 mb-1">
+                <span className="text-4xl font-bold text-white">{plan.price}</span>
                 <span className="text-zinc-400 text-sm">{plan.period}</span>
               </div>
-              <p className="text-zinc-400 text-sm mb-6">{plan.description}</p>
-              <ul className="space-y-3 mb-8">
+              {plan.annualPrice && (
+                <div className="flex items-center gap-2 mb-4">
+                  <span className="text-sm text-zinc-400">{plan.annualPrice}</span>
+                  <span className="text-[10px] font-medium text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded-full">
+                    {plan.annualNote}
+                  </span>
+                </div>
+              )}
+              <ul className="space-y-3 mb-8 flex-1">
                 {plan.features.map((feature) => (
-                  <li
-                    key={feature}
-                    className="flex items-center gap-2 text-sm text-zinc-300"
-                  >
-                    <Check className="w-4 h-4 text-emerald-400" />
+                  <li key={feature} className="flex items-center gap-2 text-sm text-zinc-300">
+                    <Check className="w-4 h-4 text-emerald-400 flex-shrink-0" />
                     {feature}
                   </li>
                 ))}
