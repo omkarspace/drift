@@ -19,3 +19,7 @@ dist/
 .DS_Store
 *.pem
 .vercel
+
+.env
+*.env
+.env.*

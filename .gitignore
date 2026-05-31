@@ -47,3 +47,7 @@ Thumbs.db
 .github/
 ci-cd.yml
 reference-skills/
+
+.env
+*.env
+.env.*

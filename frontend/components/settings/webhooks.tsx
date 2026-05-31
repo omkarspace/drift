@@ -33,7 +33,6 @@ export function WebhooksSettings() {
         title="No Webhooks"
         description="Notify external services like Slack, PagerDuty, or your own internal APIs when mirror deviation is detected."
         action={{ label: "Add Webhook", onClick: () => toast.info("Add Webhook flow") }}
-        accentColor="oklch(0.65 0.2 160)"
       />
     )
   }

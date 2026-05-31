@@ -1,7 +1,6 @@
 "use client"
 
 import { MetricCard } from "@/components/dashboard/MetricCard"
-import { PremiumCard } from "@/components/dashboard/PremiumCard"
 import { EmptyState } from "@/components/ui/empty-state"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Button } from "@/components/ui/button"
@@ -40,12 +39,16 @@ export default function DesignSystemPage() {
           <h2 className="text-xl font-bold">Glassmorphism Concepts</h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <PremiumCard title="Standard Premium" icon={Shield} gradient="blue">
-             <p className="text-sm text-muted-foreground leading-relaxed">
-               The standard premium container features subtle borders, backdrop blurs, 
-               and soft internal shadows for a high-end feel.
+          <div className="glass rounded-3xl p-10 relative overflow-hidden">
+             <div className="flex items-center gap-3 mb-4">
+               <Shield className="w-5 h-5 text-emerald-400" />
+               <h3 className="text-xl font-bold text-white">Standard Premium</h3>
+             </div>
+             <p className="text-sm text-zinc-400 leading-relaxed">
+                The standard premium container features subtle borders, backdrop blurs, 
+                and soft internal shadows for a high-end feel.
              </p>
-          </PremiumCard>
+          </div>
           <div className="bg-card border rounded-3xl border border-border/40 p-10 relative overflow-hidden group">
             <div className="absolute -top-12 -right-12 w-48 h-48 bg-primary/10 rounded-full blur-3xl group-hover:scale-110 transition-transform" />
             <div className="relative z-10 space-y-4">

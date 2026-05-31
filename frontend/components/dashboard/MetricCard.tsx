@@ -114,7 +114,7 @@ export function MetricCard({
 
   return (
     <div className={cn(
-      "relative overflow-hidden rounded-xl border bg-card p-5 transition-colors",
+      "relative overflow-hidden rounded-xl glass p-5 transition-colors",
       config.border
     )}>
       {/* Live indicator */}

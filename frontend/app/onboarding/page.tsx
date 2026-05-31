@@ -7,7 +7,6 @@ import { ConnectionStep } from "@/components/onboarding/ConnectionStep"
 import { ReferenceDataStep } from "@/components/onboarding/ReferenceDataStep"
 import { CompletionStep } from "@/components/onboarding/CompletionStep"
 import { api, type OnboardingStatusResponse } from "@/lib/api"
-import { Loader2 } from "lucide-react"
 import { AppHeader } from "@/components/app-header"
 
 type OnboardingStep = "connect" | "reference" | "complete"
@@ -64,7 +63,7 @@ export default function OnboardingPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <div className="animate-pulse bg-white/5 rounded h-8 w-8" />
       </div>
     )
   }
@@ -76,7 +75,7 @@ export default function OnboardingPage() {
     <div className="min-h-screen bg-background">
       <AppHeader />
       <div className="max-w-4xl mx-auto py-8 sm:py-12 px-3 sm:px-4 pt-16 sm:pt-20">
-        <div className="bg-card border rounded-2xl border border-border/30 p-4 sm:p-6">
+        <div className="glass rounded-2xl p-8">
           <OnboardingProgress currentStep={currentIndex} />
           
           <div className="mt-8">

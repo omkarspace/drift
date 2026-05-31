@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useRef } from "react"
-import { Upload, FileText, Loader2, AlertCircle, Check } from "lucide-react"
+import { Upload, FileText, AlertCircle, Check } from "lucide-react"
 
 interface ReferenceDataStepProps {
   modelId: string
@@ -71,8 +71,8 @@ export function ReferenceDataStep({
   return (
     <div className="space-y-6">
       <div className="text-center">
-        <h2 className="text-2xl font-bold">Upload reference data</h2>
-        <p className="text-muted-foreground mt-2">
+        <h2 className="text-2xl font-bold text-white">Upload reference data</h2>
+        <p className="text-zinc-400 mt-2">
           {isDemoMode
             ? "Setting up demo data with Iris classifier"
             : "Upload your baseline data for drift detection"}
@@ -80,18 +80,18 @@ export function ReferenceDataStep({
       </div>
 
       {isDemoMode ? (
-        <div className="p-8 rounded-xl border bg-secondary border-primary/30 text-center">
-          <Check className="h-12 w-12 mx-auto text-foreground mb-4" />
-          <h3 className="font-semibold text-lg">Using Iris Dataset</h3>
-          <p className="text-muted-foreground mt-2">
+        <div className="glass rounded-xl p-8 text-center border border-emerald-500/30">
+          <Check className="h-12 w-12 mx-auto text-emerald-400 mb-4" />
+          <h3 className="font-semibold text-lg text-white">Using Iris Dataset</h3>
+          <p className="text-zinc-400 mt-2">
             We&rsquo;ll use the built-in Iris flower dataset as your reference data.
           </p>
           <button
             onClick={handleUpload}
             disabled={uploading}
-            className="mt-6 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50"
+            className="mt-6 px-4 py-2 rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 disabled:opacity-50"
           >
-            {uploading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+            {uploading && <div className="animate-pulse bg-white/5 rounded h-4 w-4 inline-block mr-2" />}
             {uploading ? "Setting up..." : "Continue with Demo"}
           </button>
         </div>
@@ -101,11 +101,11 @@ export function ReferenceDataStep({
             onDrop={handleDrop}
             onDragOver={(e) => e.preventDefault()}
             onClick={() => fileInputRef.current?.click()}
-            className="border-2 border-dashed border-border rounded-xl p-12 text-center cursor-pointer hover:border-primary/50 hover:bg-muted/30 transition-colors"
+            className="border-2 border-dashed border-white/10 rounded-xl p-12 text-center cursor-pointer hover:border-emerald-500/50 hover:bg-white/5 transition-colors backdrop-blur-xl bg-white/5"
           >
-            <Upload className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-            <p className="font-medium">Drop your CSV file here</p>
-            <p className="text-sm text-muted-foreground mt-1">
+            <Upload className="h-12 w-12 mx-auto text-zinc-500 mb-4" />
+            <p className="font-medium text-white">Drop your CSV file here</p>
+            <p className="text-sm text-zinc-400 mt-1">
               or click to browse
             </p>
             <input
@@ -119,15 +119,15 @@ export function ReferenceDataStep({
 
           {analyzing && (
             <div className="text-center py-8">
-              <Loader2 className="h-8 w-8 mx-auto animate-spin text-primary" />
-              <p className="mt-2 text-muted-foreground">Analyzing file...</p>
+              <div className="animate-pulse bg-white/5 rounded h-8 w-8 mx-auto" />
+              <p className="mt-2 text-zinc-400">Analyzing file...</p>
             </div>
           )}
 
           {columns.length > 0 && !uploadComplete && (
-            <div className="p-6 rounded-xl border">
-              <h3 className="font-semibold mb-4 flex items-center gap-2">
-                <FileText className="h-5 w-5" />
+            <div className="glass rounded-xl p-6">
+              <h3 className="font-semibold text-white mb-4 flex items-center gap-2">
+                <FileText className="h-5 w-5 text-emerald-400" />
                 Detected columns
               </h3>
               
@@ -135,10 +135,10 @@ export function ReferenceDataStep({
                 {columns.map((col) => (
                   <div
                     key={col.name}
-                    className="flex items-center justify-between p-2 rounded-lg bg-muted/30"
+                    className="flex items-center justify-between p-2 rounded-lg bg-white/5"
                   >
-                    <span className="font-medium">{col.name}</span>
-                    <span className="text-sm text-muted-foreground capitalize">
+                    <span className="font-medium text-white">{col.name}</span>
+                    <span className="text-sm text-zinc-400 capitalize">
                       {col.type}
                     </span>
                   </div>
@@ -146,13 +146,13 @@ export function ReferenceDataStep({
               </div>
 
               <div className="mb-4">
-                <label className="text-sm font-medium mb-2 block">
+                <label className="text-sm font-medium text-zinc-300 mb-2 block">
                   Target column (optional)
                 </label>
                 <select
                   value={targetColumn}
                   onChange={(e) => setTargetColumn(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border bg-background"
+                  className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white"
                 >
                   <option value="">None</option>
                   {columns
@@ -163,7 +163,7 @@ export function ReferenceDataStep({
                       </option>
                     ))}
                 </select>
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="text-xs text-zinc-400 mt-1">
                   Select the ground truth label column if available
                 </p>
               </div>
@@ -171,19 +171,19 @@ export function ReferenceDataStep({
               <button
                 onClick={handleUpload}
                 disabled={uploading}
-                className="w-full py-2 px-4 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50"
+                className="w-full py-2 px-4 rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 disabled:opacity-50"
               >
-                {uploading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                {uploading && <div className="animate-pulse bg-white/5 rounded h-4 w-4 inline-block mr-2" />}
                 {uploading ? "Uploading..." : "Upload Reference Data"}
               </button>
             </div>
           )}
 
           {uploadComplete && (
-            <div className="p-6 rounded-xl border bg-secondary border-primary/30 text-center">
-              <Check className="h-12 w-12 mx-auto text-foreground mb-4" />
-              <h3 className="font-semibold text-lg">Upload Complete!</h3>
-              <p className="text-muted-foreground mt-2">
+            <div className="glass rounded-xl p-6 text-center border border-emerald-500/30">
+              <Check className="h-12 w-12 mx-auto text-emerald-400 mb-4" />
+              <h3 className="font-semibold text-lg text-white">Upload Complete!</h3>
+              <p className="text-zinc-400 mt-2">
                 Your reference data has been uploaded successfully.
               </p>
             </div>

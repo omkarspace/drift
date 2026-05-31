@@ -74,7 +74,7 @@ export function PredictionDistribution({ className }: PredictionDistributionProp
                 dataKey="name" 
                 axisLine={false} 
                 tickLine={false} 
-                tick={{ fontSize: 9, fill: 'oklch(0.7 0.05 270)', textTransform: 'capitalize' }}
+                tick={{ fontSize: 9, fill: 'oklch(0.7 0.05 270)' }}
                 dy={10}
               />
               <YAxis 

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Code, Globe, Upload, Sparkles, Check, Loader2 } from "lucide-react"
+import { Code, Globe, Upload, Sparkles, Check } from "lucide-react"
 
 interface ConnectionStepProps {
   onSelect: (method: string) => void
@@ -61,8 +61,8 @@ export function ConnectionStep({
   return (
     <div className="space-y-6">
       <div className="text-center">
-        <h2 className="text-2xl font-bold">Connect your model</h2>
-        <p className="text-muted-foreground mt-2">
+        <h2 className="text-2xl font-bold text-white">Connect your model</h2>
+        <p className="text-zinc-400 mt-2">
           How do you want to connect to Drift?
         </p>
       </div>
@@ -72,60 +72,60 @@ export function ConnectionStep({
           <button
             key={method.id}
             onClick={() => onSelect(method.id)}
-            className={`p-6 rounded-xl border text-left transition-all hover:border-primary/50 ${
+            className={`glass rounded-xl p-6 text-left transition-all glass-hover ${
               connectionMethod === method.id
-                ? "border-primary bg-primary/5"
-                : "border-border bg-card hover:bg-muted/50"
+                ? "border-emerald-500! bg-emerald-500/5"
+                : ""
             }`}
           >
-            <method.icon className="h-8 w-8 mb-3 text-primary" />
-            <h3 className="font-semibold">{method.name}</h3>
-            <p className="text-sm text-muted-foreground mt-1">
+            <method.icon className="h-8 w-8 mb-3 text-emerald-400" />
+            <h3 className="font-semibold text-white">{method.name}</h3>
+            <p className="text-sm text-zinc-400 mt-1">
               {method.description}
             </p>
             {connectionMethod === method.id && (
-              <Check className="h-5 w-5 text-primary mt-3" />
+              <Check className="h-5 w-5 text-emerald-400 mt-3" />
             )}
           </button>
         ))}
       </div>
 
       {connectionMethod && connectionMethod !== "demo" && (
-        <div className="mt-6 p-6 rounded-xl border bg-muted/30">
-          <h3 className="font-semibold mb-4">Configuration</h3>
+        <div className="mt-6 glass rounded-xl p-6">
+          <h3 className="font-semibold text-white mb-4">Configuration</h3>
           
           <div className="space-y-4">
             <div>
-              <label className="text-sm font-medium mb-1 block">Model ID</label>
+              <label className="text-sm font-medium text-zinc-300 mb-1 block">Model ID</label>
               <input
                 type="text"
                 value={modelId}
                 onChange={(e) => setModelId(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border bg-background"
+                className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500/50"
                 placeholder="my-model"
               />
             </div>
             
             <div>
-              <label className="text-sm font-medium mb-1 block">API Key</label>
+              <label className="text-sm font-medium text-zinc-300 mb-1 block">API Key</label>
               <input
                 type="password"
                 value={apiKey}
                 onChange={(e) => setApiKey(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border bg-background"
+                className="w-full px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white placeholder:text-zinc-500 focus:outline-none focus:border-emerald-500/50"
                 placeholder="mlapi_xxxx"
               />
             </div>
 
             {connectionMethod === "pip" && (
               <div className="mt-4">
-                <p className="text-sm font-medium mb-2">Install the SDK:</p>
-                <pre className="p-3 rounded-lg bg-background text-sm overflow-x-auto">
+                <p className="text-sm font-medium text-zinc-300 mb-2">Install the SDK:</p>
+                <pre className="p-3 rounded-lg bg-white/5 text-sm overflow-x-auto text-zinc-300">
                   <code>pip install drift-sdk</code>
                 </pre>
                 
-                <p className="text-sm font-medium mt-4 mb-2">Code example:</p>
-                <pre className="p-3 rounded-lg bg-background text-sm overflow-x-auto">
+                <p className="text-sm font-medium text-zinc-300 mt-4 mb-2">Code example:</p>
+                <pre className="p-3 rounded-lg bg-white/5 text-sm overflow-x-auto text-zinc-300">
                   <code>{`from drift_sdk import DriftClient
 
 client = DriftClient(
@@ -142,15 +142,15 @@ model = client.wrap(your_sklearn_model)`}</code>
             <button
               onClick={handleTestConnection}
               disabled={testing}
-              className="mt-4 px-4 py-2 border rounded-lg hover:bg-muted disabled:opacity-50 flex items-center gap-2"
+              className="mt-4 px-4 py-2 rounded-lg border border-white/10 text-zinc-300 hover:bg-white/5 disabled:opacity-50 flex items-center gap-2"
             >
-              {testing && <Loader2 className="h-4 w-4 animate-spin" />}
+              {testing && <div className="animate-pulse bg-white/5 rounded h-4 w-4" />}
               Test Connection
               {testResult === "success" && (
-                <span className="ml-2 text-foreground">✓ Connected</span>
+                <span className="ml-2 text-emerald-400">✓ Connected</span>
               )}
               {testResult === "error" && (
-                <span className="ml-2 text-red-500">✗ Failed</span>
+                <span className="ml-2 text-red-400">✗ Failed</span>
               )}
             </button>
           </div>

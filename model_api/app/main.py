@@ -29,6 +29,11 @@ from app.routers import (
     anomaly,
     feature_importance,
     data_residency,
+    anomaly,
+    feature_importance,
+    evaluation,
+    embedding_drift,
+    prompts,
 )
 
 # Import middleware
@@ -104,6 +109,9 @@ app.include_router(graphql.router)
 app.include_router(data_residency.router)
 app.include_router(anomaly.router)
 app.include_router(feature_importance.router)
+app.include_router(evaluation.router)
+app.include_router(embedding_drift.router)
+app.include_router(prompts.router)
 
 
 @app.get("/")

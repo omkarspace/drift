@@ -49,7 +49,6 @@ export function APIKeysSettings() {
         title="No API Keys"
         description="Create your first API key to start sending model data from your Python scripts or CI/CD pipelines."
         action={{ label: "Generate Key", onClick: () => toast.info("Create Key flow started") }}
-        accentColor="oklch(0.65 0.2 250)"
       />
     )
   }

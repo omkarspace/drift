@@ -682,6 +682,28 @@ class APIClient {
   async listSandboxModels(): Promise<SandboxModelsResponse> {
     return this.get<SandboxModelsResponse>('/api/v1/sandbox/models');
   }
+
+  async getReflectionScore(modelId?: string): Promise<{ score: number; status: string; message: string }> {
+    const params = modelId ? `?model_id=${modelId}` : '';
+    return this.get(`/analytics/reflection-score${params}`);
+  }
+
+  async getMirrorDifferential(modelId?: string): Promise<{ value: number; trend: number; status: string }> {
+    const params = modelId ? `?model_id=${modelId}` : '';
+    return this.get(`/analytics/mirror-differential${params}`);
+  }
+
+  async getModelHealth(): Promise<Array<{ id: string; name: string; score: number; status: string; lastChecked: string }>> {
+    return this.get('/analytics/health');
+  }
+
+  async getRecentAlerts(): Promise<Array<{ id: string; severity: string; message: string; modelId: string; timestamp: string }>> {
+    return this.get('/alerts/recent');
+  }
+
+  async getActionQueue(): Promise<Array<{ id: string; priority: string; message: string; modelId: string; action: string }>> {
+    return this.get('/actions/queue');
+  }
 }
 
 // Export singleton instance
