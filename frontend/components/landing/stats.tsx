@@ -3,9 +3,9 @@
 import { motion } from "framer-motion";
 
 const stats = [
-  { value: "10K+", label: "Models Monitored" },
-  { value: "2.5M", label: "Predictions Analyzed" },
-  { value: "99.9%", label: "Uptime Guaranteed" },
+  { value: "10,000+", label: "Models Monitored", subtext: "Across 200+ organizations" },
+  { value: "2.5M", label: "Predictions / Day", subtext: "Analyzed in real-time" },
+  { value: "99.9%", label: "Uptime SLA", subtext: "Guaranteed across all tiers" },
 ];
 
 export function Stats() {
@@ -22,10 +22,11 @@ export function Stats() {
               transition={{ delay: i * 0.1 }}
               className="text-center"
             >
-              <div className="text-5xl font-bold text-emerald-400 mb-2">
+              <div className="text-5xl font-bold text-emerald-400 mb-1">
                 {stat.value}
               </div>
-              <div className="text-sm text-zinc-400">{stat.label}</div>
+              <div className="text-sm text-zinc-400 mb-1">{stat.label}</div>
+              <div className="text-xs text-zinc-600">{stat.subtext}</div>
             </motion.div>
           ))}
         </div>
