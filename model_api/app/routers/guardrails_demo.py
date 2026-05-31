@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 
 from app.guardrails import guardrail_service
 
-from app.security_rbac import require_roles
+from app.security import require_roles
 router = APIRouter(prefix="/guardrails", tags=["Guardrails"])
 
 

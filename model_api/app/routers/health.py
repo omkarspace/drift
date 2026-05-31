@@ -9,7 +9,7 @@ import numpy as np
 from fastapi import APIRouter, Depends, HTTPException
 import logging
 logger = logging.getLogger(__name__)
-from app.security_rbac import require_roles
+from app.security import require_roles
 from app.audit import log_action
 from fastapi.security import APIKeyHeader
 

@@ -7,7 +7,6 @@ export async function fetchJson(url: string, options: RequestInit = {}) {
     ...options
   })
   if (!resp.ok) {
-    // Try to parse error body if available
     try {
       const err = await resp.text()
       throw new Error(`HTTP ${resp.status}: ${err}`)

@@ -14,7 +14,7 @@ from app.config import POSTGRES_AVAILABLE
 from app.database import get_db_connection, save_reflection_to_db
 from app.guardrails import redact_pii
 from app.security import verify_api_key_or_token, current_tenant_id
-from app.security_rbac import require_roles
+from app.security import require_roles
 from app.audit import log_action
 
 router = APIRouter(tags=["Ingest"])

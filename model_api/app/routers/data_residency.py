@@ -5,7 +5,7 @@ from datetime import datetime
 
 from app.db.database import DatabaseManager
 from app.models.database import DataResidencyConfig
-from app.security_rbac import require_roles
+from app.security import require_roles
 
 router = APIRouter(prefix="/api/v1/data-residency", tags=["DataResidency"])
 

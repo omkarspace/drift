@@ -5,7 +5,7 @@ from datetime import datetime
 import logging
 
 from app.audit import log_action
-from app.security_rbac import require_roles
+from app.security import require_roles
 
 router = APIRouter(prefix="/remediate", tags=["Remediation"])
 logger = logging.getLogger(__name__)

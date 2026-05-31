@@ -10,7 +10,7 @@ from typing import Dict, Any, List, Optional
 
 from app.config import POSTGRES_AVAILABLE, SAMPLE_ALERTS, _model_registry_store
 from app.security import verify_api_key_or_token
-from app.security_rbac import require_roles
+from app.security import require_roles
 from app.audit import log_action
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel

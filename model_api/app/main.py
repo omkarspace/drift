@@ -29,8 +29,6 @@ from app.routers import (
     anomaly,
     feature_importance,
     data_residency,
-    anomaly,
-    feature_importance,
     evaluation,
     embedding_drift,
     prompts,

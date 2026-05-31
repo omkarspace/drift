@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 from app.audit import log_action
 from app.security import verify_api_key_or_token
-from app.security_rbac import require_roles
+from app.security import require_roles
  
 
 import json

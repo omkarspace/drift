@@ -13,7 +13,7 @@ import os
 from typing import Any, Dict, List
 from fastapi import APIRouter, Depends
 
-from app.security_rbac import require_roles
+from app.security import require_roles
 from app.audit import log_action
 
 router = APIRouter(prefix="/data-profile", tags=["DataProfile"])
