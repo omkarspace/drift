@@ -3,6 +3,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { removeToken, getToken, setToken } from '@/lib/cookie'
+import { useEffect } from 'react'
 
 const SESSION_TIMEOUT_MS = 30 * 60 * 1000 
 const TOKEN_REFRESH_THRESHOLD_MS = 5 * 60 * 1000 
@@ -133,9 +134,9 @@ export function useAuthGuard(router: any) {
 export function ActivityTracker({ children }: { children: React.ReactNode }) {
   const { refreshIfNeeded } = useAuthStore()
 
-  if (typeof window === 'undefined') return <>{children}</>
-
   useEffect(() => {
+    if (typeof window === 'undefined') return
+
     const events = ['mousedown', 'keydown', 'scroll', 'touchstart']
     const handleActivity = () => {
       refreshIfNeeded()
@@ -157,5 +158,3 @@ export function ActivityTracker({ children }: { children: React.ReactNode }) {
 
   return <>{children}</>
 }
-
-import { useEffect } from 'react'

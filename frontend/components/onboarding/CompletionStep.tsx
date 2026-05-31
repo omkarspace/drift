@@ -46,7 +46,7 @@ export function CompletionStep({ onComplete, isDemoMode }: CompletionStepProps) 
       </div>
 
       <div className="p-6 rounded-xl border bg-muted/30">
-        <h3 className="font-semibold mb-4">What's next?</h3>
+        <h3 className="font-semibold mb-4">What&rsquo;s next?</h3>
         
         <div className="space-y-3">
           <div className="flex items-start gap-3">

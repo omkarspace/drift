@@ -123,7 +123,7 @@ export function CustomMetricsPanel({ className }: { className?: string }) {
               <Badge className="bg-secondary text-foreground border-border">AI Insight</Badge>
               <h3 className="text-2xl font-bold">Smart Feature Correlation</h3>
               <p className="text-muted-foreground">
-                We've detected a high correlation between <span className="text-foreground font-medium">user_latency</span> and <span className="text-destructive font-medium">prediction_error</span> in the last 2 hours.
+                We&rsquo;ve detected a high correlation between <span className="text-foreground font-medium">user_latency</span> and <span className="text-destructive font-medium">prediction_error</span> in the last 2 hours.
               </p>
               <div className="flex items-center gap-4 justify-center md:justify-start">
                 <Button size="sm" className="rounded-full px-6">Investigate Spike</Button>

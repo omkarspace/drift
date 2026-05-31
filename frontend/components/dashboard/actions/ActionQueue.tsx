@@ -37,7 +37,7 @@ export function ActionQueue() {
         </div>
         <h3 className="text-xl font-bold text-foreground mb-2">All systems healthy</h3>
         <p className="text-muted-foreground max-w-md mx-auto">
-          Your ML models are performing within normal parameters. No immediate actions needed — we'll alert you if anything changes.
+          Your ML models are performing within normal parameters. No immediate actions needed &mdash; we&rsquo;ll alert you if anything changes.
         </p>
       </div>
     );

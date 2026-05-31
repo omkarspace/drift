@@ -226,7 +226,7 @@ export default function NewModelPage() {
               )}
               
               <p className="text-xs text-muted-foreground mt-1">
-                Optional: Connect to your model's endpoint for live predictions
+                Optional: Connect to your model&rsquo;s endpoint for live predictions
               </p>
             </div>
           </div>

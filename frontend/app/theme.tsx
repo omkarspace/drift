@@ -17,7 +17,7 @@ export const ThemeProvider: React.FC<{ initial?: Theme } & { children: React.Rea
     const preferred = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
     const next = stored ?? preferred ?? initial
     setTheme(next)
-  }, [])
+  }, [initial])
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)

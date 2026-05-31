@@ -103,7 +103,7 @@ export default function PrivacyPolicy() {
                 <li>Data portability</li>
               </ul>
               <p className="mt-3 leading-relaxed">
-                To request data deletion, you can use the "Delete Account" button located in your Account Settings. Upon request, we will soft-delete your data immediately to prevent further access, and your data will be permanently pruned from our servers within 30 days.
+                To request data deletion, you can use the &ldquo;Delete Account&rdquo; button located in your Account Settings. Upon request, we will soft-delete your data immediately to prevent further access, and your data will be permanently pruned from our servers within 30 days.
               </p>
             </section>
 

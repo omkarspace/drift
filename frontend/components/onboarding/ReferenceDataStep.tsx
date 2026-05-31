@@ -84,7 +84,7 @@ export function ReferenceDataStep({
           <Check className="h-12 w-12 mx-auto text-foreground mb-4" />
           <h3 className="font-semibold text-lg">Using Iris Dataset</h3>
           <p className="text-muted-foreground mt-2">
-            We'll use the built-in Iris flower dataset as your reference data.
+            We&rsquo;ll use the built-in Iris flower dataset as your reference data.
           </p>
           <button
             onClick={handleUpload}

@@ -29,7 +29,7 @@ export default function LLMPage() {
       }
     }
     fetchModels()
-  }, [])
+  }, [selectedModel])
 
   useEffect(() => {
     async function fetchMetrics() {
@@ -245,11 +245,11 @@ export default function LLMPage() {
                           <div className="grid md:grid-cols-2 gap-4 text-sm font-medium">
                             <div className="bg-muted rounded-xl p-3 border border-border">
                               <p className="text-[9px] uppercase text-muted-foreground/60 mb-1 font-black">Prompt Reflection</p>
-                              <p className="line-clamp-2 italic">"{log.prompt_hash ? 'Hashed Content' : 'Raw Content Trace'}"</p>
+                              <p className="line-clamp-2 italic">&ldquo;{log.prompt_hash ? 'Hashed Content' : 'Raw Content Trace'}&rdquo;</p>
                             </div>
                             <div className="bg-primary/5 rounded-xl p-3 border border-emerald-500/10">
                               <p className="text-[9px] uppercase text-foreground/60 mb-1 font-black">Model Response</p>
-                              <p className="line-clamp-2">"{log.response_hash ? 'Hashed Content' : 'Raw Content Trace'}"</p>
+                              <p className="line-clamp-2">&ldquo;{log.response_hash ? 'Hashed Content' : 'Raw Content Trace'}&rdquo;</p>
                             </div>
                           </div>
                         </div>

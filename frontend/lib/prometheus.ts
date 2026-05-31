@@ -185,7 +185,7 @@ export function useMetricHistory(
     } finally {
       setLoading(false)
     }
-  }, [metricName, duration, enabled, trigger])
+  }, [metricName, duration, enabled])
 
   useEffect(() => {
     fetchData()
@@ -237,7 +237,7 @@ export function useMetricValue(
     } finally {
       setLoading(false)
     }
-  }, [metricName, enabled, trigger])
+  }, [metricName, enabled])
 
   useEffect(() => {
     fetchValue()

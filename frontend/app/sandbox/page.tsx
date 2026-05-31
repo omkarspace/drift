@@ -107,7 +107,7 @@ export default function SandboxPage() {
             </div>
             <div>
               <p className="font-semibold text-sm">Upload proposed dataset (CSV)</p>
-              <p className="text-xs text-muted-foreground">Compare against your model's baseline to predict drift</p>
+              <p className="text-xs text-muted-foreground">Compare against your model&rsquo;s baseline to predict drift</p>
             </div>
           </div>
           <div className="flex items-center gap-3 w-full sm:w-auto">
