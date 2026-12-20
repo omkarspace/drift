@@ -91,6 +91,8 @@ export type {
   PromptDiffResponse,
 } from '@/types/api';
 import { getCurrentWorkspace } from '@/lib/workspace';
+import { env } from '@/lib/env';
+import { useAuthStore } from '@/stores/auth-store';
 
 const logger = {
   info: (...args: unknown[]) => console.info('[API]', ...args),
@@ -98,12 +100,10 @@ const logger = {
   error: (...args: unknown[]) => console.error('[API]', ...args),
 };
 
-const API_BASE_URL = typeof window !== 'undefined'
-  ? (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000')
-  : 'http://localhost:8000';
+const API_BASE_URL = env.NEXT_PUBLIC_API_URL;
 
 // ========================
-// Auth Token Management
+// Auth Token Management (delegates to unified useAuthStore)
 // ========================
 
 const TOKEN_KEY = 'auth_token';
@@ -112,11 +112,12 @@ const USER_KEY = 'user_info';
 
 export function getAuthToken(): string | null {
   if (typeof window === 'undefined') return null;
-  return localStorage.getItem(TOKEN_KEY);
+  return useAuthStore.getState().accessToken || localStorage.getItem(TOKEN_KEY);
 }
 
 export function setAuthToken(token: string): void {
   if (typeof window === 'undefined') return;
+  useAuthStore.getState().setSession({ accessToken: token });
   localStorage.setItem(TOKEN_KEY, token);
 }
 

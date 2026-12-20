@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Action, mockActions } from "@/lib/mock-action-data";
+import { Action } from "@/features/actions/types";
+const mockActions: Action[] = [];
 
 interface WeeklyStats {
   totalModels: number;

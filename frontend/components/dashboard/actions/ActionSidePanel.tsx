@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { X, Zap, Clock, ArrowRight, Check, AlertTriangle, Loader2, Database, Cpu, Activity } from "lucide-react";
-import { Action } from "@/lib/mock-action-data";
+import { Action } from "@/features/actions/types";
 
 interface ActionSidePanelProps {
   action: Action;

@@ -1,29 +1,31 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
+import { env } from '@/lib/env'
 
-export async function GET(req: Request) {
-  // Extract drift_auth_token from cookies
-  const cookieHeader = req.headers.get('cookie') || ''
-  const match = cookieHeader.match(/drift_auth_token=([^;]+)/)
-  const token = match ? match[1] : null
-
-  if (!token) {
-    return NextResponse.json({ error: 'missing_token' }, { status: 401 })
+/**
+ * Verifies a self-hosted JWT Bearer token against the Darpan FastAPI backend.
+ */
+export async function GET(request: NextRequest) {
+  const authHeader = request.headers.get('authorization')
+  if (!authHeader?.startsWith('Bearer ')) {
+    return NextResponse.json({ authenticated: false }, { status: 401 })
   }
 
-  const backendBase = (process.env.BACKEND_BASE_URL || 'http://localhost:8000').toString()
   try {
-    const res = await fetch(`${backendBase}/auth/supabase/me`, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-      },
+    const res = await fetch(`${env.NEXT_PUBLIC_API_URL}/api/v1/auth/me`, {
+      headers: { Authorization: authHeader },
+      cache: 'no-store',
     })
-    const data = await res.json().catch(() => ({}))
-    return new NextResponse(JSON.stringify(data), {
-      status: res.ok ? 200 : res.status,
-      headers: { 'Content-Type': 'application/json' },
-    })
-  } catch (e) {
-    return NextResponse.json({ error: 'backend_unreachable' }, { status: 503 })
+
+    if (!res.ok) {
+      return NextResponse.json({ authenticated: false }, { status: 401 })
+    }
+
+    const user = await res.json()
+    return NextResponse.json({ authenticated: true, user })
+  } catch {
+    return NextResponse.json(
+      { authenticated: false, error: 'Backend auth service unreachable' },
+      { status: 503 }
+    )
   }
 }

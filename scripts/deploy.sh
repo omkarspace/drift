@@ -22,7 +22,7 @@ check_env() {
 deploy_backend() {
     echo -e "${GREEN}📦 Deploying backend...${NC}"
     
-    cd model_api
+    cd backend
     
     # Install deps
     pip install -r requirements.txt

@@ -57,20 +57,37 @@ class ModelQueryInput(BaseModel):
 # ========================
 
 async def _fetch_from_darpan(endpoint: str, params: dict = None) -> dict:
-    """Internal helper for Darpan logic calls."""
-    async with httpx.AsyncClient() as client:
-        url = f"{DARPAN_API_URL}/api/v1/darpan/{endpoint}"
-        response = await client.get(url, headers=HEADERS, params=params, timeout=30.0)
-        response.raise_for_status()
-        return response.json()
+    """Internal helper for Darpan GET calls against /api/v1/."""
+    clean_endpoint = endpoint.lstrip("/")
+    url = f"{DARPAN_API_URL}/api/v1/{clean_endpoint}"
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            response = await client.get(url, headers=HEADERS, params=params)
+            response.raise_for_status()
+            return response.json()
+    except httpx.HTTPStatusError as exc:
+        logger.error("Darpan API GET %s failed (%s): %s", url, exc.response.status_code, exc.response.text)
+        raise RuntimeError(f"Darpan API error ({exc.response.status_code}): {exc.response.text}") from exc
+    except httpx.RequestError as exc:
+        logger.error("Darpan API GET %s unreachable: %s", url, exc)
+        raise RuntimeError(f"Unable to reach Darpan API at {url}: {exc}") from exc
+
 
 async def _post_to_darpan(endpoint: str, payload: dict) -> dict:
-    """Internal helper for Darpan post actions."""
-    async with httpx.AsyncClient() as client:
-        url = f"{DARPAN_API_URL}/api/v1/darpan/{endpoint}"
-        response = await client.post(url, headers=HEADERS, json=payload, timeout=30.0)
-        response.raise_for_status()
-        return response.json()
+    """Internal helper for Darpan POST calls against /api/v1/."""
+    clean_endpoint = endpoint.lstrip("/")
+    url = f"{DARPAN_API_URL}/api/v1/{clean_endpoint}"
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            response = await client.post(url, headers=HEADERS, json=payload)
+            response.raise_for_status()
+            return response.json()
+    except httpx.HTTPStatusError as exc:
+        logger.error("Darpan API POST %s failed (%s): %s", url, exc.response.status_code, exc.response.text)
+        raise RuntimeError(f"Darpan API error ({exc.response.status_code}): {exc.response.text}") from exc
+    except httpx.RequestError as exc:
+        logger.error("Darpan API POST %s unreachable: %s", url, exc)
+        raise RuntimeError(f"Unable to reach Darpan API at {url}: {exc}") from exc
 
 # ========================
 # MCP Tools

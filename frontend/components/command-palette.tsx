@@ -4,6 +4,7 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import { Search, Command, X, ChevronRight, Activity, Brain, AlertTriangle, Settings, FileText, Database, Bot } from "lucide-react"
 import { Dialog, DialogContent } from "@/components/ui/dialog"
+import { env } from "@/lib/env"
 
 interface CommandItem {
   id: string
@@ -89,7 +90,7 @@ export function CommandPalette() {
       title: "Documentation",
       description: "API and SDK documentation",
       icon: <FileText className="h-4 w-4" />,
-      action: () => window.open("http://localhost:8000/docs", "_blank"),
+      action: () => window.open(`${env.NEXT_PUBLIC_API_URL}/docs`, "_blank"),
       category: "Resources"
     },
   ]

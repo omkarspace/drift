@@ -1,70 +1,40 @@
 # Darpan (Drift) Repository
 
-ML observability platform with drift detection, reflection monitoring, and multi-tenant RBAC.
+Self-hosted ML Drift Detection, RAG/LLM Evaluation, Prompt Registry, and MCP Observability Platform.
 
 ## Key Commands
 
-### Development
 ```bash
-# Start full dev stack (postgres, redis, model_api, frontend, prometheus, grafana)
-docker compose -f docker-compose.yml -f development/docker-compose.dev.yml up -d --build
+# Start full local stack (postgres, redis, backend, worker, frontend)
+docker compose up -d --build
 
-# Run from scripts/
-./scripts/dev-start.sh
-```
+# Fast drift/metrics/RAG math invariant tests (no DB required)
+PYTHONPATH=backend python -m unittest backend/tests/test_drift_math.py -v
 
-### Backend (model_api)
-```bash
-# Tests (root level)
-pytest
-
-# Lint/format (pre-commit hooks)
-pre-commit run --all-files
-```
-
-### Frontend
-```bash
-cd frontend
-npm run dev     # Dev server at localhost:3000
-npm run build   # Production build
-npm run lint    # Lint
+# Full test suite & linting
+make test
+make lint
+make typecheck
 ```
 
 ## Architecture
 
 | Component | Path | Port | Notes |
-|-----------|------|------|-------|
-| FastAPI backend | `model_api/app/main.py` | 8000 | Entry point, 20+ routers |
-| Next.js frontend | `frontend/` | 3000 | Next.js 14, Tailwind v4 |
-| PostgreSQL | `postgres/` | 5432 | mlmonitoring DB |
-| Redis | - | 6379 | Cache |
-| Prometheus | `prometheus/` | 9090 | Metrics |
-| Grafana | `grafana/` | 3001 | Dashboards |
-
-## Directory Ownership
-
-- `model_api/` - FastAPI backend with alembic migrations
-- `frontend/` - Next.js 14 frontend (Clerk auth, Supabase)
-- `monitoring/` - Evidently-based drift detection jobs
-- `sdk/` - Python client (`pip install darpan-sdk`)
-- `grafana/` - Dashboard JSON configs
-- `kubernetes/` - EKS deployment manifests
+|---|---|---|---|
+| FastAPI backend | `backend/app/main.py` | 8000 | Unified `/api/v1` router registry |
+| Next.js frontend | `frontend/` | 3000 | Next.js 14, TanStack Query, Zustand, Tailwind v4 |
+| Celery worker | `worker/` | — | Evidently-based drift & eval background jobs |
+| Python SDK | `sdk/darpan_sdk/` | — | Zero-config auto-patch, PII scrubber, RAG evaluators |
+| MCP server | `mcp-server/darpan_mcp.py` | — | 7 FastMCP tools for AI agents |
+| Infra & monitoring | `infra/` | — | Postgres, Prometheus, Grafana, Tempo, Nginx, K8s, Helm |
 
 ## Important Conventions
 
-- **Pydantic schemas**: Use camelCase JSON output, snake_case Python (see `.agents/skills/darpan-api-patterns/SKILL.md`)
-- **Drift/Reflection**: Distortion = drift, Mirror Limits = thresholds
-- **Auth**: X-User-Role header (admin, data_scientist, ml_engineer, ops, viewer)
-- **Multi-tenancy**: Phase 3 - workspaces with RBAC, RLS policies in `model_api/db/migrations/`
-- **Testing**: Tests in `tests/`, `model_api/tests/`, marked with `@pytest.mark.unit/integration/performance`
-
-## Environment
-
-- Backend: `model_api/.env.dev` for dev, `.env` for production
-- Frontend: Uses `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_PROMETHEUS_URL`
-
-## Skills (auto-loaded)
-
-- `.agents/skills/darpan-api-patterns/` - API endpoint patterns
-- `.agents/skills/darpan-reflection-patterns/` - Drift detection logic
-- `.agents/skills/darpan-brand/` - UI branding (Tailwind, colors)
+- **Auth**: Self-hosted JWT (HS256 + bcrypt) for dashboard + scoped API Keys (`X-API-Key`) for SDK/MCP. Zero external SaaS dependencies.
+- **Configuration**:
+  - Backend: `backend/app/core/config.py` (single `Settings` object, fail-fast in production).
+  - Frontend: `frontend/lib/env.ts` (Zod-validated public env vars).
+- **Error Handling**:
+  - Backend: Standardized `{ error: { code, message, request_id, details }, detail }` envelope via `backend/app/core/error_handlers.py`.
+  - Frontend: `frontend/lib/api-client.ts` throws `ApiClientError` and auto-refreshes JWT on 401.
+- **State Management**: TanStack Query (`frontend/features/*/hooks.ts`) for server state; Zustand (`frontend/stores/`) for client UI/auth state.

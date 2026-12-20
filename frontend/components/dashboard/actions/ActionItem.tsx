@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { ChevronRight, Zap, Search, Clock, TrendingUp, AlertTriangle } from "lucide-react";
-import { Action } from "@/lib/mock-action-data";
+import { Action } from "@/features/actions/types";
 
 interface ActionItemProps {
   action: Action;

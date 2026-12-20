@@ -1,21 +1,23 @@
-'use client'
-
+import type { Metadata } from 'next'
 import React from 'react'
-import { ClerkProvider } from '@clerk/nextjs'
+import { AppProviders } from '@/components/providers/AppProviders'
+import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
 import './globals.css'
+
+export const metadata: Metadata = {
+  title: 'Darpan — ML & LLM Observability',
+  description:
+    'Self-hosted ML drift detection, RAG/LLM evaluation, prompt registry, and MCP observability.',
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <ClerkProvider>
-      <html lang="en" suppressHydrationWarning>
-        <head>
-          <title>Darpan - ML Observability</title>
-          <meta name="viewport" content="width=device-width, initial-scale=1" />
-        </head>
-        <body className="bg-background text-foreground">
-          {children}
-        </body>
-      </html>
-    </ClerkProvider>
+    <html lang="en" suppressHydrationWarning>
+      <body className="min-h-screen bg-background text-foreground antialiased">
+        <AppProviders>
+          <ErrorBoundary>{children}</ErrorBoundary>
+        </AppProviders>
+      </body>
+    </html>
   )
 }

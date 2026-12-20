@@ -12,7 +12,8 @@ import {
   BarChart3
 } from "lucide-react";
 import { useActionPriority } from "@/hooks/use-action-priority";
-import { mockActions } from "@/lib/mock-action-data";
+import { Action } from "@/features/actions/types";
+const mockActions: Action[] = [];
 
 interface WeeklyStats {
   totalModels: number;

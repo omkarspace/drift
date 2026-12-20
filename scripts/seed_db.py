@@ -22,7 +22,7 @@ def get_db_url():
 
 def seed_models(session):
     """Seed models."""
-    from model_api.app.models.database import Model
+    from backend.app.models.database import Model
     
     models = [
         Model(
@@ -70,7 +70,7 @@ def seed_models(session):
 
 def seed_reflections(session):
     """Seed reflection data."""
-    from model_api.app.models.database import Reflection
+    from backend.app.models.database import Reflection
     
     model_ids = ["model_churn_v2", "model_fraud_detector", "model_recommendation"]
     reflections = []
@@ -123,7 +123,7 @@ def seed_reflections(session):
 
 def seed_alerts(session):
     """Seed alerts."""
-    from model_api.app.models.database import Alert
+    from backend.app.models.database import Alert
     
     model_ids = ["model_churn_v2", "model_fraud_detector", "model_recommendation"]
     alerts = []
@@ -154,7 +154,7 @@ def seed_alerts(session):
 
 def seed_api_keys(session):
     """Seed API keys."""
-    from model_api.app.models.database import APIKey
+    from backend.app.models.database import APIKey
     
     keys = [
         APIKey(
@@ -186,7 +186,7 @@ def seed_api_keys(session):
 
 def seed_webhooks(session):
     """Seed webhooks."""
-    from model_api.app.models.database import Webhook
+    from backend.app.models.database import Webhook
     
     webhooks = [
         Webhook(
@@ -224,7 +224,7 @@ def main():
     
     try:
         # Check if data already exists
-        from model_api.app.models.database import Model
+        from backend.app.models.database import Model
         existing = session.query(Model).first()
         if existing:
             response = input("Database already has data. Clear and reseed? [y/N]: ")

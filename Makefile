@@ -1,138 +1,60 @@
-# Darpan Makefile
-# Quick commands for development
+# Darpan ML & LLM Observability Platform — Development Commands
 
-.PHONY: help install dev test lint build docker-up docker-down deploy clean
+.PHONY: help install dev down test test-math lint typecheck format migrate seed clean
 
 help:
-	@echo "Darpan ML Platform - Available Commands"
-	@echo ""
-	@echo "  make install      Install all dependencies"
-	@echo "  make dev         Start development environment"
-	@echo "  make test        Run all tests"
-	@echo "  make lint        Run linters"
-	@echo "  make build       Build Docker images"
-	@echo "  make docker-up   Start Docker services"
-	@echo "  make docker-down Stop Docker services"
-	@echo "  make deploy      Deploy to production"
-	@echo "  make clean       Clean up caches"
-	@echo ""
+	@echo "Darpan Platform Commands:"
+	@echo "  make install      Install backend, SDK, and frontend dependencies"
+	@echo "  make dev          Start full local stack with Docker Compose"
+	@echo "  make down         Stop Docker Compose services"
+	@echo "  make test         Run backend and SDK test suites"
+	@echo "  make test-math    Run fast unit tests for drift & evaluation math"
+	@echo "  make lint         Run Ruff (Python) and ESLint (TypeScript)"
+	@echo "  make typecheck    Run MyPy (Python) and tsc (TypeScript)"
+	@echo "  make format       Format Python (Black) and frontend (Prettier)"
+	@echo "  make migrate      Run Alembic database migrations"
+	@echo "  make seed         Seed local database with sample models & drift data"
+	@echo "  make clean        Remove local build and cache artifacts"
 
 install:
-	@echo "Installing dependencies..."
-	@echo "Installing Python..."
-	@pip install -r model_api/requirements.txt
-	@pip install -r sdk/requirements.txt
-	@echo "Installing Node..."
-	@cd frontend && npm install
+	pip install -r backend/requirements.txt
+	pip install -e ./sdk
+	cd frontend && npm install
 
 dev:
-	@echo "Starting development services..."
-	@docker compose -f docker-compose.yml -f development/docker-compose.dev.yml up -d --build
+	docker compose up -d --build
+
+down:
+	docker compose down
 
 test:
-	@echo "Running tests..."
-	@echo "Backend tests..."
-	@cd model_api && pytest tests/ -v --cov=app
-	@echo "SDK tests..."
-	@cd sdk && python -m pytest ../tests/test_sdk_integration.py -v || true
+	cd backend && pytest tests/ -v --cov=app
+	pytest tests/test_sdk_integration.py -v
 
-test-unit:
-	@cd model_api && pytest tests/ -v -m unit
-
-test-integration:
-	@cd model_api && pytest tests/ -v -m integration
+test-math:
+	PYTHONPATH=backend python -m unittest backend/tests/test_drift_math.py -v
 
 lint:
-	@echo "Running linters..."
-	@ruff check model_api/ sdk/
-	@cd frontend && npm run lint
+	ruff check backend/ sdk/ mcp-server/
+	cd frontend && npm run lint
 
 typecheck:
-	@echo "Running type checks..."
-	@mypy model_api/app --ignore-missing-imports || true
-	@cd frontend && npm run typecheck
+	mypy backend/app --ignore-missing-imports
+	cd frontend && npm run typecheck
 
 format:
-	@echo "Formatting code..."
-	@black model_api/ sdk/
-	@cd frontend && npm run format
-
-build:
-	@echo "Building Docker images..."
-	@docker compose -f docker-compose.prod.yml build
-
-docker-up:
-	@echo "Starting Docker services..."
-	@docker compose -f docker-compose.prod.yml up -d
-
-docker-down:
-	@echo "Stopping Docker services..."
-	@docker compose -f docker-compose.prod.yml down
-
-logs:
-	@docker compose logs -f
-
-logs-api:
-	@docker compose logs -f api
-
-logs-frontend:
-	@docker compose logs -f frontend
+	black backend/ sdk/ mcp-server/
+	cd frontend && npm run format
 
 migrate:
-	@cd model_api && alembic upgrade head
+	cd backend && alembic upgrade head
 
-migrate-create:
-	@cd model_api && alembic revision --autogenerate -m "$(NAME)"
-
-shell-api:
-	@docker compose exec api /bin/bash
-
-shell-db:
-	@docker compose exec db psql -U postgres
-
-deploy:
-	@echo "Deploying to production..."
-	@./scripts/deploy.sh
+seed:
+	python scripts/seed_db.py
 
 clean:
-	@echo "Cleaning up..."
-	@find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
-	@find . -type f -name "*.pyc" -delete 2>/dev/null || true
-	@find . -type d -name ".pytest_cache" -exec rm -rf {} + 2>/dev/null || true
-	@cd frontend && rm -rf .next
-
-# Kubernetes
-k8s-deploy:
-	@echo "Deploying to Kubernetes..."
-	@kubectl apply -f kubernetes/
-
-k8s-delete:
-	@echo "Removing from Kubernetes..."
-	@kubectl delete -f kubernetes/
-
-k8s-logs:
-	@echo "Getting Kubernetes logs..."
-	@kubectl logs -l app=darpan -f
-
-# CLI
-cli:
-	@python scripts/darpan_cli.py --help
-
-# Database
-db-reset:
-	@echo "Resetting database..."
-	@cd model_api && alembic downgrade base && alembic upgrade head
-
-db-seed:
-	@echo "Seeding database..."
-	@python scripts/seed_db.py
-
-# Development shortcuts
-alias:
-	@echo "Shell aliases for convenience:"
-	@echo "  alias d='docker compose'"
-	@echo "  alias d-logs='docker compose logs -f'"
-	@echo "  alias k='kubectl'"
-	@echo "  alias darpan='python scripts/darpan_cli.py'"
+	find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
+	find . -type d -name ".pytest_cache" -exec rm -rf {} + 2>/dev/null || true
+	rm -rf frontend/.next
 
 .DEFAULT_GOAL := help

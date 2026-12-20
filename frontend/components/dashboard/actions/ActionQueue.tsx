@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AlertCircle, AlertTriangle, Info, Copy } from "lucide-react";
 import { useActionPriority } from "@/hooks/use-action-priority";
-import { mockActions, copyAsSlack, Action, getPriorityLabel, getPriorityColor, getDriftIcon } from "@/lib/mock-action-data";
+import { copyAsSlack, Action, getPriorityLabel, getPriorityColor, getDriftIcon } from "@/features/actions/types";
 import { ActionItem } from "./ActionItem";
 import { ActionSidePanel } from "./ActionSidePanel";
 

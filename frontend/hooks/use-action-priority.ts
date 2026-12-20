@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { Action, ActionPriority, mockActions } from "@/lib/mock-action-data";
+import { Action, ActionPriority } from "@/features/actions/types";
+const mockActions: Action[] = [];
 
 interface PriorityWeights {
   severity: number;

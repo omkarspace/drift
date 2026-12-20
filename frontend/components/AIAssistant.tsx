@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef } from "react"
 import { MessageSquare } from "lucide-react"
+import { apiClient } from "@/lib/api-client"
 
 type Msg = { role: "user" | "ai"; text: string; id: string };
 
@@ -48,13 +49,11 @@ export function AIAssistant() {
   useEffect(() => {
     async function fetchIntelligence() {
       try {
-        const res = await fetch('http://localhost:8000/analytics/intelligence')
-        if (!res.ok) throw new Error("API down")
-        const data = await res.json()
+        const data = await apiClient.get<{ summary?: string; status?: string }>('/api/v1/health/system')
         setIntelligence(data)
         setMessages(m => [
           ...m,
-          { id: "ai-init", role: "ai", text: `Protocol established. ${data.summary}` }
+          { id: "ai-init", role: "ai", text: `Connected. ${data.summary ?? `System status: ${data.status ?? "healthy"}.`}` }
         ])
       } catch (err) {
         console.error("AI Assistant intelligence fetch failed", err)

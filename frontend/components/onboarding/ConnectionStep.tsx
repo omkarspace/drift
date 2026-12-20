@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { Code, Globe, Upload, Sparkles, Check } from "lucide-react"
+import { env } from "@/lib/env"
 
 interface ConnectionStepProps {
   onSelect: (method: string) => void
@@ -126,15 +127,15 @@ export function ConnectionStep({
                 
                 <p className="text-sm font-medium text-zinc-300 mt-4 mb-2">Code example:</p>
                 <pre className="p-3 rounded-lg bg-white/5 text-sm overflow-x-auto text-zinc-300">
-                  <code>{`from drift_sdk import DriftClient
+                  <code>{`from darpan_sdk import DarpanMirror
 
-client = DriftClient(
-    api_url="http://localhost:8000",
+mirror = DarpanMirror(
+    api_url="${env.NEXT_PUBLIC_API_URL}",
     model_id="${modelId}",
     api_key="${apiKey}"
 )
 
-model = client.wrap(your_sklearn_model)`}</code>
+mirror.log_reflection(features={"age": 35}, prediction={"class": "churn"})`}</code>
                 </pre>
               </div>
             )}
