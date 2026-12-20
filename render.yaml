@@ -18,6 +18,8 @@ services:
         value: "3.11.11"
       - key: API_SECRET_KEY
         generateValue: true
+      - key: SECRET_KEY
+        generateValue: true
       - key: DATABASE_URL
         sync: false # Paste your free Neon / Supabase Postgres URL here
       - key: CORS_ORIGINS
