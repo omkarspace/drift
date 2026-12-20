@@ -29,6 +29,14 @@ async def lifespan(_app: FastAPI):
     """Validate configuration and manage application startup/shutdown."""
     cfg = get_settings()
     cfg.validate_for_startup()
+    if cfg.database.url.startswith("sqlite"):
+        try:
+            from app.db.database import DatabaseManager
+
+            DatabaseManager.create_tables()
+            logger.info("Initialized local SQLite schema.")
+        except Exception as exc:
+            logger.warning("SQLite schema initialization skipped: %s", exc)
     logger.info(
         "Starting %s v%s (env=%s, debug=%s)",
         cfg.app_name,

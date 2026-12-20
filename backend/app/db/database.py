@@ -1,6 +1,9 @@
 """
 Database connection and session management (SQLAlchemy 2.0).
-Reads all connection parameters from app.core.config.get_settings().
+
+Reads all connection parameters from app.core.config.get_settings() and
+automatically applies PostgreSQL Row-Level Security (RLS) inside each open
+transaction without premature commits.
 """
 
 from __future__ import annotations
@@ -15,13 +18,14 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import QueuePool
 
 from app.core.config import get_settings
+from app.database import bypass_rls, current_tenant_id
 from .models import Base
 
 logger = logging.getLogger(__name__)
 
 
 class DatabaseManager:
-    """Database manager with connection pooling and session management."""
+    """Database manager with connection pooling, RLS scoping, and session management."""
 
     _engine = None
     _session_factory = None
@@ -81,9 +85,21 @@ class DatabaseManager:
     @classmethod
     @contextmanager
     def get_session(cls) -> Generator[Session, None, None]:
-        """Context manager for transactional database sessions."""
+        """Context manager for transactional database sessions with PostgreSQL RLS."""
         session = cls.get_session_factory()()
         try:
+            db_url = get_settings().database.url
+            if db_url.startswith("postgresql"):
+                if bypass_rls.get():
+                    session.execute(text("SET LOCAL app.bypass_rls = 'on'"))
+                else:
+                    session.execute(text("SET LOCAL app.bypass_rls = 'off'"))
+                    tenant_id = current_tenant_id.get()
+                    if tenant_id:
+                        session.execute(
+                            text("SET LOCAL app.current_tenant = :tid"),
+                            {"tid": str(tenant_id)},
+                        )
             yield session
             session.commit()
         except SQLAlchemyError as exc:

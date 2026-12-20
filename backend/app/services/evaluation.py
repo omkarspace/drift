@@ -238,13 +238,13 @@ def _persist_run(result: dict, dataset_id: Optional[str] = None) -> dict:
     try:
         with DatabaseManager.get_session() as session:
             record = EvalRun(
-                id=result["id"],
+                id=result.get("run_id") or result.get("id") or str(uuid.uuid4()),
                 dataset_id=dataset_id,
                 suite_name=result["suite_name"],
                 evaluators=list(result.get("evaluators", [])),
-                summary_scores=dict(result.get("summary_scores", {})),
+                summary_scores=dict(result.get("summary") or result.get("summary_scores") or {}),
                 results=list(result.get("results", [])),
-                total_cases=int(result.get("total_cases", 0)),
+                total_cases=int(result.get("total_examples") or result.get("total_cases") or 0),
                 passed_cases=int(result.get("passed_cases", 0)),
                 pass_rate=float(result.get("pass_rate", 0.0)),
             )
@@ -409,29 +409,42 @@ async def _fallback_evaluation(
             metric_totals[name].append(score)
             case_scores[name] = {
                 "score": score,
+                "label": "pass" if is_pass else "fail",
+                "explanation": f"Computed via deterministic lexical fallback ({name}={score:.4f}).",
                 "passed": is_pass,
-                "method": "lexical_fallback",
             }
 
         if case_passed:
             passed_cases += 1
 
-        all_results.append({"case_index": i, "scores": case_scores, "passed": case_passed})
+        all_results.append(
+            {
+                "example_index": i,
+                "input": question,
+                "results": case_scores,
+            }
+        )
 
     total_cases = len(cases)
     summary_scores = {
         name: round(sum(vals) / len(vals), 4) if vals else 0.0
         for name, vals in metric_totals.items()
     }
+    run_id = str(uuid.uuid4())
+    now_iso = datetime.now(timezone.utc).isoformat()
 
     return {
-        "id": str(uuid.uuid4()),
+        "run_id": run_id,
+        "id": run_id,
         "suite_name": suite_name,
         "evaluators": evaluator_names,
-        "summary_scores": summary_scores,
-        "results": all_results,
+        "timestamp": now_iso,
+        "created_at": now_iso,
+        "total_examples": total_cases,
         "total_cases": total_cases,
         "passed_cases": passed_cases,
         "pass_rate": round(passed_cases / total_cases, 4) if total_cases else 0.0,
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "results": all_results,
+        "summary": summary_scores,
+        "summary_scores": summary_scores,
     }

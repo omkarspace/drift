@@ -20,8 +20,9 @@ from .models import (
     ABExperiment,
 )
 
+from app.core.config import DatabaseSettings as DatabaseConfig
+
 from .database import (
-    DatabaseConfig,
     DatabaseManager,
     get_db_connection,
     engine,

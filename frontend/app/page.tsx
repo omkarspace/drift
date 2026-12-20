@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import Link from 'next/link'
+import { useTheme } from 'next-themes'
 import {
   Activity,
   ArrowRight,
@@ -11,12 +12,24 @@ import {
   GitBranch,
   KeyRound,
   Layers,
+  Moon,
   ShieldCheck,
   Sparkles,
+  Sun,
   Terminal,
   Zap,
 } from 'lucide-react'
 import { env } from '@/lib/env'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { Separator } from '@/components/ui/separator'
 
 function CopyButton({ code, label = 'Copy' }: { code: string; label?: string }) {
   const [copied, setCopied] = useState(false)
@@ -27,21 +40,23 @@ function CopyButton({ code, label = 'Copy' }: { code: string; label?: string }) 
       setCopied(true)
       setTimeout(() => setCopied(false), 1800)
     } catch {
-      // Clipboard may be unavailable in non-HTTPS contexts
+      // Clipboard API unavailable
     }
   }
 
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
+      size="sm"
       onClick={handleCopy}
-      className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-zinc-400 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-zinc-100"
+      className="h-7 gap-1.5 rounded-full px-3 font-mono text-[11px]"
       aria-label={label}
     >
       {copied ? (
         <>
-          <Check className="h-3 w-3 text-emerald-400" />
-          <span className="text-emerald-400">Copied</span>
+          <Check className="h-3 w-3 text-chart-1" />
+          <span>Copied</span>
         </>
       ) : (
         <>
@@ -49,37 +64,24 @@ function CopyButton({ code, label = 'Copy' }: { code: string; label?: string }) 
           <span>{label}</span>
         </>
       )}
-    </button>
+    </Button>
   )
 }
 
-function TerminalWindow({
-  title,
-  code,
-  note,
-}: {
-  title: string
-  code: string
-  note?: string
-}) {
+function ThemeToggleButton() {
+  const { resolvedTheme, setTheme } = useTheme()
   return (
-    <div>
-      <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0d0d0f] shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
-        <div className="flex items-center justify-between border-b border-white/[0.06] bg-white/[0.02] px-4 py-2.5">
-          <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-zinc-700/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-zinc-700/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-zinc-700/80" />
-            <span className="ml-2 font-mono text-[11px] text-zinc-500">{title}</span>
-          </div>
-          <CopyButton code={code} />
-        </div>
-        <pre className="overflow-x-auto p-5 font-mono text-[13px] leading-relaxed text-zinc-200">
-          <code>{code}</code>
-        </pre>
-      </div>
-      {note && <p className="mt-3 text-xs leading-relaxed text-zinc-500">{note}</p>}
-    </div>
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+      aria-label="Toggle theme"
+      className="h-8 w-8 rounded-full"
+    >
+      <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+      <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+    </Button>
   )
 }
 
@@ -203,7 +205,7 @@ const CAPABILITIES = [
 
 const ARCHITECTURE = [
   { name: 'backend/', stack: 'FastAPI · SQLAlchemy 2 · Alembic', desc: 'Unified /api/v1 REST API & error envelope' },
-  { name: 'frontend/', stack: 'Next.js 14 · TanStack Query · Zustand', desc: 'Observability dashboard & client state' },
+  { name: 'frontend/', stack: 'Next.js 14 · shadcn/ui · TanStack Query', desc: 'Observability dashboard & client state' },
   { name: 'worker/', stack: 'Celery · Redis · Evidently', desc: 'Async drift & evaluation background jobs' },
   { name: 'sdk/', stack: 'Python 3.10+ · pyproject.toml', desc: 'Auto-patch hooks, PII scrubber, evaluators' },
   { name: 'mcp-server/', stack: 'FastMCP · httpx', desc: '7 agent-accessible observability tools' },
@@ -217,225 +219,219 @@ export default function HomePage() {
     QUICKSTART_TABS.find((t) => t.id === quickstartTab) ?? QUICKSTART_TABS[0]
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-[#070709] text-zinc-100">
-      {/* Ambient backdrop (subtle Linear/Vercel style grid + radial glow) */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-15%,rgba(56,189,248,0.14),rgba(99,102,241,0.06)_45%,transparent_75%)]"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.028)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.028)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_80%_55%_at_50%_0%,#000_55%,transparent_100%)]"
-      />
-
+    <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-[#070709]/75 backdrop-blur-xl">
+      <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/15 bg-gradient-to-br from-sky-400/20 to-indigo-500/20 shadow-inner">
-              <Layers className="h-3.5 w-3.5 text-sky-300" />
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+              <Layers className="h-4 w-4" />
             </span>
-            <span className="text-sm font-semibold tracking-tight text-white">darpan</span>
-            <span className="rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-zinc-400">
+            <span className="text-sm font-semibold tracking-tight">darpan</span>
+            <Badge variant="secondary" className="font-mono text-[10px]">
               MIT
-            </span>
+            </Badge>
           </Link>
 
-          <nav className="hidden items-center gap-7 text-sm text-zinc-400 md:flex">
-            <a href="#preview" className="transition hover:text-white">
+          <nav className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
+            <a href="#preview" className="transition hover:text-foreground">
               Preview
             </a>
-            <a href="#capabilities" className="transition hover:text-white">
+            <a href="#capabilities" className="transition hover:text-foreground">
               Capabilities
             </a>
-            <a href="#quickstart" className="transition hover:text-white">
+            <a href="#quickstart" className="transition hover:text-foreground">
               Quickstart
             </a>
-            <a href="#architecture" className="transition hover:text-white">
+            <a href="#architecture" className="transition hover:text-foreground">
               Architecture
             </a>
             <a
               href={`${env.NEXT_PUBLIC_API_URL}/docs`}
               target="_blank"
               rel="noreferrer"
-              className="transition hover:text-white"
+              className="transition hover:text-foreground"
             >
               API Docs
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5">
-            <Link
-              href="/login"
-              className="rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.06] hover:text-white"
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-zinc-200"
-            >
-              Dashboard
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggleButton />
+            <Button asChild variant="ghost" size="sm" className="rounded-full">
+              <Link href="/login">Sign in</Link>
+            </Button>
+            <Button asChild size="sm" className="gap-1.5 rounded-full">
+              <Link href="/dashboard">
+                Dashboard
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </Button>
           </div>
         </div>
       </header>
 
-      <main className="relative z-10">
+      <main>
         {/* Hero */}
-        <section className="mx-auto max-w-6xl px-6 pb-16 pt-20 text-center sm:pt-28">
-          <div className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1 text-xs text-zinc-300 backdrop-blur-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
-            <span>Open-source · Self-hosted · MIT License</span>
-          </div>
+        <section className="mx-auto max-w-5xl px-6 pb-16 pt-20 text-center sm:pt-24">
+          <Badge variant="outline" className="mb-6 gap-2 rounded-full px-3.5 py-1 text-xs font-normal">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+            Open-source · Self-hosted · MIT License
+          </Badge>
 
-          <h1 className="mx-auto max-w-4xl bg-gradient-to-b from-white via-white to-zinc-400 bg-clip-text text-4xl font-semibold tracking-tight text-transparent sm:text-6xl sm:leading-[1.08]">
-            ML drift detection &amp; LLM evaluation you actually own.
+          <h1 className="mx-auto max-w-4xl text-4xl font-semibold tracking-tight sm:text-6xl sm:leading-[1.08]">
+            ML drift detection &amp; LLM evaluation you{' '}
+            <span className="font-serif italic font-normal text-muted-foreground">actually</span>{' '}
+            own.
           </h1>
 
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
-            Monitor statistical data drift, run RAG evaluation suites, version prompts, scrub
-            PII at the edge, and give AI agents live model health over MCP — all in one
-            self-hosted stack.
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            Monitor statistical data drift, run RAG evaluation suites, version prompts, scrub PII
+            at the edge, and give AI agents live model health over MCP — all in one self-hosted
+            stack.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-zinc-950 shadow-[0_0_30px_rgba(255,255,255,0.12)] transition hover:bg-zinc-200"
-            >
-              Open Dashboard
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <a
-              href="#quickstart"
-              className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-5 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-white/20 hover:bg-white/[0.07]"
-            >
-              <Terminal className="h-4 w-4 text-zinc-400" />
-              Run Locally
-            </a>
+            <Button asChild size="lg" className="gap-2 rounded-full px-6">
+              <Link href="/dashboard">
+                Open Dashboard
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="lg" className="gap-2 rounded-full px-6">
+              <a href="#quickstart">
+                <Terminal className="h-4 w-4" />
+                Run Locally
+              </a>
+            </Button>
           </div>
 
-          {/* Inline quick copy command */}
-          <div className="mx-auto mt-8 flex w-fit max-w-full items-center gap-3 rounded-xl border border-white/10 bg-[#0d0d0f]/90 py-2 pl-4 pr-2 font-mono text-xs text-zinc-300 shadow-lg">
-            <span className="text-zinc-500">$</span>
-            <span className="truncate">docker compose up -d --build</span>
+          <Card className="mx-auto mt-8 flex w-fit max-w-full flex-row items-center gap-3 rounded-full py-2 pl-5 pr-2 shadow-sm">
+            <span className="font-mono text-xs text-muted-foreground">$</span>
+            <code className="truncate font-mono text-xs">docker compose up -d --build</code>
             <CopyButton code="docker compose up -d --build" />
-          </div>
+          </Card>
         </section>
 
-        {/* Interactive Console Preview (100% real output from scripts/demo_e2e.py) */}
-        <section id="preview" className="mx-auto max-w-5xl px-6 pb-24">
-          <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0b0b0e]/90 shadow-[0_30px_90px_rgba(0,0,0,0.65)] backdrop-blur-xl">
-            {/* Top chrome */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] bg-white/[0.02] px-4 py-3">
-              <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
-                <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
-                <span className="h-2.5 w-2.5 rounded-full bg-zinc-700" />
-                <span className="ml-2 font-mono text-[11px] text-zinc-500">
-                  output — python scripts/demo_e2e.py
-                </span>
-              </div>
-              <div className="flex items-center gap-1 rounded-lg border border-white/[0.06] bg-black/40 p-1">
+        {/* Interactive Console Preview */}
+        <section id="preview" className="mx-auto max-w-5xl px-6 pb-20">
+          <Card className="overflow-hidden shadow-md">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/40 px-5 py-3">
+              <span className="font-mono text-xs text-muted-foreground">
+                output — python scripts/demo_e2e.py
+              </span>
+              <div className="flex items-center gap-1 rounded-full border border-border bg-background p-1">
                 {PREVIEW_TABS.map((tab) => {
                   const Icon = tab.icon
                   const active = previewTab === tab.id
                   return (
-                    <button
+                    <Button
                       key={tab.id}
                       type="button"
+                      size="sm"
+                      variant={active ? 'default' : 'ghost'}
                       onClick={() => setPreviewTab(tab.id)}
-                      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition ${
-                        active
-                          ? 'bg-white/10 text-white shadow-sm'
-                          : 'text-zinc-500 hover:text-zinc-300'
-                      }`}
+                      className="h-7 gap-1.5 rounded-full px-3 text-xs"
                     >
                       <Icon className="h-3.5 w-3.5" />
                       <span className="hidden sm:inline">{tab.label}</span>
-                    </button>
+                    </Button>
                   )
                 })}
               </div>
             </div>
 
-            {/* Body */}
-            <div className="p-6 sm:p-8">
+            <CardContent className="p-6 sm:p-8">
               {previewTab === 'drift' && (
                 <div className="grid gap-4 md:grid-cols-3">
-                  <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5">
-                    <div className="flex items-center justify-between text-xs text-zinc-500">
-                      <span>Stable Batch (age)</span>
-                      <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-emerald-400">
-                        stable
-                      </span>
-                    </div>
-                    <div className="mt-3 font-mono text-3xl font-semibold text-white">0.0277</div>
-                    <div className="mt-1 font-mono text-xs text-zinc-500">PSI · KS = 0.0400</div>
-                    <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
-                      <div className="h-full w-[8%] rounded-full bg-emerald-400" />
-                    </div>
-                  </div>
+                  <Card className="bg-background shadow-none">
+                    <CardHeader className="pb-2">
+                      <div className="flex items-center justify-between">
+                        <CardDescription>Stable Batch (age)</CardDescription>
+                        <Badge variant="secondary" className="font-mono text-[10px]">
+                          stable
+                        </Badge>
+                      </div>
+                      <CardTitle className="font-mono text-3xl tabular-nums">0.0277</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="font-mono text-xs text-muted-foreground">PSI · KS = 0.0400</p>
+                      <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-muted">
+                        <div className="h-full w-[10%] rounded-full bg-chart-1" />
+                      </div>
+                    </CardContent>
+                  </Card>
 
-                  <div className="rounded-xl border border-rose-500/25 bg-rose-500/[0.04] p-5">
-                    <div className="flex items-center justify-between text-xs text-zinc-400">
-                      <span>Drifted Batch (age)</span>
-                      <span className="rounded-full bg-rose-500/15 px-2 py-0.5 font-mono text-[10px] text-rose-400">
-                        critical
-                      </span>
-                    </div>
-                    <div className="mt-3 font-mono text-3xl font-semibold text-white">11.9954</div>
-                    <div className="mt-1 font-mono text-xs text-rose-300/80">PSI · KS = 1.0000</div>
-                    <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
-                      <div className="h-full w-full rounded-full bg-gradient-to-r from-amber-400 to-rose-500" />
-                    </div>
-                  </div>
+                  <Card className="border-destructive/40 bg-destructive/5 shadow-none">
+                    <CardHeader className="pb-2">
+                      <div className="flex items-center justify-between">
+                        <CardDescription>Drifted Batch (age)</CardDescription>
+                        <Badge variant="destructive" className="font-mono text-[10px]">
+                          critical
+                        </Badge>
+                      </div>
+                      <CardTitle className="font-mono text-3xl tabular-nums">11.9954</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="font-mono text-xs text-muted-foreground">PSI · KS = 1.0000</p>
+                      <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-muted">
+                        <div className="h-full w-full rounded-full bg-destructive" />
+                      </div>
+                    </CardContent>
+                  </Card>
 
-                  <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5">
-                    <div className="text-xs text-zinc-500">Generated Alert</div>
-                    <p className="mt-3 font-mono text-xs leading-relaxed text-zinc-300">
-                      [CRITICAL] Drift detected for model &apos;churn-v1&apos;. Current drift
-                      score: 11.9954 (threshold: 0.2000).
-                    </p>
-                    <p className="mt-4 font-mono text-[10px] text-zinc-600">
-                      AlertService.determine_severity()
-                    </p>
-                  </div>
+                  <Card className="bg-background shadow-none">
+                    <CardHeader className="pb-2">
+                      <CardDescription>Generated Alert</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="font-mono text-xs leading-relaxed text-foreground">
+                        [CRITICAL] Drift detected for model &apos;churn-v1&apos;. Current drift
+                        score: 11.9954 (threshold: 0.2000).
+                      </p>
+                      <p className="mt-4 font-mono text-[10px] text-muted-foreground">
+                        AlertService.determine_severity()
+                      </p>
+                    </CardContent>
+                  </Card>
                 </div>
               )}
 
               {previewTab === 'evals' && (
                 <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
-                    <span className="font-mono">suite: darpan-demo-rag-suite</span>
-                    <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-mono text-zinc-300">
-                      Pass rate: 1/2 (50%)
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-xs text-muted-foreground">
+                      suite: darpan-demo-rag-suite
                     </span>
+                    <Badge variant="secondary" className="font-mono">
+                      Pass rate: 1/2 (50%)
+                    </Badge>
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                     {[
-                      { label: 'faithfulness', value: 0.7, bar: '70%', color: 'bg-sky-400' },
-                      { label: 'relevance', value: 0.4166, bar: '42%', color: 'bg-amber-400' },
-                      { label: 'context_precision', value: 1.0, bar: '100%', color: 'bg-emerald-400' },
-                      { label: 'context_recall', value: 0.7889, bar: '79%', color: 'bg-indigo-400' },
+                      { label: 'faithfulness', value: 0.7, bar: '70%', cls: 'bg-chart-1' },
+                      { label: 'relevance', value: 0.4166, bar: '42%', cls: 'bg-chart-3' },
+                      { label: 'context_precision', value: 1.0, bar: '100%', cls: 'bg-chart-2' },
+                      { label: 'context_recall', value: 0.7889, bar: '79%', cls: 'bg-chart-4' },
                     ].map((m) => (
-                      <div
-                        key={m.label}
-                        className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-4"
-                      >
-                        <div className="font-mono text-[11px] text-zinc-500">{m.label}</div>
-                        <div className="mt-2 font-mono text-2xl font-semibold text-white">
-                          {m.value.toFixed(4)}
-                        </div>
-                        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
-                          <div
-                            className={`h-full rounded-full ${m.color}`}
-                            style={{ width: m.bar }}
-                          />
-                        </div>
-                      </div>
+                      <Card key={m.label} className="bg-background shadow-none">
+                        <CardHeader className="pb-2">
+                          <CardDescription className="font-mono text-[11px]">
+                            {m.label}
+                          </CardDescription>
+                          <CardTitle className="font-mono text-2xl tabular-nums">
+                            {m.value.toFixed(4)}
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                            <div
+                              className={`h-full rounded-full ${m.cls}`}
+                              style={{ width: m.bar }}
+                            />
+                          </div>
+                        </CardContent>
+                      </Card>
                     ))}
                   </div>
                 </div>
@@ -443,50 +439,61 @@ export default function HomePage() {
 
               {previewTab === 'pii' && (
                 <div className="grid gap-4 md:grid-cols-2">
-                  <div className="rounded-xl border border-white/[0.07] bg-black/40 p-5 font-mono text-xs">
-                    <div className="mb-3 text-[10px] uppercase tracking-wider text-zinc-500">
-                      Before (Client Runtime)
-                    </div>
-                    <pre className="overflow-x-auto leading-relaxed text-zinc-400">
-                      {`{
+                  <Card className="bg-background shadow-none">
+                    <CardHeader className="pb-2">
+                      <CardDescription className="font-mono text-[10px] uppercase tracking-wider">
+                        Before (Client Runtime)
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-muted-foreground">
+                        {`{
   "user_email": "alice@example.com",
   "ssn": "123-45-6789",
   "age": 34,
   "monthly_spend": 149.5
 }`}
-                    </pre>
-                  </div>
-                  <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.03] p-5 font-mono text-xs">
-                    <div className="mb-3 text-[10px] uppercase tracking-wider text-emerald-400">
-                      After (Sent to /api/v1)
-                    </div>
-                    <pre className="overflow-x-auto leading-relaxed text-emerald-200/90">
-                      {`{
+                      </pre>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="border-primary/40 bg-primary/5 shadow-none">
+                    <CardHeader className="pb-2">
+                      <CardDescription className="font-mono text-[10px] uppercase tracking-wider text-foreground">
+                        After (Sent to /api/v1)
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-foreground">
+                        {`{
   "user_email": "[REDACTED]",
   "ssn": "[REDACTED]",
   "age": 34,
   "monthly_spend": 149.5
 }`}
-                    </pre>
-                  </div>
+                      </pre>
+                    </CardContent>
+                  </Card>
                 </div>
               )}
-            </div>
-          </div>
-          <p className="mt-3 text-center font-mono text-[11px] text-zinc-600">
+            </CardContent>
+          </Card>
+          <p className="mt-3 text-center font-mono text-[11px] text-muted-foreground">
             Actual output from running python scripts/demo_e2e.py in this repository.
           </p>
         </section>
 
         {/* Capabilities Bento Grid */}
-        <section id="capabilities" className="mx-auto max-w-6xl px-6 py-20">
-          <div className="mb-12 max-w-xl">
-            <p className="font-mono text-xs uppercase tracking-wider text-sky-400">Capabilities</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white">
+        <section id="capabilities" className="mx-auto max-w-6xl px-6 py-16">
+          <div className="mb-10 max-w-xl">
+            <Badge variant="secondary" className="mb-3 font-mono text-[10px] uppercase">
+              Capabilities
+            </Badge>
+            <h2 className="text-3xl font-semibold tracking-tight">
               Everything implemented in the repo
             </h2>
-            <p className="mt-2 text-sm text-zinc-400">
-              No roadmap vaporware — every card maps directly to source modules you can inspect.
+            <p className="mt-2 text-sm text-muted-foreground">
+              Every card maps directly to source modules you can inspect right now.
             </p>
           </div>
 
@@ -494,139 +501,149 @@ export default function HomePage() {
             {CAPABILITIES.map((cap) => {
               const Icon = cap.icon
               return (
-                <div
-                  key={cap.title}
-                  className={`group relative overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.02] p-6 transition hover:border-white/20 hover:bg-white/[0.04] ${cap.span}`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-sky-300 transition group-hover:border-sky-400/30">
-                      <Icon className="h-4 w-4" />
-                    </span>
-                    <span className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-0.5 font-mono text-[10px] text-zinc-400">
-                      {cap.badge}
-                    </span>
-                  </div>
-                  <h3 className="mt-5 text-base font-semibold text-white">{cap.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-zinc-400">{cap.description}</p>
-                  <p className="mt-4 font-mono text-[11px] text-zinc-600">{cap.path}</p>
-                </div>
+                <Card key={cap.title} className={`shadow-sm transition hover:shadow-md ${cap.span}`}>
+                  <CardHeader>
+                    <div className="mb-3 flex items-center justify-between">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary text-foreground">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <Badge variant="outline" className="font-mono text-[10px]">
+                        {cap.badge}
+                      </Badge>
+                    </div>
+                    <CardTitle className="text-base">{cap.title}</CardTitle>
+                    <CardDescription className="text-sm leading-relaxed">
+                      {cap.description}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <code className="font-mono text-[11px] text-muted-foreground">{cap.path}</code>
+                  </CardContent>
+                </Card>
               )
             })}
           </div>
         </section>
 
         {/* Quickstart */}
-        <section id="quickstart" className="mx-auto max-w-4xl px-6 py-20">
+        <section id="quickstart" className="mx-auto max-w-4xl px-6 py-16">
           <div className="mb-8 text-center">
-            <p className="font-mono text-xs uppercase tracking-wider text-sky-400">Quickstart</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white">
-              Up and running in minutes
-            </h2>
+            <Badge variant="secondary" className="mb-3 font-mono text-[10px] uppercase">
+              Quickstart
+            </Badge>
+            <h2 className="text-3xl font-semibold tracking-tight">Up and running in minutes</h2>
           </div>
 
           <div className="mb-4 flex flex-wrap justify-center gap-2">
             {QUICKSTART_TABS.map((tab) => (
-              <button
+              <Button
                 key={tab.id}
                 type="button"
+                size="sm"
+                variant={quickstartTab === tab.id ? 'default' : 'outline'}
                 onClick={() => setQuickstartTab(tab.id)}
-                className={`rounded-lg px-3.5 py-1.5 font-mono text-xs transition ${
-                  quickstartTab === tab.id
-                    ? 'border border-white/15 bg-white/10 text-white'
-                    : 'border border-transparent text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-200'
-                }`}
+                className="rounded-full font-mono text-xs"
               >
                 {tab.label}
-              </button>
+              </Button>
             ))}
           </div>
 
-          <TerminalWindow
-            title={currentQuickstart.title}
-            code={currentQuickstart.code}
-            note={currentQuickstart.note}
-          />
+          <Card className="overflow-hidden shadow-md">
+            <div className="flex items-center justify-between border-b border-border bg-muted/40 px-5 py-2.5">
+              <span className="font-mono text-[11px] text-muted-foreground">
+                {currentQuickstart.title}
+              </span>
+              <CopyButton code={currentQuickstart.code} />
+            </div>
+            <CardContent className="p-0">
+              <pre className="overflow-x-auto p-5 font-mono text-[13px] leading-relaxed">
+                <code>{currentQuickstart.code}</code>
+              </pre>
+            </CardContent>
+          </Card>
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            {currentQuickstart.note}
+          </p>
         </section>
 
         {/* Architecture */}
-        <section id="architecture" className="mx-auto max-w-6xl px-6 py-20">
+        <section id="architecture" className="mx-auto max-w-6xl px-6 py-16">
           <div className="mb-10 max-w-xl">
-            <p className="font-mono text-xs uppercase tracking-wider text-sky-400">Architecture</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white">
+            <Badge variant="secondary" className="mb-3 font-mono text-[10px] uppercase">
+              Architecture
+            </Badge>
+            <h2 className="text-3xl font-semibold tracking-tight">
               Clean, modular repository layout
             </h2>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {ARCHITECTURE.map((row) => (
-              <div
-                key={row.name}
-                className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5 transition hover:border-white/15"
-              >
-                <div className="font-mono text-sm font-semibold text-white">{row.name}</div>
-                <div className="mt-1 font-mono text-[11px] text-sky-300/80">{row.stack}</div>
-                <p className="mt-2 text-xs leading-relaxed text-zinc-400">{row.desc}</p>
-              </div>
+              <Card key={row.name} className="shadow-sm">
+                <CardHeader className="pb-2">
+                  <CardTitle className="font-mono text-sm">{row.name}</CardTitle>
+                  <CardDescription className="font-mono text-[11px]">{row.stack}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-xs leading-relaxed text-muted-foreground">{row.desc}</p>
+                </CardContent>
+              </Card>
             ))}
           </div>
         </section>
 
-        {/* Final Open-Source CTA */}
-        <section className="mx-auto max-w-4xl px-6 pb-24 pt-8">
-          <div className="rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.05] to-transparent p-10 text-center">
-            <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+        {/* CTA */}
+        <section className="mx-auto max-w-4xl px-6 pb-20 pt-8">
+          <Card className="bg-muted/30 p-8 text-center shadow-sm sm:p-12">
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
               Open source, self-hosted, zero lock-in.
             </h2>
-            <p className="mx-auto mt-3 max-w-lg text-sm text-zinc-400">
-              Run the full stack locally with Docker Compose, inspect the OpenAPI docs, or run
-              the math invariant suite without external credentials.
+            <p className="mx-auto mt-3 max-w-lg text-sm text-muted-foreground">
+              Run the full stack locally with Docker Compose, inspect the OpenAPI docs, or run the
+              math invariant suite without external credentials.
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200"
-              >
-                Open Dashboard
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <a
-                href={`${env.NEXT_PUBLIC_API_URL}/docs`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-5 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-white/20 hover:bg-white/[0.07]"
-              >
-                OpenAPI Docs
-              </a>
+              <Button asChild size="lg" className="gap-2 rounded-full px-6">
+                <Link href="/dashboard">
+                  Open Dashboard
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="lg" className="rounded-full px-6">
+                <a href={`${env.NEXT_PUBLIC_API_URL}/docs`} target="_blank" rel="noreferrer">
+                  OpenAPI Docs
+                </a>
+              </Button>
             </div>
-          </div>
+          </Card>
         </section>
       </main>
 
-      <footer className="relative z-10 border-t border-white/[0.06]">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-6 py-8 text-xs text-zinc-500 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-2.5 font-mono">
-            <span className="font-semibold text-zinc-300">darpan</span>
-            <span>·</span>
-            <span>MIT License</span>
-            <span>·</span>
-            <span>self-hosted</span>
-          </div>
-          <div className="flex items-center gap-6">
-            <Link href="/dashboard" className="transition hover:text-zinc-200">
-              Dashboard
-            </Link>
-            <Link href="/login" className="transition hover:text-zinc-200">
-              Sign in
-            </Link>
-            <a
-              href={`${env.NEXT_PUBLIC_API_URL}/docs`}
-              target="_blank"
-              rel="noreferrer"
-              className="transition hover:text-zinc-200"
-            >
-              API Docs
-            </a>
-          </div>
+      <Separator />
+      <footer className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-6 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center">
+        <div className="flex items-center gap-2 font-mono">
+          <span className="font-semibold text-foreground">darpan</span>
+          <span>·</span>
+          <span>MIT License</span>
+          <span>·</span>
+          <span>self-hosted</span>
+        </div>
+        <div className="flex items-center gap-6">
+          <Link href="/dashboard" className="transition hover:text-foreground">
+            Dashboard
+          </Link>
+          <Link href="/login" className="transition hover:text-foreground">
+            Sign in
+          </Link>
+          <a
+            href={`${env.NEXT_PUBLIC_API_URL}/docs`}
+            target="_blank"
+            rel="noreferrer"
+            className="transition hover:text-foreground"
+          >
+            API Docs
+          </a>
         </div>
       </footer>
     </div>

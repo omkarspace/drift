@@ -19,6 +19,7 @@ from sqlalchemy import (
     DateTime,
     Boolean,
     Text,
+    JSON,
     ForeignKey,
     Index,
     UniqueConstraint,

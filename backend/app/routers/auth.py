@@ -137,7 +137,7 @@ def refresh_token(payload: RefreshRequest) -> TokenResponse:
             detail="Invalid or expired refresh token",
         )
 
-    user = get_user_by_username(token_data.username)
+    user = get_user_by_username(token_data.sub)
     if not user or user.disabled:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

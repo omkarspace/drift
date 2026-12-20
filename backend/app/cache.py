@@ -1,156 +1,164 @@
 """
-Caching layer for API responses.
+Multi-replica shared caching layer (Redis primary, TTL in-memory fallback).
 """
 
-import time
+from __future__ import annotations
+
 import hashlib
 import json
 import logging
-from typing import Optional, Any, Callable
+import time
 from dataclasses import dataclass
 from functools import wraps
+from typing import Any, Callable, Optional
+
+from app.core.config import get_settings
 
 logger = logging.getLogger(__name__)
+
+_redis_client: Any = None
+_redis_checked = False
+
+
+def get_redis_client():
+    """Return a shared Redis client if reachable, else None."""
+    global _redis_client, _redis_checked
+    if _redis_checked:
+        return _redis_client
+    _redis_checked = True
+    try:
+        import redis
+
+        client = redis.from_url(
+            get_settings().redis.url,
+            decode_responses=True,
+            socket_connect_timeout=1.5,
+        )
+        client.ping()
+        _redis_client = client
+        logger.info("Connected shared cache to Redis.")
+    except Exception as exc:
+        logger.warning("Redis cache unavailable; using in-memory TTL fallback: %s", exc)
+        _redis_client = None
+    return _redis_client
 
 
 @dataclass
 class CacheEntry:
-    """Cache entry with expiration."""
-
     value: Any
     expires_at: float
 
 
 class Cache:
-    """Simple in-memory cache with TTL."""
+    """Shared Redis-backed cache with transparent in-memory TTL fallback."""
 
-    def __init__(self, default_ttl: int = 300):
-        self._cache: dict[str, CacheEntry] = {}
+    def __init__(self, default_ttl: int = 300, namespace: str = "darpan:cache") -> None:
+        self._local: dict[str, CacheEntry] = {}
         self.default_ttl = default_ttl
+        self.namespace = namespace
         self._hits = 0
         self._misses = 0
 
-    def get(self, key: str) -> Optional[Any]:
-        """Get value from cache."""
-        entry = self._cache.get(key)
+    def _rkey(self, key: str) -> str:
+        return f"{self.namespace}:{key}"
 
+    def get(self, key: str) -> Optional[Any]:
+        client = get_redis_client()
+        if client is not None:
+            try:
+                raw = client.get(self._rkey(key))
+                if raw is not None:
+                    self._hits += 1
+                    return json.loads(raw)
+                self._misses += 1
+                return None
+            except Exception as exc:
+                logger.warning("Redis GET failed (%s); falling back to local cache.", exc)
+
+        entry = self._local.get(key)
         if entry is None:
             self._misses += 1
             return None
-
         if time.time() > entry.expires_at:
-            del self._cache[key]
+            del self._local[key]
             self._misses += 1
             return None
-
         self._hits += 1
         return entry.value
 
-    def set(self, key: str, value: Any, ttl: Optional[int] = None):
-        """Set value in cache."""
-        ttl = ttl or self.default_ttl
-        self._cache[key] = CacheEntry(value=value, expires_at=time.time() + ttl)
+    def set(self, key: str, value: Any, ttl: Optional[int] = None) -> None:
+        ttl_sec = ttl or self.default_ttl
+        client = get_redis_client()
+        if client is not None:
+            try:
+                client.setex(self._rkey(key), ttl_sec, json.dumps(value, default=str))
+                return
+            except Exception as exc:
+                logger.warning("Redis SETEX failed (%s); falling back to local cache.", exc)
 
-    def delete(self, key: str):
-        """Delete from cache."""
-        self._cache.pop(key, None)
+        self._local[key] = CacheEntry(value=value, expires_at=time.time() + ttl_sec)
 
-    def clear(self):
-        """Clear all cache."""
-        self._cache.clear()
+    def delete(self, key: str) -> None:
+        client = get_redis_client()
+        if client is not None:
+            try:
+                client.delete(self._rkey(key))
+            except Exception:
+                pass
+        self._local.pop(key, None)
+
+    def clear(self) -> None:
+        self._local.clear()
 
     def stats(self) -> dict:
-        """Get cache statistics."""
         total = self._hits + self._misses
-        hit_rate = self._hits / total if total > 0 else 0
-
         return {
             "hits": self._hits,
             "misses": self._misses,
-            "hit_rate": hit_rate,
-            "size": len(self._cache),
+            "hit_rate": round(self._hits / total, 4) if total else 0.0,
+            "local_size": len(self._local),
+            "backend": "redis" if get_redis_client() is not None else "memory",
         }
 
 
 def cache_key(*args, **kwargs) -> str:
-    """Generate cache key from args."""
-    data = json.dumps({"args": args, "kwargs": kwargs}, sort_keys=True)
-    return hashlib.md5(data.encode()).hexdigest()
+    data = json.dumps({"args": args, "kwargs": kwargs}, sort_keys=True, default=str)
+    return hashlib.sha256(data.encode("utf-8")).hexdigest()[:32]
 
 
 def cached(ttl: int = 300, key_prefix: str = ""):
-    """Decorator to cache function results."""
-
     def decorator(func: Callable):
-        _cache = Cache(default_ttl=ttl)
+        _cache = Cache(default_ttl=ttl, namespace=f"darpan:{key_prefix or func.__name__}")
 
         @wraps(func)
         def wrapper(*args, **kwargs):
-            # Skip caching in development
-            if __import__("os").getenv("DEBUG") == "1":
+            if get_settings().debug:
                 return func(*args, **kwargs)
-
-            key = f"{key_prefix}:{func.__name__}:{cache_key(*args, **kwargs)}"
-
-            cached_value = _cache.get(key)
-            if cached_value is not None:
-                logger.debug(f"Cache hit: {key}")
-                return cached_value
-
+            key = f"{func.__name__}:{cache_key(*args, **kwargs)}"
+            hit = _cache.get(key)
+            if hit is not None:
+                return hit
             result = func(*args, **kwargs)
             _cache.set(key, result, ttl)
-            logger.debug(f"Cache miss: {key}")
-
             return result
 
-        wrapper.cache = _cache
+        wrapper.cache = _cache  # type: ignore[attr-defined]
         return wrapper
 
     return decorator
 
 
-# Global cache instances
-model_cache = Cache(default_ttl=60)
-drift_cache = Cache(default_ttl=30)
-health_cache = Cache(default_ttl=15)
+model_cache = Cache(default_ttl=60, namespace="darpan:models")
+drift_cache = Cache(default_ttl=30, namespace="darpan:drift")
+health_cache = Cache(default_ttl=15, namespace="darpan:health")
+prediction_cache = Cache(default_ttl=60, namespace="darpan:predictions")
 
 
-prediction_cache = Cache(default_ttl=60)
+def set_cached_prediction(key: str, value: Any, ttl: int = 60) -> None:
+    """Cache a prediction response in the shared prediction cache."""
+    prediction_cache.set(key, value, ttl=ttl)
 
 
-def set_cached_prediction(model_id: str, features_hash: str, prediction: Any):
-    key = f"pred:{model_id}:{features_hash}"
-    prediction_cache.set(key, prediction)
-
-
-def get_cached_prediction(model_id: str, features_hash: str) -> Optional[Any]:
-    key = f"pred:{model_id}:{features_hash}"
+def get_cached_prediction(key: str) -> Optional[Any]:
+    """Fetch a cached prediction response."""
     return prediction_cache.get(key)
-
-
-redis_client = None
-
-
-def get_redis_client():
-    global redis_client
-    if redis_client is None:
-        try:
-            import redis as redis_mod
-
-            redis_client = redis_mod.from_url(
-                "redis://localhost:6379/0", decode_responses=True
-            )
-        except Exception:
-            redis_client = None
-    return redis_client
-
-
-def invalidate_model_cache(model_id: str):
-    """Invalidate model-related cache."""
-    # In production, use Redis patterns
-    pass
-
-
-def invalidate_drift_cache(model_id: str):
-    """Invalidate drift cache."""
-    pass

@@ -1,0 +1,26 @@
+# Render Blueprint — Free-tier deployment for Darpan FastAPI backend
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: darpan-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: API_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false # Paste your free Neon / Supabase Postgres URL here
+      - key: CORS_ORIGINS
+        sync: false # Set to your deployed Vercel URL (e.g. https://your-app.vercel.app)
+      - key: REDIS_URL
+        sync: false # Optional: paste Upstash Redis URL (falls back to memory if omitted)

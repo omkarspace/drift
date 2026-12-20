@@ -18,6 +18,7 @@ from app.routers import (
     export,
     feature_importance,
     health,
+    ingest,
     llm_monitoring,
     metrics,
     model_health,
@@ -33,6 +34,7 @@ api_v1_router = APIRouter()
 
 # Core ML Observability & Drift
 api_v1_router.include_router(models.router, prefix="/api/v1")
+api_v1_router.include_router(ingest.router)
 api_v1_router.include_router(reflection.router, prefix="/api/v1")
 api_v1_router.include_router(embedding_drift.router)
 api_v1_router.include_router(anomaly.router)
