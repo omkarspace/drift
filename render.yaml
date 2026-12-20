@@ -23,6 +23,6 @@ services:
       - key: DATABASE_URL
         sync: false # Paste your free Neon / Supabase Postgres URL here
       - key: CORS_ORIGINS
-        sync: false # Set to your deployed Vercel URL (e.g. https://your-app.vercel.app)
+        value: https://drift-lake-gamma.vercel.app,http://localhost:3000
       - key: REDIS_URL
         sync: false # Optional: paste Upstash Redis URL (falls back to memory if omitted)
