@@ -1,57 +1,11 @@
-"""Database migrations for Darpan.
+"""Initial database migration for Darpan.
 
-Run migrations with: alembic upgrade head
-Create new migration: alembic revision --autogenerate -m "description"
+Revision ID: 001
+Revises: None
 """
 
-from alembic import context, op
-from sqlalchemy import (
-    create_engine,
-    Column,
-    Integer,
-    String,
-    Float,
-    DateTime,
-    Boolean,
-    Text,
-    Index,
-)
-
-from app.db.models import Base
-
-target_metadata = Base.metadata
-
-
-def get_url():
-    return context.config.get_main_option("sqlalchemy.url")
-
-
-def run_migrations_offline():
-    """Run migrations in 'offline' mode."""
-    url = get_url()
-    context.configure(
-        url=url,
-        target_metadata=target_metadata,
-        literal_binds=True,
-        dialect_opts={"paramstyle": "named"},
-    )
-    with context.begin_transaction():
-        context.run_migrations()
-
-
-def run_migrations_online():
-    """Run migrations in 'online' mode."""
-    engine = create_engine(get_url())
-
-    with engine.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata)
-        with context.begin_transaction():
-            context.run_migrations()
-
-
-# ========================
-# Migration Versions
-# ========================
+from alembic import op
+import sqlalchemy as sa
 
 revision = "001"
 down_revision = None
@@ -61,79 +15,77 @@ depends_on = None
 
 def upgrade():
     """Create initial tables."""
-    # Reflections table
     op.create_table(
         "reflections",
-        Column("id", Integer, primary_key=True),
-        Column("reflection_uuid", String(36), unique=True, nullable=False, index=True),
-        Column("model_id", String(100), nullable=False, index=True),
-        Column("input_data", Text),
-        Column("output_data", Text),
-        Column("reflection_score", Float),
-        Column("mirror_differential", Float),
-        Column("prediction", String(50)),
-        Column("actual", String(50)),
-        Column("feedback_timestamp", DateTime),
-        Column("created_at", DateTime, server_default="now()"),
-        Index("idx_reflections_model_created", "model_id", "created_at"),
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("reflection_uuid", sa.String(length=36), unique=True, nullable=False),
+        sa.Column("model_id", sa.String(length=100), nullable=False),
+        sa.Column("input_data", sa.Text()),
+        sa.Column("output_data", sa.Text()),
+        sa.Column("reflection_score", sa.Float()),
+        sa.Column("mirror_differential", sa.Float()),
+        sa.Column("prediction", sa.String(length=50)),
+        sa.Column("actual", sa.String(length=50)),
+        sa.Column("feedback_timestamp", sa.DateTime()),
+        sa.Column("created_at", sa.DateTime(), server_default=sa.text("now()")),
     )
+    op.create_index("ix_reflections_reflection_uuid", "reflections", ["reflection_uuid"], unique=True)
+    op.create_index("ix_reflections_model_id", "reflections", ["model_id"])
+    op.create_index("idx_reflections_model_created", "reflections", ["model_id", "created_at"])
 
-    # Alert rules table
     op.create_table(
         "alert_rules",
-        Column("id", Integer, primary_key=True),
-        Column("name", String(200), nullable=False),
-        Column("description", Text),
-        Column("metric", String(100), nullable=False),
-        Column("threshold", Float, nullable=False),
-        Column("severity", String(20), nullable=False),
-        Column("is_active", Boolean, default=True),
-        Column("created_by", String(100)),
-        Column("created_at", DateTime, server_default="now()"),
-        Column("updated_at", DateTime, onupdate="now()"),
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("name", sa.String(length=200), nullable=False),
+        sa.Column("description", sa.Text()),
+        sa.Column("metric", sa.String(length=100), nullable=False),
+        sa.Column("threshold", sa.Float(), nullable=False),
+        sa.Column("severity", sa.String(length=20), nullable=False),
+        sa.Column("is_active", sa.Boolean(), server_default=sa.text("true")),
+        sa.Column("created_by", sa.String(length=100)),
+        sa.Column("created_at", sa.DateTime(), server_default=sa.text("now()")),
+        sa.Column("updated_at", sa.DateTime()),
     )
 
-    # AB experiments table
     op.create_table(
         "ab_experiments",
-        Column("id", Integer, primary_key=True),
-        Column("name", String(200), nullable=False),
-        Column("description", Text),
-        Column("status", String(20), default="draft"),
-        Column("model_a_id", String(100)),
-        Column("model_b_id", String(100)),
-        Column("traffic_split", Float, default=50.0),
-        Column("start_time", DateTime),
-        Column("end_time", DateTime),
-        Column("created_at", DateTime, server_default="now()"),
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("name", sa.String(length=200), nullable=False),
+        sa.Column("description", sa.Text()),
+        sa.Column("status", sa.String(length=20), server_default="draft"),
+        sa.Column("model_a_id", sa.String(length=100)),
+        sa.Column("model_b_id", sa.String(length=100)),
+        sa.Column("traffic_split", sa.Float(), server_default="50.0"),
+        sa.Column("start_time", sa.DateTime()),
+        sa.Column("end_time", sa.DateTime()),
+        sa.Column("created_at", sa.DateTime(), server_default=sa.text("now()")),
     )
 
-    # API keys table
     op.create_table(
         "api_keys",
-        Column("id", Integer, primary_key=True),
-        Column("key_id", String(50), unique=True, nullable=False, index=True),
-        Column("key_hash", String(256), nullable=False),
-        Column("name", String(200)),
-        Column("role", String(50), nullable=False),
-        Column("rate_limit", Integer, default=1000),
-        Column("is_active", Boolean, default=True),
-        Column("last_used_at", DateTime),
-        Column("expires_at", DateTime),
-        Column("created_at", DateTime, server_default="now()"),
-        Index("idx_api_keys_role", "role"),
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("key_id", sa.String(length=50), unique=True, nullable=False),
+        sa.Column("key_hash", sa.String(length=256), nullable=False),
+        sa.Column("name", sa.String(length=200)),
+        sa.Column("role", sa.String(length=50), nullable=False),
+        sa.Column("rate_limit", sa.Integer(), server_default="1000"),
+        sa.Column("is_active", sa.Boolean(), server_default=sa.text("true")),
+        sa.Column("last_used_at", sa.DateTime()),
+        sa.Column("expires_at", sa.DateTime()),
+        sa.Column("created_at", sa.DateTime(), server_default=sa.text("now()")),
     )
+    op.create_index("ix_api_keys_key_id", "api_keys", ["key_id"], unique=True)
+    op.create_index("idx_api_keys_role", "api_keys", ["role"])
 
 
 def downgrade():
     """Drop all tables."""
+    op.drop_index("idx_api_keys_role", table_name="api_keys")
+    op.drop_index("ix_api_keys_key_id", table_name="api_keys")
     op.drop_table("api_keys")
     op.drop_table("ab_experiments")
     op.drop_table("alert_rules")
+    op.drop_index("idx_reflections_model_created", table_name="reflections")
+    op.drop_index("ix_reflections_model_id", table_name="reflections")
+    op.drop_index("ix_reflections_reflection_uuid", table_name="reflections")
     op.drop_table("reflections")
-
-
-if context.is_offline_mode():
-    run_migrations_offline()
-else:
-    run_migrations_online()
